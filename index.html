@@ -2,7 +2,7 @@
 <html lang="en" dir="ltr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a1a3c"><script>(function(){try{var t=localStorage.getItem("th")||"system",d=t==="dark"||(t==="system"&&matchMedia("(prefers-color-scheme:dark)").matches);document.documentElement.dataset.theme=d?"dark":"light"}catch(e){}})()</script><link rel="manifest" href="manifest.json">
-<link rel="icon" href="daata-mark-v8.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="daata-icon-v8-192.png"><title>Daata Petroleum · V122</title>
+<link rel="icon" href="daata-mark-v8.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="daata-icon-v8-192.png"><title>Daata Petroleum · V125</title>
 <style>
 :root{--bg:#eef1f7;--ink:#0f1c3a;--mute:#5b6682;--line:#d5dbe8;--navy:#0a1a3c;--navy2:#13306b;--gold:#d4a72c;--gold2:#f0c850;--bad:#c0392b;--ok:#1e9e5a}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Naskh Arabic",Tahoma,system-ui,sans-serif;line-height:1.5;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
@@ -3427,7 +3427,7 @@ if(v32User()&&v47Mgmt.querySelector('.v48grid'))v47Show();
 // Use the existing company header, calendar, navigation, forms and reporting screens.
 function v124ReadControl(el){
  if(!el?.matches)return false;
- if(el.matches('#v124ModeSwitch,#lg,#chu,#bkb,#thb,#pwr,#out,#st,#v3MenuToggle,#v47OilLink'))return true;
+ if(el.matches('#v124ModeSwitch button,#lg,#chu,#bkb,#thb,#pwr,#out,#st,#v3MenuToggle,#v47OilLink'))return true;
  if(el.closest('#login'))return true;
  if(el.matches('input,select,textarea')){
   if(el.matches('[data-p],[data-m],[data-chc],[data-at],[data-chl]'))return false;
@@ -3471,9 +3471,9 @@ function v124InstallReadOnly(){
  new MutationObserver(schedule).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['disabled']});
  schedule();
 }
-async function v124SwitchMode(){
+async function v124SwitchMode(requested){
  if(!auth.currentUser)return;
- const next=v124View()?'input':'view';
+ const next=requested==='view'||requested==='input'?requested:(v124View()?'input':'view');if(next===v124Mode)return;
  if(bankBusy||workChanging||v37Busy||v85Busy||v32Flushing||v32EntryBusy||v98DayBusy||v122AutoVerifying||v71BackupBusy||v19Activating||v19Restoring||v19Pending||timer||v42AutoTimer){v50Notice('Finish the current save or navigation before switching mode.',true);return;}
  if(!v124View()){
   // This check runs only when explicitly choosing View, never during normal Input work.
@@ -3492,10 +3492,16 @@ async function v124SwitchMode(){
 }
 function v124MountMode(){
  const host=v6Shell.querySelector('.tw .r2');if(!host)return;
- const b=document.createElement('button');b.id='v124ModeSwitch';b.type='button';b.className='alt';b.textContent=v124View()?'View':'Input';b.setAttribute('aria-label',v124View()?'View Mode (read only). Switch to Input':'Input Mode. Switch to View (read only)');b.title=b.getAttribute('aria-label');b.onclick=v124SwitchMode;const tools=host.querySelector('.tbi')||host;tools.insertBefore(b,tools.querySelector('#thb')||tools.firstChild);
+ const b=document.createElement('div');b.id='v124ModeSwitch';b.setAttribute('role','group');b.setAttribute('aria-label','Working mode');
+ for(const mode of ['view','input']){const btn=document.createElement('button');btn.type='button';btn.dataset.mode=mode;const active=v124Mode===mode;btn.setAttribute('aria-pressed',String(active));btn.setAttribute('aria-label',mode==='view'?'View Mode (read only)':'Input Mode');btn.textContent=(active?'✓ ':mode==='view'?'◉ ':'✎ ')+(mode==='view'?'View':'Input');if(mode==='view'&&!active){btn.innerHTML='<svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg> View';}btn.onclick=()=>v124SwitchMode(mode);b.append(btn);}const tools=host.querySelector('.tbi')||host;tools.insertBefore(b,tools.querySelector('#thb')||tools.firstChild);
  document.documentElement.dataset.v124Mode=v124Mode;
  const style=document.createElement('style');style.id='v124-mode-style';style.textContent=`html body #app #v6Shell>.tw .r2 #v124ModeSwitch{width:auto!important;min-width:32px!important;min-height:24px!important;height:24px!important;padding:1px 4px!important;font-size:10px!important;white-space:nowrap!important;line-height:1!important;flex:0 0 auto!important}html[data-v124-mode=view] body #app #v124ModeSwitch{background:#173e67!important;color:white!important}html[data-v124-mode=view] [data-v124-blocked="1"]{cursor:default!important}html[data-v124-mode=view] :is(#app,#v35Calendar,dialog) input[data-v124-blocked="1"]{opacity:1!important;-webkit-text-fill-color:currentColor} @media(max-width:899px){html body #app #v6Shell>.tw .r2 #v124ModeSwitch{min-width:30px!important;font-size:9px!important;padding:1px 3px!important}}`;
- style.textContent+='@media screen and (min-width:321px) and (max-width:899px){html[data-v124-mode] body #app #v6Shell>.tw .r2{flex-wrap:nowrap!important}html[data-v124-mode] body #app #v6Shell>.tw .r2 #st{flex:1 1 0!important;min-width:0!important}html[data-v124-mode] body #app #v6Shell>.tw .r2 .tbi{gap:2px!important}}';document.head.append(style);v124InstallReadOnly();
+ style.textContent+=`html body #app #v6Shell>.tw .r2 #v124ModeSwitch{display:inline-flex!important;align-items:center!important;gap:1px!important;background:#e8edf2!important;border-radius:5px!important;padding:2px!important;height:24px!important;box-sizing:border-box!important;color:#64748b!important}html body #app #v6Shell>.tw .r2 .tbi #v124ModeSwitch>button{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:2px!important;box-sizing:border-box!important;flex:0 0 auto!important;width:auto!important;min-width:0!important;max-width:none!important;height:20px!important;max-height:20px!important;min-height:20px!important;margin:0!important;padding:0 4px!important;border:0!important;border-radius:3px!important;font-size:10px!important;line-height:1!important;background:transparent!important;color:#64748b!important;white-space:nowrap!important}html body #app #v6Shell>.tw .r2 .tbi #v124ModeSwitch>button[aria-pressed=true][data-mode=input]{background:#17633c!important;color:white!important}html body #app #v6Shell>.tw .r2 .tbi #v124ModeSwitch>button[aria-pressed=true][data-mode=view]{background:#244e80!important;color:white!important}@media(max-width:899px){html body #app #v6Shell>.tw .r2 .tbi #v124ModeSwitch>button{font-size:9px!important;padding:0 2px!important}html body #app #v124ModeSwitch svg{width:10px!important;height:10px!important}}`;
+ style.textContent+='@media screen and (min-width:321px) and (max-width:899px){html[data-v124-mode] body #app #v6Shell>.tw .r2{flex-wrap:nowrap!important}html[data-v124-mode] body #app #v6Shell>.tw .r2 #st{flex:1 1 0!important;min-width:0!important}html[data-v124-mode] body #app #v6Shell>.tw .r2 .tbi{gap:2px!important}}';style.textContent+=`@media screen and (max-width:899px){html[data-v124-mode] body #app #v6Shell>.tw .r2 .tbi{display:inline-flex!important;align-items:center!important;flex:0 0 auto!important;gap:2px!important;min-width:0!important}html[data-v124-mode] body #app #v6Shell>.tw .r2 :is(#thb,#pwr,#v53ViewBtn){box-sizing:border-box!important;flex:0 0 24px!important;width:24px!important;min-width:24px!important;max-width:24px!important;height:24px!important;min-height:24px!important;padding:1px!important;margin:0!important}html[data-v124-mode] body #app #v6Shell>.tw .r2 :is(#thb,#pwr,#v53ViewBtn) svg{width:14px!important;height:14px!important}html[data-v124-mode] body #app #v6Shell>.tw .r2 #st{flex:0 1 28px!important;min-width:12px!important;max-width:28px!important}}
+@media screen and (min-width:321px) and (max-width:899px){html[data-v124-mode] body #app #v6Shell>.tw .r2{flex:0 0 auto!important;width:auto!important;max-width:none!important;min-width:0!important}html[data-v124-mode] body #app #v6Shell>.tw #v7Brand{flex:1 1 0!important;min-width:90px!important}}
+@media screen and (min-width:321px) and (max-width:359px){html[data-v124-mode] body #app #v6Shell>.tw .r2 :is(#thb,#pwr,#v53ViewBtn){flex-basis:20px!important;width:20px!important;min-width:20px!important;max-width:20px!important}html[data-v124-mode] body #app #v6Shell>.tw .r2 #st{flex-basis:18px!important;max-width:18px!important}html[data-v124-mode] body #app #v6Shell>.tw #v7Brand{min-width:84px!important}html[data-v124-mode] body #app #v6Shell>.tw .r2 .tbi #v124ModeSwitch>button{font-size:8.5px!important;padding:0 1px!important}}
+@media screen and (min-width:900px) and (max-width:1350px){html[data-v124-mode] body #app #v6Shell>.tw .r2 #st{max-width:100px!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}}`;
+ document.head.append(style);v124InstallReadOnly();
 }
 v124MountMode();
 
