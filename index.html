@@ -4103,6 +4103,7 @@ if(v32User()&&v47Mgmt.querySelector('.v48grid'))v47Show();
 function v124ReadControl(el){
  if(!el?.matches)return false;
  if(el.matches('#v124ModeSwitch button,#lg,#chu,#bkb,#thb,#pwr,#out,#st,#v3MenuToggle,#v47OilLink'))return true;
+ if(el.matches('#v128CashPanel [data-v79dir],#v128CashPanel #v128SalaryPosting,#v128CashPanel #v79Dir,#v128CashPanel #v45Kind'))return true;
  if(el.closest('#login'))return true;
  if(el.matches('input,select,textarea')){
   if(el.matches('[data-p],[data-m],[data-chc],[data-at],[data-chl]'))return false;
@@ -4133,14 +4134,15 @@ function v124ApplyViewControls(){
  for(const el of document.querySelectorAll('#app button,#app input,#app select,#app textarea,#app [role="button"],#v35Calendar button,#v35Calendar input,dialog button,dialog input,dialog select,dialog textarea,#md button,#md input,#md select,#md textarea')){
   if(v124ReadControl(el))continue;
   if(el.getAttribute('data-v124-blocked')!=='1')el.setAttribute('data-v124-blocked','1');
-  if('disabled'in el&&!el.disabled)el.disabled=true;
+  if(el.matches('button,[role="button"]')&&'disabled'in el&&!el.disabled)el.disabled=true;
  }
 }
 function v124InstallReadOnly(){
  if(!v124View())return;
  const selector='button,input,select,textarea,[role="button"],[data-pen],[data-del],[data-dd],[data-de],[data-cud],[data-cue],[data-le],[data-ld],[data-ap],[data-rj],[data-pay],[data-trash],[data-v108bulk]';
- const guard=e=>{if(!auth.currentUser)return;const el=e.target?.closest?.(selector);if(!el||el.closest('#login')||v124ReadControl(el))return;if(el.closest('#app,#v35Calendar,#md,dialog')||el.matches('[data-pen],[data-del],[data-trash]')){e.preventDefault();e.stopImmediatePropagation();}};
- for(const type of ['click','input','change','beforeinput','submit','keydown','paste','drop'])window.addEventListener(type,guard,true);
+ let lastViewWarning=0;
+ const guard=e=>{if(!auth.currentUser)return;const el=e.target?.closest?.(selector);if(!el||el.closest('#login')||v124ReadControl(el))return;if(el.closest('#app,#v35Calendar,#md,dialog')||el.matches('[data-pen],[data-del],[data-trash]')){e.preventDefault();e.stopImmediatePropagation();const now=Date.now();if(now-lastViewWarning>1800){lastViewWarning=now;v50Notice('You are in View Mode. Switch to Input Mode to make changes.',true);}}};
+ for(const type of ['pointerdown','click','focusin','input','change','beforeinput','submit','keydown','paste','drop'])window.addEventListener(type,guard,true);
  // MutationObserver is installed only in View Mode. V123 Input has no extra render pass.
  let scheduled=false;const schedule=()=>{if(scheduled)return;scheduled=true;queueMicrotask(()=>{scheduled=false;v124ApplyViewControls();});};
  new MutationObserver(schedule).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['disabled']});
@@ -4883,6 +4885,15 @@ html body #app #entryPage .v97today-summary>.v97totals>div>b,html body #app .v97
  }
  html body #app #entryPage .ep.v80cash #v128CashActions > button {flex:0 0 auto!important;width:auto!important}
  html body #app #entryPage .ep.v80cash .v128-cash-adjust {margin-top:12px}
+}
+html body #app #entryPage .ep.v80cash .v79segment button[data-v79dir="in"][aria-pressed=true] {
+ background:#176737!important;border-color:#12552e!important;color:#fff!important
+}
+html body #app #entryPage .ep.v80cash .v79segment button[data-v79dir="out"][aria-pressed=true] {
+ background:#a32222!important;border-color:#801b1b!important;color:#fff!important
+}
+html body #app #entryPage .ep.v80cash #v128SalaryPosting[aria-expanded=true] {
+ background:#172f4d!important;border-color:#172f4d!important;color:#fff!important
 }
 @media screen and (max-width:600px) {
  html body #app #entryPage .ep.v80cash .v80toolbar > #v128CashTabs {grid-template-columns:repeat(2,minmax(0,1fr))!important}
