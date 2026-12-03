@@ -1428,7 +1428,7 @@ let v21DayReady="",v19Pending=null,v19Meta=false,v19Ready=false,v19Restoring=fal
 let v98StartupReady=false,v98ConfirmedActive=null,v98DateConflict="";
 function v19Read(u){try{const id=u.uid||u.email;const valid=s=>s?.user===id&&Array.isArray(s.tabs)&&/^\d{4}-\d{2}-\d{2}$/.test(s.date);let stored=null;try{stored=JSON.parse(sessionStorage.getItem(v19Key)||'null')}catch{}const route=history.state?.daataWorkspace;return valid(route)?route:valid(stored)?stored:route||stored?null:v21ReadRoute(id)}catch{return null}}
 function v19Clear(){document.getElementById('v111DateOffer')?.remove();v98StartupReady=false;v98ConfirmedActive=null;v98DateConflict="";try{sessionStorage.removeItem(v19Key)}catch{}try{history.replaceState({...history.state,daataWorkspace:null},'',location.pathname+location.search)}catch{}v19Pending=null;v19Ready=false;v19Meta=false;$("#app").inert=false;$("#nav").inert=false}
-function v19Start(u){v19Ready=false;v19Meta=false;v19Pending=v19Read(u);if(v19Pending){$("#app").inert=true;$("#nav").inert=true;status("Restoring your workspace…","گزشتہ صفحہ لوڈ ہو رہا ہے");setTimeout(()=>{if(v19Pending){$("#app").inert=false;$("#nav").inert=false;status("Waiting for sync — workspace restore pending","سنک کا انتظار")}},8000)}if(!v19Pending){$("#app").inert=false;$("#nav").inert=false;v19Ready=true;for(const k of work.keys())if(k!=='home')work.delete(k);groupDrafts.clear();activeWork='home';entryOpen=false;entryPage.classList.add('hide');baseGo('home',true);tabBar()}return v19Pending?.date||v111DeviceDate(u)||v98DateCache(u)||priorBusinessDate()}
+function v19Start(u){v128ExpireLocalDrafts(u?.uid||u?.email);v19Ready=false;v19Meta=false;v19Pending=v19Read(u);if(v19Pending){$("#app").inert=true;$("#nav").inert=true;status("Restoring your workspace…","گزشتہ صفحہ لوڈ ہو رہا ہے");setTimeout(()=>{if(v19Pending){$("#app").inert=false;$("#nav").inert=false;status("Waiting for sync — workspace restore pending","سنک کا انتظار")}},8000)}if(!v19Pending){$("#app").inert=false;$("#nav").inert=false;v19Ready=true;for(const k of work.keys())if(k!=='home')work.delete(k);groupDrafts.clear();activeWork='home';entryOpen=false;entryPage.classList.add('hide');baseGo('home',true);tabBar()}return v19Pending?.date||v111DeviceDate(u)||v98DateCache(u)||priorBusinessDate()}
 function v19Selection(w){if(!w||w.group&&!entryOpen||w.section&&w.section!==cur)return;const v={};const c=$('#epCustomer');if(w.group==='customer'&&c&&m.cu[Number(c.value)]){v.customer=m.cu[Number(c.value)].n;v.vehicle=$('#epVehicle')?.value}
 if(w.group==='customer'&&w.mode==='customerlist')v.search=$('#epSearch')?.value;if(w.section==='reports'){v.type=$('#v6ReportType')?.value;v.period=$('#v5ReportPeriod')?.value;for(const id of ['rf','rt','rmo'])v[id]=$('#'+id)?.value}
 w.navSelection=v}
@@ -1525,7 +1525,34 @@ const v31Style=document.createElement('style');v31Style.textContent='#app #v31Ad
 const v32User=()=>auth.currentUser?.uid||auth.currentUser?.email;
 const v32Key=(kind,date,mode)=>'dp32:'+v32User()+':'+kind+':'+date+':'+mode;
 function v32Read(k){if(typeof v124View==='function'&&v124View())return null;try{return JSON.parse(localStorage.getItem(k)||'null')}catch{return null}}
-function v32Write(k,v){if(typeof v124View==='function'&&v124View())return false;try{if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v));return true}catch{status('Local storage unavailable — save before leaving','');return false}}
+const v128DraftRetentionMs=7*24*60*60*1000;
+function v128DraftTouch(key,value,store,now=Date.now()){
+ if(!value||typeof value!=='object'||!(/^(dp32:.+:(draft|inline):\d{4}-\d{2}-\d{2}:|dp111:purchase-rate:)/.test(key)))return value;
+ const {v128DraftEditedAt:ignored,...current}=value;
+ let prior;
+ try{prior=JSON.parse(store.getItem(key));}catch{}
+ if(prior&&typeof prior==='object'){
+  const {v128DraftEditedAt:editedAt,...before}=prior;
+  if(Number.isFinite(editedAt)&&sameValue(before,current))return {...current,v128DraftEditedAt:editedAt};
+ }
+ return {...current,v128DraftEditedAt:now};
+}
+function v128ExpireLocalDrafts(uid,store=localStorage,now=Date.now()){
+ if(!uid||typeof v124View==='function'&&v124View())return;
+ try{
+  const rows=v121DraftRows(uid,store);
+  const active=entryOpen?work.get(activeWork):null;
+  const expired=rows.filter(r=>!r.protected&&!(active&&v121DraftMatches(r,active))&&
+   Number.isFinite(r.data?.v128DraftEditedAt)&&now-r.data.v128DraftEditedAt>v128DraftRetentionMs);
+  if(expired.length)for(const row of v121DeleteLocal(uid,store,expired))v121ForgetDraft(row);
+  for(const row of rows){
+   if(row.protected||Number.isFinite(row.data?.v128DraftEditedAt)||store.getItem(row.key)!==row.raw)continue;
+   store.setItem(row.key,JSON.stringify({...row.data,v128DraftEditedAt:now}));
+  }
+ }catch(error){console.warn('Draft cleanup skipped',error);}
+}
+setInterval(()=>v128ExpireLocalDrafts(v32User()),60*60*1000);
+function v32Write(k,v){if(typeof v124View==='function'&&v124View())return false;try{if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v128DraftTouch(k,v,localStorage)));return true}catch{status('Local storage unavailable — save before leaving','');return false}}
 const v32DraftKey=w=>v32Key('draft',d.date,w.group+'|'+(w.group==='reading'?'all':w.mode));
 // V111: never restore numeric customer indexes after the customer list changes.
 function v111DraftCustomer(customers,name,ref){if(!name)return -1;const matches=customers.map((c,i)=>({c,i})).filter(({c})=>!c.archived&&c.n===name&&(!ref||c.ref===ref));return matches.length===1?matches[0].i:-1;}
@@ -1537,7 +1564,7 @@ function v32Draft(){if(typeof v124View==='function'&&v124View())return;const w=w
  return;
 }const fields=fieldState(entryPage),select=$('#epCustomer'),customer=select&&select.value!==''?m.cu[Number(select.value)]:null;const saved=v32Write(v32DraftKey(w),{fields,customer:customer?.n||null,customerRef:customer?.ref||null});return saved;}
 document.addEventListener('focusout',e=>{if(entryOpen&&e.target.isConnected&&entryPage.contains(e.target)&&e.target.matches('input,select,textarea')&&v32Draft())v50Notice('Draft saved locally — not yet verified in Firebase')});
-document.addEventListener('change',e=>{if(e.target.closest('#entryPage'))v32Draft()});
+document.addEventListener('change',e=>{if(e.target.closest('#entryPage')&&(!v128NumericInput(e.target)||document.activeElement!==e.target))v32Draft()});
 const v32Restore=restoreFields;restoreFields=function(w){if(w.group==='customer'&&w.mode==='customeradd'&&v102PendingOperation('customer')){w.fields=[];w.dirty=false;return;}if(v111DraftCustomerMode(w)){const draft=v32Read(v32DraftKey(w));if(draft?.fields){const plan=v111CashDraftPlan(m.cu,draft);w.fields=[];if(!plan){w.dirty=true;v50Notice('Customer identity changed — draft retained locally. Review the original customer before entering a new transaction.',true);return;}if(plan.index>=0){const el=$('#epCustomer');el.value=String(plan.index);el.onchange?.();const vehicle=new Map(plan.fields).get('epVehicle'),ve=$('#epVehicle');if(vehicle!==undefined&&ve&&![...ve.options].some(o=>o.value===vehicle)){el.value='';el.onchange?.();w.dirty=true;v50Notice('Vehicle unavailable — original draft retained locally.',true);return;}}w.fields=plan.fields;w.dirty=true;v32Restore(w);v45Validate();epMessage('Draft restored locally — review and confirm Save Entry',false);return;}}if(w.group==='customer'&&w.mode==='customerlist'){w.dirty=v102DraftMeaningful(v32Read(v33DraftId())?.form);w.fields=[];v32Write(v32DraftKey(w),null);if(!w.dirty)groupDrafts.delete(draftKey(w.group,w.date,w.mode));return;}v32Restore(w);if(!w.group)return;const x=v32Read(v32DraftKey(w));if(!x?.fields)return;w.dirty=true;for(const [id,value] of x.fields){if(id==='epCustomer'&&x.customer){const i=v19Customer(x.customer);if(i<0)continue;$('#epCustomer').value=String(i);$('#epCustomer').onchange?.();continue}if(id==='epOpen'||id==='epDate')continue;const el=$('#'+id);if(el&&!el.disabled&&!el.readOnly){if(el.type==='checkbox')el.checked=value;else el.value=value;el.oninput?.()}}if(w.group==='reading')v32Calc();else epMessage('Draft saved on this device / مسودہ محفوظ ہے',true)};
 const v32After=v4AfterSave;v4AfterSave=function(w,after){v32Write(v32DraftKey(w),null);v32After(w,after)};
 const v32Style=document.createElement('style');v32Style.textContent=`
@@ -1566,7 +1593,7 @@ function v52Money(v){return Number(v||0).toLocaleString('en-US',{minimumFraction
 function v32Calc(){if(!$('#v32Register'))return;let sums=[[0,0],[0,0]];for(let i=0;i<6;i++){const z=v32Numbers(i),j=i<4?0:1;$('#v32Diff'+i).textContent=z.meterValid?fmt(z.l):'—';$('#v32Amount'+i).textContent=z.meterValid&&!z.rateValid?'Rate required':v52Money(z.l*z.rate);sums[j][0]+=z.l;sums[j][1]+=z.l*z.rate;const r=d.noz[i],p=v32Read(v32Key('queue',d.date,i));$('#v32State'+i).textContent=p?'Pending sync':z.valid&&String(r.e)===z.b&&String(r.s)===z.a&&n(r.t)===n(z.t)?'✓ Saved':z.b!==''&&!z.valid?'Invalid reading':'Pending';}const historic=T(d);for(let i=6;i<8;i++){sums[1][0]+=n(historic['nl'+i]);sums[1][1]+=n(historic['na'+i])}for(let j=0;j<2;j++)$('#v32Total'+j).innerHTML=v52SummaryMarkup(...sums[j]);$('#v32Grand').innerHTML=v52SummaryMarkup(sums[0][0]+sums[1][0],sums[0][1]+sums[1][1]);const note=$('#v52Historic');if(note)note.hidden=!d.noz.slice(6).some(x=>v17ValidReading(x.e))}
 function v32Register(w){const date=d.date;showEntry('Nozzle Readings / نوزل ریڈنگ',epDate()+'<div id="v32Register">'+[0,1].map(j=>'<div class="v32-fuel '+(j?'petrol':'')+'"><div class="v32-header"><span>'+ (j?'Petrol / پیٹرول':'Diesel / ڈیزل')+' · '+fmt(n(d[j?'rP':'rD']))+' / L</span><button class="alt" data-v32rate="'+j+'">Edit Rate</button></div>'+NOZ.slice(j*4,Math.min(6,j*4+4)).map((x,k)=>{const i=j*4+k,r=d.noz[i];return '<div class="v32-nozzle"><div class="v32-header"><span>'+escV(x[0])+' / '+escV(x[1])+'</span><button class="alt" data-v32edit="'+i+'">Edit Reading</button></div><div class="v32-three"><label>Opening'+epInput('v32Open'+i,r.s,'number','step="0.01" min="0" inputmode="decimal" '+(v17ValidReading(r.s)||v17ValidReading(r.e)?'readonly':''))+'</label><label>Closing<input id="v32Close'+i+'" class="v32-close" type="number" inputmode="decimal" min="0" step="0.01" value="'+escV(r.e)+'" '+(v17ValidReading(r.e)?'readonly':'')+'></label><label>Difference (L)<output id="v32Diff'+i+'">—</output></label></div><div class="v32-sub"><span id="v32State'+i+'">Pending</span><label>Testing (L) '+epInput('v32Test'+i,r.t||0,'number','min="0" step="0.01" inputmode="decimal" '+(v17ValidReading(r.e)?'readonly':''))+'</label><span>Amount: <b id="v32Amount'+i+'">0</b></span><button class="alt" data-v32none="'+i+'">No Sale</button></div></div>'}).join('')+'<div class="v32-total v52total"><b>'+ (j?'PETROL SALES':'DIESEL SALES')+'</b><span id="v32Total'+j+'"></span></div></div>').join('')+'<div id="v52Historic" hidden>Saved retired nozzle sales are included in totals and historical reports.</div><div class="v32-total v52total v52grand"><b>CONSOLIDATED TOTAL</b><span id="v32Grand"></span></div><div class="v72-savebar"><button id="epSave" type="button" class="gold">Save Readings</button><span id="v72Progress" role="status" aria-live="polite"></span></div></div>');
  $('#v32Register').dataset.v84Date=date;for(let i=0;i<6;i++){const row=$('#v32Open'+i).closest('.v32-nozzle');row.dataset.v84Base=JSON.stringify(v84MeterValues(d.noz[i]));}const can=!!auth.currentUser&&role()!=='staff'&&!d.closed&&!d.v37Deleted;epBindDate(()=>{});for(const b of $$('[data-v32edit]')){b.disabled=!can||!isOwner();b.onclick=async()=>{const i=Number(b.dataset.v32edit);if(!await v50Confirm('Edit Reading','Edit saved reading / opening for '+NOZ[i][0]+'?','Edit'))return;if(!isOwner()||d.date!==date)return;const row=$('#v32Open'+i).closest('.v32-nozzle');if(row.dataset.v84Conflict){if(!confirm('Reading changed on another device. Load server values before editing?'))return;const vals=v84MeterValues(d.noz[i]);['Open','Close','Test'].forEach((k,j)=>$('#v32'+k+i).value=vals[j]);row.dataset.v84Base=JSON.stringify(vals);delete row.dataset.v84Conflict;delete row.dataset.v84Dirty;}$('#v32Open'+i).dataset.v123Manual='1';for(const k of ['Open','Close','Test'])$('#v32'+k+i).readOnly=false;$('#v32Close'+i).focus()}}for(const b of $$('[data-v32rate]')){b.disabled=!can;b.onclick=async()=>{const j=Number(b.dataset.v32rate),key=j?'rP':'rD',other=j?'rD':'rP';const both=!v10ValidRate(d[other]);v32Draft();const a=await v57Form('Fuel Price · '+date,both?[{l:'Petrol price',v:d.rP,ty:'number'},{l:'Diesel price',v:d.rD,ty:'number'}]:[{l:'Rate / L',v:d[key],ty:'number'}],both?'Both rates are required before saving.':'Confirm the selected business date rate.');if(!a||d.date!==date)return;const v=a[0];await v10CommitRates(both?a[0]:j?v:d.rP,both?a[1]:j?d.rD:v,both?'updated':j?'petrol-confirm':'diesel-confirm');if(d.date===date&&$('#v32Register')){v32Calc();v32Draft();for(let k=0;k<6;k++)if(v32Numbers(k).valid)v32QueueReading(k)}}}
- for(let i=0;i<6;i++){const open=$('#v32Open'+i),close=$('#v32Close'+i),test=$('#v32Test'+i);open.disabled=close.disabled=test.disabled=!can||!!d.v37Deleted;for(const el of [open,close,test]){el.oninput=()=>{const row=el.closest('.v32-nozzle');const values=['Open','Close','Test'].map(k=>v32Value(i,k));if(JSON.stringify(values)!==row.dataset.v84Base)row.dataset.v84Dirty='1';v32Calc()};el.onchange=()=>{el.closest('.v32-nozzle').dataset.v84Dirty='1';v32Calc();v32Draft()};el.addEventListener('focusout',e=>v111NozzleLeaveRow(e,i,date))}const b=$('[data-v32none="'+i+'"]');b.disabled=!can||v17ValidReading(d.noz[i].e);b.onclick=()=>{if(!v17ValidReading(open.value))return epMessage('Verify opening first');close.value=open.value;test.value='0';close.closest('.v32-nozzle').dataset.v84Dirty='1';v32Calc();v32Draft();v32QueueReading(i)};open.addEventListener('input',()=>{open.dataset.v123Manual='1'});open.addEventListener('blur',()=>queueMicrotask(v123RefreshOpenings));}
+ for(let i=0;i<6;i++){const open=$('#v32Open'+i),close=$('#v32Close'+i),test=$('#v32Test'+i);open.disabled=close.disabled=test.disabled=!can||!!d.v37Deleted;for(const el of [open,close,test]){el.oninput=()=>{const row=el.closest('.v32-nozzle');const values=['Open','Close','Test'].map(k=>v32Value(i,k));if(JSON.stringify(values)!==row.dataset.v84Base)row.dataset.v84Dirty='1';v32Calc()};el.onchange=()=>{el.closest('.v32-nozzle').dataset.v84Dirty='1';v32Calc();if(document.activeElement!==el)v32Draft()};el.addEventListener('focusout',e=>v111NozzleLeaveRow(e,i,date))}const b=$('[data-v32none="'+i+'"]');b.disabled=!can||v17ValidReading(d.noz[i].e);b.onclick=()=>{if(!v17ValidReading(open.value))return epMessage('Verify opening first');close.value=open.value;test.value='0';close.closest('.v32-nozzle').dataset.v84Dirty='1';v32Calc();v32Draft();v32QueueReading(i)};open.addEventListener('input',()=>{open.dataset.v123Manual='1'});open.addEventListener('blur',()=>queueMicrotask(v123RefreshOpenings));}
  $('#epSave').disabled=!can;$('#epSave').onclick=()=>{v32Draft();for(let i=0;i<6;i++)if(v32Numbers(i).valid)v32QueueReading(i);void v32Flush();v32Calc()};v32Calc();queueMicrotask(v123RefreshOpenings);}
 // V123: verified opening suggestions are display-only, scoped to the live register and account.
 const v123OpeningAttempts=new WeakMap();
@@ -2110,6 +2137,7 @@ function v42Complete(w){
  if(w.mode==='sale')return positive('epAmount');
  return false;
 }
+function v128NumericInput(el){return el?.matches('input[type=number],input[inputmode=decimal],input[inputmode=numeric]')||false;}
 function v42Schedule(e){if(typeof v124View==='function'&&v124View())return;
  const w=work.get(activeWork);if(!entryOpen||!e.target.isConnected||!entryPage.contains(e.target)||!w?.group||!v32User()||role()==='staff'||d.closed||d.v37Deleted||v37Busy)return;
  if(e.target.closest('.v35-inline,.v33-form,#v64OpeningPanel,.v62-bin,.v65lock'))return;
@@ -2119,11 +2147,11 @@ function v42Schedule(e){if(typeof v124View==='function'&&v124View())return;
  const commit=()=>{v42AutoTimer=null;if(activeWork!==key||d.date!==date||v32User()!==user||work.get(key)?.mode!==mode||d.closed||d.v37Deleted||$('#epSave')!==button)return;
  if(bankBusy||workChanging||v37Busy||v21DayReady!==date||!v19Meta||(!reading&&v37Pending()&&navigator.onLine)){if(++attempts<=30)v42AutoTimer=setTimeout(commit,2000);else epMessage('Draft retained. Wait for sync, then save or continue editing.');return;}
  if(entryPage.contains(document.activeElement)&&document.activeElement.matches('input,textarea,select')){if(++attempts<=30)v42AutoTimer=setTimeout(commit,2000);return;}if(button.disabled){if(++attempts<=30)v42AutoTimer=setTimeout(commit,2000);return;}if(reading){for(let i=0;i<6;i++)if(v32Numbers(i).valid)v32QueueReading(i)}else if(entryDirty()&&v42Complete(w))button.click();};
- v42AutoTimer=setTimeout(commit,10000);
+ v42AutoTimer=setTimeout(commit,v128NumericInput(e.target)?0:10000);
 }
 document.addEventListener('input',e=>{if(e.target.closest('#entryPage'))v42ClearAuto()});
 document.addEventListener('focusout',e=>{if(e.target.matches('input,select,textarea'))v42Schedule(e)});
-document.addEventListener('change',e=>{if(e.target.closest('#entryPage'))v32Draft()});
+document.addEventListener('change',e=>{if(e.target.closest('#entryPage')&&(!v128NumericInput(e.target)||document.activeElement!==e.target))v32Draft()});
 document.addEventListener('click',e=>{if(e.target.closest('#epSave'))v42ClearAuto()},true);
 addEventListener('pagehide',v42ClearAuto);
 const v42ManualSave=$('#svb').onclick;$('#svb').onclick=function(){if(v37Pending()||bankBusy){status('Entries pending sync','');void v32Flush();void v32FlushEntries();void v85Flush();return}return v42ManualSave()};
@@ -4928,25 +4956,30 @@ html body #app #entryPage #v128CustomerActions>#v96SaveCustomer{
 @media screen and (max-width:600px){
  html body #app #entryPage #v41Totals{display:none!important}
  html body #app #entryPage #v128CompactTotals{
-  display:table!important;width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;
+  display:table!important;width:100%!important;min-width:0!important;max-width:100%!important;table-layout:fixed;border-collapse:separate;border-spacing:0;
   margin:0 0 6px;border-radius:7px;overflow:hidden;font-size:12px;line-height:1.2;
  }
- html body #app #entryPage #v128CompactTotals :is(th,td){padding:4px 5px!important;overflow-wrap:anywhere}
+ html body #app #entryPage #v128CompactTotals :is(th,td){padding:2px 5px!important;font-size:11px!important;line-height:1.15!important;white-space:nowrap;overflow-wrap:normal}
  #app #entryPage #v128CompactTotals :is(th,td):not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
- #app #entryPage #v128CompactTotals thead th:first-child{width:26%;text-align:left}
- #app #entryPage #v128CompactTotals thead th:nth-child(2){width:28%}
+ #app #entryPage #v128CompactTotals thead th:first-child{width:24%;text-align:left}
+ #app #entryPage #v128CompactTotals thead th:nth-child(2){width:30%}
  #app #entryPage #v128CompactTotals tbody th{text-align:left}
  #app #entryPage #v128CompactTotals :is(th,td){background:inherit;color:inherit}
  #app #entryPage #v128CompactTotals thead tr{background:var(--v6-soft,#edf3fa);color:var(--v6-text,#17273c)}
  #app #entryPage #v128CompactTotals tbody tr:nth-child(1){background:#e6eef9;color:#244f7f}
  #app #entryPage #v128CompactTotals tbody tr:nth-child(2){background:#fff1d9;color:#80511c}
  #app #entryPage #v128CompactTotals tbody tr:nth-child(3){background:#102345;color:#fff;font-weight:750}
- html body #app #entryPage .v128-today-ledger{table-layout:fixed;width:100%!important}
+ html body #app #entryPage .v128-today-ledger{table-layout:fixed;width:100%!important;min-width:0!important;max-width:100%!important}
  html body #app #entryPage .v128-today-ledger :is(th,td){padding:5px 3px!important;overflow-wrap:anywhere}
- #app #entryPage .v128-today-ledger th:first-child{width:42px}
- #app #entryPage .v128-today-ledger th:is(:nth-child(4),:nth-child(5)){width:60px;text-align:right}
- #app #entryPage .v128-today-ledger th:last-child{width:37px}
- #app #entryPage .v128-today-ledger td:is(:nth-child(4),:nth-child(5)){text-align:right}
+ #app #entryPage .v128-today-ledger th:first-child{width:12%}
+ #app #entryPage .v128-today-ledger th:is(:nth-child(4),:nth-child(5)){width:21%;text-align:right}
+ #app #entryPage .v128-today-ledger th:last-child{width:12%;text-align:center}
+ html body #app #entryPage .v128-today-ledger thead th{white-space:nowrap!important;overflow-wrap:normal!important;font-size:10px!important;line-height:1.2}
+ html body #app #entryPage .v128-today-ledger td:is(:nth-child(4),:nth-child(5)){
+  text-align:right;white-space:nowrap;overflow-wrap:normal;font-size:11px!important;font-variant-numeric:tabular-nums;
+ }
+ #app #entryPage .v128-today-ledger tfoot td:nth-child(5){border-inline-start:1px solid var(--v6-line,#c1cbd7)}
+ #app #entryPage .v128-today-ledger .v128-today-menu{max-width:30px;margin-inline:auto}
  #app .v128-today-ledger :is(.v128-full-date,.v128-today-desktop-actions){display:none!important}
  #app .v128-today-ledger :is(.v128-short-date,.v128-today-menu,.v128-recovery-label){display:block!important}
  #app .v128-today-ledger .v128-today-menu{position:relative}
