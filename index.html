@@ -2488,7 +2488,7 @@ function v128DashboardExpenses(row,day){
  const heads=v128ExpenseHeads(day).filter(head=>Math.round(Number(head[3]||0)*100)!==0);
  const total=heads.reduce((sum,head)=>sum+Math.round(head[3]*100),0)/100;
  if(!total)return [];
- return [['','','Expenses · total',total],...heads.map(head=>['','','Expense · '+head[2],head[3]])];
+ return [['','','Expenses',total]];
 }
 function v128DashboardRecovery(rows,summary,ledger,date){
  const shop=new Map();
