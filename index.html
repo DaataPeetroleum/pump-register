@@ -2620,7 +2620,7 @@ const v49Style=document.createElement('style');v49Style.textContent=`
 `;document.head.append(v49Style);
 const v49MgmtOld=v47Show;v47Show=function(page='main'){v49MgmtOld(page);if(page==='main')return;const body=v47Mgmt.querySelector('.v47body');if(!body)return;const nodes=[...body.children];if(nodes.length<2)return;const panel=title=>{const p=document.createElement('div');p.className='v49panel';const h=document.createElement('h4');h.textContent=title;p.append(h);body.append(p);return p};if(page==='users'){const own=panel('My Login / Security');const admin=v37Owner()?panel('Manage Users'):null;for(const el of nodes.slice(1)){if(/^(Change My|Forgot \/ Reset My)/.test(el.textContent))own.append(el);else (admin||own).append(el)}}else{const p=panel(({approvals:'Approval Requests',rates:'Fuel Rates & History',alerts:'Current Business Warnings',audit:'Audit History',backup:'Backup & Sync Status'})[page]||'Details');for(const el of nodes.slice(1))p.append(el)}};
 const v49Open={cash:true,stock:true};let v49HistSig='';
-/* V131_EXPENSE_LEDGER_COLUMN_FIX_20261209 */
+/* V132_COMPACT_EXPENSE_LEDGER_20261209 */
 function v49Rows(group){const rows=[];const add=(section,kind,i,label,amount,extra={})=>{if(n(amount)!==0)rows.push({section,kind,i,label,amount:n(amount),...extra})};if(group==='stock'){(d.dl||[]).forEach((x,i)=>add('Stock Received (Litres)','dl',i,[x.f,x.vehicle&&v49Plate(x.vehicle),x.c].filter(Boolean).join(' · '),n(x.l)-n(x.s)));return rows}const account=id=>savedAccounts().find(x=>x.id===id)?.title||id||'Cash';(m.lg||[]).forEach((x,i)=>{if(x.d!==d.date)return;add(x.k==='credit'?'Customer Credit Sales (DR)':'Customer Recovery (CR)','lg',i,[v49Plate(x.c),x.v&&v49Plate(x.v),x.k==='credit'?'':account(x.account||x.method)].filter(Boolean).join(' · '),x.a)});const tx=d.accountTransactions||[],refs=new Set(tx.map(x=>x.ref).filter(Boolean));tx.forEach((x,i)=>add(x.type==='sale'?'Direct Bank / Wallet Sales':x.type==='cashin'||x.type==='transfer'&&x.account==='cash'?'Cash In Movement':'Cash Out Movement','accountTransactions',i,[x.name||x.type,x.from&&account(x.from)+' → '+account(x.account),!x.from&&account(x.account),x.reference&&'Ref: '+x.reference,x.details].filter(Boolean).join(' · '),x.a));(d.kh||[]).forEach((x,i)=>add('Expenses','kh',i,[x.c,x.t,account(x.account),x.reference&&'Ref: '+x.reference,x.details].filter(Boolean).join(' · '),x.a,{expense:{title:x.c||'Expense',details:x.t||'',account:x.account?account(x.account):'Cash in Hand',reference:x.reference||'',note:x.details||''}}));(d.ch||[]).forEach((x,i)=>{if(!x.ref||!refs.has(x.ref))add((x.dr||(x.k==='in'?'in':'out'))==='in'?'Cash In Movement':'Cash Out Movement','ch',i,[x.w||x.name||x.k,x.dr].filter(Boolean).join(' · '),x.a)});(d.ud||[]).forEach((x,i)=>{if(n(x.u))add('Customer Credit Sales (DR)','',i,v49Plate(x.n||x.t||'Legacy credit'),x.u);if(n(x.w))add('Customer Recovery (CR)','',i,v49Plate(x.n||x.t||'Legacy recovery'),x.w)});for(const [k,a] of Object.entries(d.dg||{}))if(n(a))add('Legacy Digital Receipts','',0,k,a);if(n(d.oi))add('Other Cash Movement','',0,'Other Cash In',d.oi);if(n(d.oo))add('Other Cash Movement','',0,'Other Cash Out',d.oo);return rows}
 function v49History(){const stockSummary=entryOpen?entryPage.querySelector('[data-v100-stock-history]'):null;if(stockSummary){const c=T(d),bs=stockSummary.querySelectorAll('b');bs[0].textContent=fmt(c.hB)+' L';bs[1].textContent=fmt(c.pB)+' L';}const w=work.get(activeWork),host=entryPage.querySelector('.ep');if(!entryOpen||!host||!['cash','stock'].includes(w?.group))return;const g=w.group;if(g==='cash'&&w.mode==='v45report'){host.querySelector('.v49history')?.remove();return}const rows=v49Rows(g).filter(x=>g!=='cash'||!x.section.startsWith('Customer ')),z=g==='cash'?v45Summary():null;const signature=JSON.stringify([d.date,g,rows,z?.closing,!!d.closed,!!d.v37Deleted,v37Owner()]);let details=host.querySelector('.v49history');if(details&&signature===v49HistSig)return;v49HistSig=signature;if(!details){host.querySelector('.v48rev')?.remove();details=document.createElement('details');details.className='v49history';details.dataset.historyGroup=g;details.open=v49Open[g];details.ontoggle=()=>{v49Open[g]=details.open};host.append(details)}details.replaceChildren();const summary=document.createElement('summary');summary.textContent=(g==='cash'?'DAILY WORKING':'STOCK RECEIVED')+' — '+d.date+' · '+rows.length+' Entries';details.append(summary);if(!rows.length){const empty=document.createElement('section');empty.textContent='No saved entries for this business date.';details.append(empty)}for(const section of [...new Set(rows.map(x=>x.section))]){const part=document.createElement('section'),h=document.createElement('h4');h.textContent=section;part.append(h);const table=document.createElement('table');table.innerHTML='<thead><tr><th>#</th><th>Details</th><th>Amount</th><th>Action</th></tr></thead>';const body=document.createElement('tbody');table.append(body);const list=rows.filter(x=>x.section===section);list.forEach((x,i)=>{const tr=body.insertRow();tr.insertCell().textContent=String(i+1);const detailCell=tr.insertCell();if(x.kind==='kh'&&x.expense){const info=document.createElement('div');info.className='v129-expense-info';const title=document.createElement('strong');title.className='v129-expense-title';title.textContent=x.expense.title;info.append(title);const addMeta=(label,value)=>{if(!value)return;const line=document.createElement('div');line.className='v129-expense-meta';line.textContent=label+': '+value;info.append(line)};addMeta('Details',x.expense.details);addMeta('Paid from',x.expense.account);addMeta('Reference',x.expense.reference);addMeta('Note',x.expense.note);detailCell.append(info)}else detailCell.textContent=x.label;tr.insertCell().textContent=fmt(x.amount);const cell=tr.insertCell();if(v37Owner()&&['lg','accountTransactions','kh','ch','dl'].includes(x.kind)){const b=document.createElement('button');b.type='button';b.className='alt';b.textContent='Edit';b.disabled=!!d.closed||!!d.v37Deleted;b.onclick=()=>['accountTransactions','kh','ch'].includes(x.kind)?v126CashChange(x.kind,x.i,false):v48Revise(x.kind,x.i);cell.append(b);if(['accountTransactions','kh','ch'].includes(x.kind)){const del=document.createElement('button');del.type='button';del.className='alt';del.textContent='Delete / حذف کریں';del.disabled=b.disabled;del.onclick=()=>v126CashChange(x.kind,x.i,true);cell.append(del)}if(x.kind==='dl'){const del=document.createElement('button');del.type='button';del.className='alt';del.textContent='Delete / حذف کریں';del.disabled=b.disabled;del.onclick=()=>v100ChangeDelivery(x.i,true);cell.append(del)}}else cell.textContent='—'});if(!/Movement/.test(section)){const tr=body.insertRow();tr.className='v49total';tr.insertCell();tr.insertCell().textContent='Total';tr.insertCell().textContent=fmt(list.reduce((s,x)=>s+x.amount,0));tr.insertCell()}part.append(table);details.append(part)}if(z){const foot=document.createElement('div');foot.className='v49foot';foot.textContent='Remaining Cash / Safe In: '+fmt(z.closing);details.append(foot)}}
 
@@ -2628,20 +2628,21 @@ function v49History(){const stockSummary=entryOpen?entryPage.querySelector('[dat
 const v130ExpenseStyle=document.createElement('style');
 v130ExpenseStyle.textContent=`
 #app .v49history .v130-expense-scroll{overflow-x:auto;max-width:100%;border:1px solid #d7e0e8;border-radius:8px;background:#fff}
-#app .v49history table.v130-expense-ledger{table-layout:fixed!important;width:100%!important;min-width:1452px!important;max-width:none!important;border-collapse:separate;border-spacing:0;font-size:13px;color:#172b42}
-#app .v49history .v130-expense-ledger th{background:#122849!important;color:#fff!important;font-size:12px!important;letter-spacing:0;text-transform:none;padding:11px 12px!important;border-bottom:2px solid #18794e;white-space:nowrap!important;word-break:normal!important;overflow-wrap:normal!important;text-align:left!important;line-height:1.25}
-#app .v49history .v130-expense-ledger td{padding:11px 12px!important;border-bottom:1px solid #e5ebf0;vertical-align:middle;background:#fff;word-break:normal!important;overflow-wrap:normal!important}
+#app .v49history table.v130-expense-ledger{table-layout:fixed!important;width:100%!important;min-width:920px!important;max-width:100%!important;border-collapse:separate;border-spacing:0;font-size:13px;color:#172b42}
+#app .v49history .v130-expense-ledger th{background:#122849!important;color:#fff!important;font-size:12px!important;letter-spacing:0;text-transform:none;padding:10px 12px!important;border-bottom:2px solid #18794e;white-space:normal!important;word-break:normal!important;overflow-wrap:normal!important;text-align:left!important;line-height:1.25}
+#app .v49history .v130-expense-ledger td{padding:10px 12px!important;border-bottom:1px solid #e5ebf0;vertical-align:middle;background:#fff;word-break:normal!important;overflow-wrap:normal!important}
 #app .v49history .v130-expense-ledger tbody tr:nth-child(even) td{background:#f7f9fb}
 #app .v49history .v130-expense-ledger tbody tr:hover td{background:#eef5f2}
-#app .v49history .v130-expense-ledger td:first-child{text-align:center;color:#64748b;width:42px}
+#app .v49history .v130-expense-ledger td:first-child{text-align:center;color:#64748b}
 #app .v49history .v130-expense-head{display:block;font-weight:700;color:#17375e}
-#app .v49history .v130-expense-ledger td:nth-child(3){color:#475569;min-width:220px}
-#app .v49history .v130-expense-ledger td:nth-child(4){font-weight:600;color:#176737;white-space:nowrap}
-#app .v49history .v130-expense-ledger td:nth-child(5){color:#64748b;white-space:nowrap}
-#app .v49history .v130-expense-ledger td:nth-child(6){text-align:right;font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
-#app .v49history .v130-expense-ledger td:last-child{white-space:nowrap!important}#app .v49history .v130-expense-ledger td:last-child button{white-space:nowrap!important;max-width:none!important;min-height:32px!important;padding:5px 9px!important;font-size:12px!important}#app .v49history .v130-expense-ledger col:nth-child(1){width:4%}#app .v49history .v130-expense-ledger col:nth-child(2){width:18%}#app .v49history .v130-expense-ledger col:nth-child(3){width:25%}#app .v49history .v130-expense-ledger col:nth-child(4){width:16%}#app .v49history .v130-expense-ledger col:nth-child(5){width:12%}#app .v49history .v130-expense-ledger col:nth-child(6){width:11%}#app .v49history .v130-expense-ledger col:nth-child(7){width:14%}
+#app .v49history .v130-expense-sub{display:block;margin-top:3px;color:#64748b;font-size:12px;line-height:1.35}
+#app .v49history .v130-expense-ledger td:nth-child(3){font-weight:600;color:#176737;white-space:nowrap!important}
+#app .v49history .v130-expense-ledger td:nth-child(4){text-align:right;font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap!important}
+#app .v49history .v130-expense-ledger td:last-child{white-space:nowrap!important}
+#app .v49history .v130-expense-ledger td:last-child button{white-space:nowrap!important;max-width:none!important;min-height:32px!important;padding:5px 8px!important;font-size:12px!important;margin:2px!important}
+#app .v49history .v130-expense-ledger col:nth-child(1){width:4%}#app .v49history .v130-expense-ledger col:nth-child(2){width:44%}#app .v49history .v130-expense-ledger col:nth-child(3){width:20%}#app .v49history .v130-expense-ledger col:nth-child(4){width:14%}#app .v49history .v130-expense-ledger col:nth-child(5){width:18%}
 #app .v49history .v130-expense-ledger .v49total td{background:#eaf1f6!important;font-weight:700;border-top:1px solid #c9d6e2;border-bottom:0}
-#app .v49history .v130-expense-ledger .v49total td:nth-child(6){color:#102a4c}
+#app .v49history .v130-expense-ledger .v49total td:nth-child(4){color:#102a4c}
 `;
 document.head.append(v130ExpenseStyle);
 const v129ExpenseHistory=v49History;
@@ -2656,16 +2657,15 @@ v49History=function(){
   const oldBody=table.tBodies[0];if(!oldBody)continue;
   table.tHead?.remove();
   const head=table.createTHead(),hr=head.insertRow();
-  const cols=document.createElement('colgroup');for(let i=0;i<7;i++)cols.append(document.createElement('col'));table.insertBefore(cols,head);
-  for(const label of ['#','Expense Account (Dr.)','Purpose / Narration','Payment Account (Cr.)','Reference','Amount (Rs.)','Actions']){
+  const cols=document.createElement('colgroup');for(let i=0;i<5;i++)cols.append(document.createElement('col'));table.insertBefore(cols,head);
+  for(const label of ['#','Expense / Purpose','Payment Account','Amount (Rs.)','Actions']){
    const th=document.createElement('th');th.textContent=label;hr.append(th);
   }
   const wrap=document.createElement('div');wrap.className='v130-expense-scroll';table.parentNode.insertBefore(wrap,table);wrap.append(table);
   for(const tr of [...oldBody.rows]){
    const cells=[...tr.cells];
    if(tr.classList.contains('v49total')){
-    const amount=cells[2]?.textContent||'0';tr.replaceChildren();
-    for(let i=0;i<7;i++){const td=tr.insertCell();if(i===1){td.colSpan=4;td.textContent='Total Expenses'}else if(i===5)td.textContent=amount;}
+    const amount=cells[2]?.textContent||'0';tr.replaceChildren();tr.insertCell();const totalLabel=tr.insertCell();totalLabel.colSpan=2;totalLabel.textContent='Total Expenses';tr.insertCell().textContent=amount;tr.insertCell();
     continue;
    }
    const info=cells[1]?.querySelector('.v129-expense-info');
@@ -2675,15 +2675,13 @@ v49History=function(){
    let narration=value('Details');
    if(!narration||/^(expense|new expense|cash expense)$/i.test(narration)||narration.toLowerCase()===title.toLowerCase())narration='Not recorded';
    const paidFrom=value('Paid from')||'Cash in Hand';
-   const reference=value('Reference')||'—';
+   const reference=value('Reference');
    const amount=cells[2]?.textContent||'0';
    const action=cells[3];
    tr.replaceChildren();
    const rowNo=tr.insertCell();rowNo.textContent=cells[0]?.textContent||'';
-   const headCell=tr.insertCell(),headText=document.createElement('strong');headText.className='v130-expense-head';headText.textContent=title;headCell.append(headText);
-   tr.insertCell().textContent=narration;
+   const description=tr.insertCell(),headText=document.createElement('strong');headText.className='v130-expense-head';headText.textContent=title;description.append(headText);const sub=document.createElement('small');sub.className='v130-expense-sub';sub.textContent='Purpose: '+narration+(reference?' · Reference: '+reference:'');description.append(sub);
    tr.insertCell().textContent=paidFrom;
-   tr.insertCell().textContent=reference;
    tr.insertCell().textContent=amount;
    tr.append(action||document.createElement('td'));
   }
