@@ -3881,7 +3881,7 @@ function v128TodayActions(cell,customer,entry){
 function v96Today(host,c=null,v='*'){
  const rows=(m.lg||[]).filter(x=>x.d===d.date&&(!c||x.c===c.n)&&(v==='*'||(x.v||'')===v)).sort((a,b)=>n(a.t)-n(b.t));
  const dr=rows.filter(x=>x.k==='credit').reduce((a,x)=>a+n(x.a),0),cr=rows.filter(x=>x.k==='pay').reduce((a,x)=>a+n(x.a),0),net=dr-cr;
- const caption=document.createElement('div');caption.className='v97today-summary';caption.innerHTML='<div class="v97totals"><div class="v97dr"><span>Total DR</span><b data-v97-dr>'+fmt(dr)+'</b></div><div class="v97cr"><span>Total CR</span><b data-v97-cr>'+fmt(cr)+'</b></div><div class="v97net"><span>Net DR / CR</span><b data-v97-net>'+fmt(net)+'</b></div></div>';if(!c&&v37Owner()){const bulk=document.createElement('button');bulk.type='button';bulk.className='alt v109bulk';bulk.textContent='Bulk Date Correction';bulk.onclick=()=>v108BulkDialog(d.date);caption.prepend(bulk);}host.append(caption);const t=document.createElement('table');t.className='v96today v128-today-ledger';t.innerHTML='<thead><tr><th>Date</th><th>Customer / Vehicle</th><th class="v128-mode-column">Transaction Mode</th><th>DR</th><th>CR</th><th>Action</th></tr></thead><tbody></tbody>';for(const x of rows){const r=t.tBodies[0].insertRow();for(const value of [x.d,x.c+(x.v?' / '+x.v:''),(x.v128RecoveryHead==='shop'&&x.k==='pay'?'Recovery Received at Shop · ':'')+v128TransactionMode(x),x.k==='credit'?fmt(n(x.a)):'',x.k==='pay'?fmt(n(x.a)):''])r.insertCell().textContent=value;r.cells[2].className='v128-mode-column';
+ const caption=document.createElement('div');caption.className='v97today-summary';caption.innerHTML='<div class="v97totals"><div class="v97dr"><span>Total DR</span><b data-v97-dr>'+fmt(dr)+'</b></div><div class="v97cr"><span>Total CR</span><b data-v97-cr>'+fmt(cr)+'</b></div><div class="v97net"><span>Net DR / CR</span><b data-v97-net>'+fmt(net)+'</b></div></div>';if(!c&&v37Owner()){const bulk=document.createElement('button');bulk.type='button';bulk.className='alt v109bulk';bulk.textContent='Bulk Date Correction';bulk.onclick=()=>v108BulkDialog(d.date);caption.prepend(bulk);}host.append(caption);const t=document.createElement('table');t.className='v96today v128-today-ledger';t.innerHTML='<colgroup><col class="v128-col-date"><col class="v128-col-customer"><col class="v128-col-mode"><col class="v128-col-dr"><col class="v128-col-cr"><col class="v128-col-action"></colgroup><thead><tr><th>Date</th><th>Customer / Vehicle</th><th class="v128-mode-column">Transaction Mode</th><th>DR</th><th>CR</th><th>Action</th></tr></thead><tbody></tbody>';for(const x of rows){const r=t.tBodies[0].insertRow();for(const value of [x.d,x.c+(x.v?' / '+x.v:''),(x.v128RecoveryHead==='shop'&&x.k==='pay'?'Recovery Received at Shop · ':'')+v128TransactionMode(x),x.k==='credit'?fmt(n(x.a)):'',x.k==='pay'?fmt(n(x.a)):''])r.insertCell().textContent=value;r.cells[2].className='v128-mode-column';
  const dateCell=r.cells[0],fullDate=document.createElement('span'),shortDate=document.createElement('span');
  fullDate.className='v128-full-date';fullDate.textContent=x.d;
  shortDate.className='v128-short-date';shortDate.textContent=/^\d{4}-\d{2}-\d{2}$/.test(x.d)?x.d.slice(8,10)+'/'+x.d.slice(5,7):x.d;
@@ -5498,7 +5498,7 @@ html[data-theme=dark] #app #v6Shell>.tw #v135HeaderActions #thb{background:#2837
   const tr=target?.getBoundingClientRect(),sr=shell.getBoundingClientRect(),oldShift=Number(shell.dataset.v141RailShift||0),originLeft=sr.left-oldShift,tw=shell.querySelector(':scope>.tw'),brand=tw?.querySelector('#v7Brand')||tw?.querySelector('#tt'),status=document.getElementById('v135HeaderStatus'),actions=document.getElementById('v135HeaderActions');
   const railShift=tr&&tr.width>0?tr.left-originLeft:0;shell.dataset.v141RailShift=String(railShift);important(shell,'position','relative');important(shell,'box-sizing','border-box');important(shell,'width',tr&&tr.width>0?tr.width+'px':'100%');important(shell,'max-width',tr&&tr.width>0?tr.width+'px':'100%');important(shell,'min-width','0');important(shell,'left',railShift+'px');important(shell,'margin-left','0');important(shell,'margin-right','0');
   if(tw){important(tw,'display',compact?'grid':'flex');important(tw,'grid-template-columns',compact?'minmax(74px,0.8fr) minmax(0,3.2fr)':'none');important(tw,'grid-template-areas',compact?'"brand controls"':'none');important(tw,'flex-flow',compact?'':'row nowrap');important(tw,'align-items','center');important(tw,'justify-content','flex-start');important(tw,'width','100%');important(tw,'max-width','100%');important(tw,'min-width','0');important(tw,'gap',compact?'3px':'8px');}
-  if(brand){important(brand,'grid-area',compact?'brand':'auto');important(brand,'display','flex');important(brand,'flex',compact?'1 1 auto':'0 1 38%');important(brand,'width','auto');important(brand,'max-width',compact?'100%':'38%');important(brand,'min-width','0');important(brand,'overflow','hidden');important(brand,'white-space','nowrap');important(brand,'margin','0');important(brand,'align-items','center');}
+  if(brand){important(brand,'grid-area',compact?'brand':'auto');important(brand,'display','flex');important(brand,'flex',compact?'0 0 78px':'0 0 300px');important(brand,'width',compact?'78px':'300px');important(brand,'max-width',compact?'78px':'300px');important(brand,'min-width',compact?'78px':'260px');important(brand,'overflow','hidden');important(brand,'white-space','nowrap');important(brand,'margin','0');important(brand,'align-items','center');}
   if(status&&actions){if(status.parentElement!==actions)actions.prepend(status);important(actions,'grid-area',compact?'controls':'auto');important(actions,'display','flex');important(actions,'align-items','center');important(actions,'justify-self',compact?'end':'auto');important(actions,'justify-content','flex-end');important(actions,'flex',compact?'1 1 auto':'0 0 auto');important(actions,'flex-wrap','nowrap');important(actions,'gap',compact?'2px':'6px');important(actions,'width',compact?'100%':'max-content');important(actions,'max-width','100%');important(actions,'min-width','0');important(actions,'margin-left',compact?'0':'auto');important(actions,'margin-right','0');important(actions,'margin-top','0');important(status,'display','contents');important(status,'margin','0');important(status,'flex','0 1 auto');important(status,'min-width','0');important(status,'justify-content','flex-end');}
   for(const el of [nav,tabs])if(el){important(el,'box-sizing','border-box');important(el,'width','100%');important(el,'max-width','100%');important(el,'min-width','0');important(el,'margin-left','0');important(el,'margin-right','0');}
   if(nav){important(nav,'flex','0 0 100%');important(nav,'overflow-x','auto');important(nav,'justify-content',compact?'flex-start':'stretch');}
@@ -5561,11 +5561,69 @@ const v142Style=document.createElement('style');v142Style.id='v142-mobile-fit';v
  #app .v49history table.v130-expense-ledger tr.v49total td{display:block!important;width:auto!important;min-width:0!important;padding:4px!important;border:0!important;background:transparent!important;font-size:12px!important}
  #app .v49history table.v130-expense-ledger tr.v49total td:first-child,#app .v49history table.v130-expense-ledger tr.v49total td:last-child{display:none!important}
  #app .v49history table.v130-expense-ledger tr.v49total td[colspan]{grid-column:1!important}
- #app .v49history table.v130-expense-ledger tr.v49total td:nth-child(4){grid-column:2!important;text-align:right!important;white-space:nowrap!important}
+ #app .v49history table.v130-expense-ledger tr.v49total td:nth-child(3){grid-column:2!important;text-align:right!important;white-space:nowrap!important}
 }
 @media screen and (min-width:900px){#app #v6Shell>.v6-tabline{justify-content:flex-end!important}#app #v6Shell #workTabs{margin-left:auto!important;justify-content:flex-end!important;width:max-content!important;max-width:100%!important}}
 `;
 document.head.append(v142Style);
+
+// V143: keep the brand readable, show expense values in their own mobile column,
+// and assign fixed ledger widths so DR/CR stay under their headings.
+const v143Style=document.createElement('style');v143Style.id='v143-header-expense-ledger-columns';v143Style.dataset.v143='header-expense-ledger-columns';v143Style.textContent=`
+#app #v6Shell>.tw #v7Brand{box-sizing:border-box!important;overflow:hidden!important;flex-shrink:0!important}
+#app #v6Shell>.tw #v7Brand .v8-brand-copy{box-sizing:border-box!important;flex:1 1 auto!important;min-width:0!important;width:0!important;overflow:hidden!important;white-space:nowrap!important}
+#app #v6Shell>.tw #v7Brand :is(b,small,.v8-contact){display:block!important;max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;word-break:normal!important;overflow-wrap:normal!important}
+#app #v6Shell>.tw #v135HeaderActions #st{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;min-width:0!important}
+#app #v6Shell>.tw #v135HeaderActions #st :is(.sf,.sc){display:block!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+#app #entryPage .v128-today-ledger{table-layout:fixed!important;width:100%!important;min-width:0!important;max-width:100%!important}
+#app #entryPage .v128-today-ledger col.v128-col-date{width:11%}
+#app #entryPage .v128-today-ledger col.v128-col-customer{width:26%}
+#app #entryPage .v128-today-ledger col.v128-col-mode{width:20%}
+#app #entryPage .v128-today-ledger col.v128-col-dr,#app #entryPage .v128-today-ledger col.v128-col-cr{width:13%}
+#app #entryPage .v128-today-ledger col.v128-col-action{width:17%}
+#app #entryPage .v128-today-ledger :is(th,td){box-sizing:border-box!important;vertical-align:middle!important}
+#app #entryPage .v128-today-ledger :is(th,td):nth-child(2){text-align:left!important}
+#app #entryPage .v128-today-ledger :is(th,td):nth-child(4),#app #entryPage .v128-today-ledger :is(th,td):nth-child(5){text-align:right!important;font-variant-numeric:tabular-nums!important;white-space:nowrap!important}
+#app #entryPage .v128-today-ledger :is(th,td):last-child{text-align:center!important;white-space:nowrap!important}
+#app .v49history table.v130-expense-ledger tbody tr.v49total td:first-child,#app .v49history table.v130-expense-ledger tbody tr.v49total td:last-child{display:table-cell}
+#app .v49history table.v130-expense-ledger tr.v49total td:nth-child(3){text-align:right!important;color:#102a4c!important;font-variant-numeric:tabular-nums!important}
+@media screen and (max-width:899px){
+ #app #v6Shell>.tw{grid-template-columns:minmax(70px,.65fr) minmax(0,2.35fr)!important;grid-template-rows:38px!important;grid-template-areas:"brand controls"!important;min-height:38px!important;gap:3px!important;align-items:center!important}
+ #app #v6Shell>.tw #v7Brand{width:78px!important;max-width:78px!important;min-width:78px!important;gap:3px!important}
+ #app #v6Shell>.tw #v7Brand img{flex:0 0 24px!important;width:24px!important;height:24px!important;min-width:24px!important;max-width:24px!important}
+ #app #v6Shell>.tw #v7Brand b{font-size:8px!important;line-height:1.1!important}
+ #app #v6Shell>.tw #v135HeaderActions{min-width:0!important;gap:2px!important;overflow:hidden!important}
+ #app #v6Shell>.tw #v135HeaderActions #dtb{display:none!important}
+ #app #v6Shell>.tw #v135HeaderActions #st{flex:1 1 44px!important;width:auto!important;max-width:55px!important;min-width:34px!important;height:29px!important;min-height:29px!important;padding:0 4px!important;font-size:8px!important;line-height:1!important}
+ #app #v6Shell>.tw #v135HeaderActions #st .sf{display:none!important}
+ #app #v6Shell>.tw #v135HeaderActions #st .sc{display:block!important;white-space:nowrap!important}
+ #app #v6Shell>.tw #v135HeaderActions #v124ModeSwitch{flex:0 0 auto!important;max-width:92px!important}
+ #app #v6Shell>.tw #v135HeaderActions #v124ModeSwitch button{padding-inline:4px!important;font-size:8px!important}
+ #app #v6Shell>.tw #v135HeaderActions :is(#thb,#pwr,#v53ViewBtn){flex:0 0 27px!important;width:27px!important;min-width:27px!important;height:27px!important;min-height:27px!important;padding:4px!important}
+ #app #v6Shell>.tw #v135HeaderActions :is(#thb,#pwr,#v53ViewBtn) svg{width:14px!important;height:14px!important}
+ #app #entryPage .v128-today-ledger col.v128-col-date{width:13%}
+ #app #entryPage .v128-today-ledger col.v128-col-customer{width:27%}
+ #app #entryPage .v128-today-ledger col.v128-col-mode{width:0}
+ #app #entryPage .v128-today-ledger col.v128-col-dr,#app #entryPage .v128-today-ledger col.v128-col-cr{width:19%}
+ #app #entryPage .v128-today-ledger col.v128-col-action{width:22%}
+ #app #entryPage .v128-today-ledger :is(th,td){padding:4px 2px!important;font-size:11px!important;line-height:1.2!important;overflow-wrap:anywhere!important}
+ #app .v49history .v130-expense-scroll{display:block!important;width:100%!important;max-width:100%!important;overflow:visible!important;overflow-x:hidden!important}
+ #app .v49history table.v130-expense-ledger tbody tr:not(.v49total){grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:auto auto auto!important}
+ #app .v49history table.v130-expense-ledger tbody tr:not(.v49total)>td:nth-child(2){grid-column:1/-1!important;grid-row:1!important}
+ #app .v49history table.v130-expense-ledger tbody tr:not(.v49total)>td:nth-child(3){grid-column:1!important;grid-row:2!important;text-align:left!important}
+ #app .v49history table.v130-expense-ledger tbody tr:not(.v49total)>td:nth-child(3):before{content:'Paid from: ';font-weight:650;color:var(--v6-muted)}
+ #app .v49history table.v130-expense-ledger tbody tr:not(.v49total)>td:nth-child(4){grid-column:2!important;grid-row:2!important;text-align:right!important;font-variant-numeric:tabular-nums!important}
+ #app .v49history table.v130-expense-ledger tbody tr:not(.v49total)>td:nth-child(4):before{content:'Amount: Rs. ';font-weight:650;color:var(--v6-muted)}
+ #app .v49history table.v130-expense-ledger tbody tr:not(.v49total)>td:nth-child(5){grid-column:1/-1!important;grid-row:3!important;justify-content:flex-end!important}
+ #app .v49history table.v130-expense-ledger tr.v49total{grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:auto!important}
+ #app .v49history table.v130-expense-ledger tr.v49total td:first-child{display:none!important}
+ #app .v49history table.v130-expense-ledger tr.v49total td[colspan]{grid-column:1!important;grid-row:1!important;text-align:left!important;font-weight:700!important}
+ #app .v49history table.v130-expense-ledger tr.v49total td:nth-child(3){display:block!important;grid-column:2!important;grid-row:1!important;text-align:right!important;font-variant-numeric:tabular-nums!important;white-space:nowrap!important;font-weight:750!important}
+ #app .v49history table.v130-expense-ledger tr.v49total td:nth-child(3):before{content:'Rs. ';color:var(--v6-muted);font-weight:600}
+ #app .v49history table.v130-expense-ledger tr.v49total td:last-child{display:none!important}
+}
+`;
+document.head.append(v143Style);
 const v142History=v49History;v49History=function(){v142History();for(const table of document.querySelectorAll('#app .v130-expense-ledger'))for(const row of table.querySelectorAll('tbody tr:not(.v49total)')){const cells=row.cells;if(cells.length<5)continue;cells[0].dataset.mobileLabel='';cells[1].dataset.mobileLabel='Expense / Purpose';cells[2].dataset.mobileLabel='Payment Account';cells[3].dataset.mobileLabel='Amount (Rs.)';cells[4].dataset.mobileLabel='Actions'}};
 const v142Go=go;go=function(t,bk){if(t==='accounts'&&!renderingWork&&role()!=='staff')return openGroup('cash','v45move',d.date);return v142Go(t,bk)};
 })();
