@@ -5322,4 +5322,88 @@ html body #app #entryPage #v128CustomerActions>#v96SaveCustomer{
  #app .v128-today-ledger .v128-recovery-label small{display:block;font-size:10px}
 }
 </style>
+<script id="v132-approved-workflow-fixes">
+// V132: customer edit dialog, non-cash fuel-supply settlement, combined daily operations PDF, compact header.
+const v132Style=document.createElement('style');v132Style.textContent=`
+#v132CustomerDialog,#v132SupplyDialog{width:min(94vw,760px);max-height:90vh;overflow:auto;border:1px solid var(--v6-line,#ccd5df);border-radius:14px;padding:18px;background:var(--v6-surface,#fff);color:var(--v6-text,#172840);box-shadow:0 18px 50px #09172f55}
+#v132CustomerDialog::backdrop,#v132SupplyDialog::backdrop{background:#10234588;backdrop-filter:blur(2px)}
+#v132CustomerDialog .v62-edit{margin:0!important;width:100%;box-sizing:border-box}#v132CustomerDialog .v62-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#v132CustomerDialog .v62-fields label{display:flex;flex-direction:column;gap:5px}#v132CustomerDialog .row{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:12px}#v132CustomerDialog .row button{min-width:130px}
+#v132SupplyDialog form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#v132SupplyDialog h3,#v132SupplyDialog .v132-note,#v132SupplyDialog .v132-status,#v132SupplyDialog .v132-actions{grid-column:1/-1;margin:0}#v132SupplyDialog label{display:flex;flex-direction:column;gap:4px}#v132SupplyDialog input{width:100%;box-sizing:border-box}#v132SupplyDialog .v132-note{padding:10px;border-radius:8px;background:var(--v6-open,#e7f0fc)}#v132SupplyDialog .v132-status{min-height:20px;color:var(--v6-muted,#526276)}#v132SupplyDialog .v132-actions{display:flex;justify-content:flex-end;gap:8px}
+.v132-supply-adjust{font-size:12px!important;min-height:30px!important;padding:4px 8px!important;white-space:nowrap!important;color:#174f8b!important;border-color:#aac6e4!important}
+@media(max-width:600px){#v132CustomerDialog,#v132SupplyDialog{padding:12px}#v132CustomerDialog .v62-fields,#v132SupplyDialog form{grid-template-columns:1fr}#v132CustomerDialog .row button{flex:1}#v132SupplyDialog h3,#v132SupplyDialog .v132-note,#v132SupplyDialog .v132-status,#v132SupplyDialog .v132-actions{grid-column:1}#v132SupplyDialog .v132-actions button{flex:1}}
+@media print{#v132CustomerDialog,#v132SupplyDialog{display:none!important}}
+/* Compact header: status/date stay grouped before all controls; controls and mobile icon share the right cluster. */
+@media screen and (min-width:900px){#v6Shell>.tw{display:flex!important;align-items:center!important;gap:12px!important}#v6Shell>.tw .tt{flex:1 1 auto!important;min-width:180px!important}#v6Shell>.tw .r2{display:flex!important;flex:1 1 auto!important;min-width:0!important;justify-content:flex-start!important;gap:7px!important;margin-left:0!important}#v6Shell>.tw .r2 .tbi{margin-left:auto!important;display:flex!important;align-items:center!important;gap:5px!important}#v6Shell>.tw .r2 :is(#dtb,#st){flex:0 1 auto!important}#v6Shell #v41Tools{position:absolute!important;right:6px!important;top:50%!important;transform:translateY(-50%)!important;display:flex!important;justify-content:flex-end!important;width:auto!important;min-width:0!important;margin:0!important;padding:0!important;pointer-events:none}#v6Shell #v41Tools>*{pointer-events:auto}#v6Shell #v41Tools:empty{display:none!important}#v6Shell #v53ViewBtn{height:32px!important;width:32px!important;min-width:32px!important;padding:4px!important;border-radius:8px!important}#v6Shell #v53ViewBtn span{display:none!important}#v6Shell .tw .r2 .tbi{padding-right:0!important}}
+#v6Shell .tw .r2 .tbi{gap:5px!important}#v6Shell #v53ViewBtn{display:inline-flex!important;align-items:center!important;justify-content:center!important;border-radius:8px!important}
+`;
+document.head.append(v132Style);
+
+const v132EditBase=v62Edit;
+v62Edit=function(el,c,refresh){
+ if(!v37Owner()){return v132EditBase(el,c,refresh)}
+ const finish=()=>{const dialog=document.getElementById('v132CustomerDialog');if(dialog?.open)dialog.close();refresh?.()};
+ v132EditBase(el,c,finish);
+ const box=el.querySelector('.v62-edit');if(!box)return;
+ let dialog=document.getElementById('v132CustomerDialog');if(dialog)dialog.remove();dialog=document.createElement('dialog');dialog.id='v132CustomerDialog';dialog.setAttribute('aria-label','Edit customer');dialog.append(box);document.body.append(dialog);
+ const opening=box.querySelector('button');if(opening&&/Edit Opening Balance/i.test(opening.textContent)){opening.onclick=()=>{if(v102InlineDirty(box.parentElement)){v50Notice('Finish or cancel changes first.',true);return}dialog.close();box.remove();void v108EditOpening(c)}}
+ dialog.addEventListener('close',()=>dialog.remove(),{once:true});dialog.showModal();
+};
+
+function v132BalanceAt(customer,vehicle,date,ledger){
+ const openDate=customer.v127OpeningDates?.length?v127OpeningDate(customer,vehicle):(customer.openingDate||customer.createdBusinessDate||'');
+ const opening=openDate&&openDate>date?0:v71Opening(customer,vehicle);
+ const rows=(ledger||[]).filter(x=>x.c===customer.n&&(x.v||'')===(vehicle||'')&&x.d<=date&&(!openDate||x.d>=openDate));
+ return f(opening+rows.filter(x=>x.k==='credit').reduce((a,x)=>a+n(x.a),0)-rows.filter(x=>x.k!=='credit').reduce((a,x)=>a+n(x.a),0));
+}
+function v132SupplyUsed(ledger,creditRef){return f((ledger||[]).filter(x=>x.k==='pay'&&x.v128RecoveryHead==='supply'&&x.settlesRef===creditRef).reduce((a,x)=>a+n(x.a),0))}
+async function v132OpenSupplyAdjust(customer,credit){
+ if(!v37Owner()||v124View())return v50Notice('Owner access and Input mode are required.',true);
+ try{v37Ready();v62Check();if(!navigator.onLine)throw Error('Internet connection is required to verify this adjustment.');if(!credit?.ref||!m.lg?.some(x=>v37Equal(x,credit)))throw Error('Credit sale changed; refresh the customer ledger.');
+ const old=document.getElementById('v132SupplyDialog');old?.remove();const dialog=document.createElement('dialog');dialog.id='v132SupplyDialog';dialog.setAttribute('aria-label','Reconcile selected customer credit sale with fuel supply');const form=document.createElement('form');form.method='dialog';form.innerHTML='<h3>Reconcile Credit Sale with Fuel Supply</h3><p class="v132-note"><b>Selected customer/account:</b> '+escV(customer.n)+' · '+escV(credit.v||'Customer Account')+'<br><b>Selected credit sale:</b> '+escV(dfmt(credit.d))+' · Rs. '+escV(fmt(credit.a))+'<br>This applies only to the selected customer and credit sale. It reduces receivable without changing cash or bank.</p><label>Adjustment amount<input name="amount" type="number" min="0.01" step="0.01" required></label><label>Adjustment date<input name="date" type="date" required value="'+escV(d.date)+'" min="'+escV(credit.d)+'" max="'+escV(today())+'"></label><label>Fuel supply date (optional)<input name="supplyDate" type="date" max="'+escV(today())+'"></label><label>Supply reference (optional)<input name="reference" type="text" maxlength="120" placeholder="Challan / short reference"></label><small class="v132-status" role="status"></small><div class="v132-actions"><button type="button" class="alt" data-cancel>Cancel</button><button type="submit" class="gold">Confirm Adjustment</button></div>';dialog.append(form);document.body.append(dialog);
+ const amount=form.elements.namedItem('amount'),date=form.elements.namedItem('date'),status=form.querySelector('.v132-status'),save=form.querySelector('[type=submit]');
+ const refreshPreview=()=>{const balance=v132BalanceAt(customer,credit.v||'',date.value,m.lg||[]),available=Math.max(0,n(credit.a)-v132SupplyUsed(m.lg||[],credit.ref)),suggested=Math.min(balance,available);amount.value=suggested>0?String(suggested):'';status.textContent='Balance on adjustment date: Rs. '+fmt(balance)+' · Remaining against this sale: Rs. '+fmt(available);save.disabled=!(balance>0&&suggested>0)};
+ date.addEventListener('change',refreshPreview);form.querySelector('[data-cancel]').onclick=()=>dialog.close();refreshPreview();dialog.addEventListener('close',()=>dialog.remove(),{once:true});dialog.showModal();
+ form.onsubmit=async e=>{e.preventDefault();if(save.disabled||bankBusy)return;save.disabled=true;for(const el of form.elements)el.disabled=true;try{
+ const adjDate=date.value,supplyDate=form.elements.namedItem('supplyDate').value,refText=form.elements.namedItem('reference').value.trim(),raw=amount.value.trim(),value=Number(raw);if(!v98ValidDate(adjDate)||adjDate<credit.d||adjDate>today()||!v33ValidAmount(raw))throw Error('Choose a valid adjustment date on or after the credit sale.');if(supplyDate&&(!v98ValidDate(supplyDate)||supplyDate>today()))throw Error('Choose a valid fuel supply date.');
+ await v37Pin();v37Ready();bankBusy=v37Busy=true;const mr=doc(db,'meta','main'),dr=doc(db,'days',adjDate);let committed;
+ try{await runTransaction(db,async tx=>{const [ms,ds]=await Promise.all([tx.get(mr),tx.get(dr)]),meta=ms.data(),ledger=meta?.lg||[];v37CheckMeta(meta);const sale=ledger.find(x=>x.ref===credit.ref);if(!sale||!v37Equal(sale,credit)||sale.k!=='credit'||sale.c!==customer.n)throw Error('Original credit sale changed; no adjustment saved.');const target=meta.cu?.find(x=>x.n===customer.n);if(!target||target.archived)throw Error('Customer unavailable.');const day=ds.exists()?ds.data():null;if(day?.closed||day?.v37Deleted)throw Error('Adjustment date is closed or deleted; reopen it first.');const balance=v132BalanceAt(target,sale.v||'',adjDate,ledger),available=Math.max(0,n(sale.a)-v132SupplyUsed(ledger,sale.ref));if(value>balance||value>available)throw Error('Amount exceeds the current balance or remaining credit-sale amount. Review the updated balance.');if(ledger.some(x=>x.ref===sale.ref+'-SUPPLY-'+adjDate+'-'+String(value).replace('.','_')))throw Error('This adjustment may already have been saved. Refresh and verify first.');const info=v85RecoveryInfo('__dp85_supply','Fuel Supply',refText);committed={...info,c:sale.c,v:sale.v||'',k:'pay',a:value,d:adjDate,t:Date.now(),details:'Adjusted against fuel supply'+(supplyDate?' · Supply date '+supplyDate:''),ref:globalThis.crypto?.randomUUID?.()||refNo(),v128RecoveryHead:'supply',v128SupplyDate:supplyDate||'',settlesRef:sale.ref};tx.update(mr,{lg:v75Append(ledger,committed)});if(ds.exists())tx.update(dr,{v98WorkCompleted:null});v57Audit(tx,adjDate,'customer fuel supply adjustment',null,committed)});}finally{bankBusy=v37Busy=false;}
+ const verified=(await getDocFromServer(mr)).data();if(!verified?.lg?.some(x=>v37Equal(x,committed)))throw Error('Save could not be verified. Refresh and inspect the ledger before retrying.');m=verified;dialog.close();v57Refresh();v50Notice('Fuel supply adjustment saved and verified. Cash and bank balances are unchanged.');
+ }catch(err){status.textContent=err.message;v50Notice(err.message,true);for(const el of form.elements)el.disabled=false;refreshPreview()}}
+ }catch(err){v50Notice(err.message,true)}
+}
+
+const v132LedgerBase=v70Ledger;
+v70Ledger=function(host,customer,vehicle,totals){
+ v132LedgerBase(host,customer,vehicle,totals);
+ const rows=vehicle==='*'?v78CombinedRows(customer):v70LedgerData(totals.opening,vehicleRows(customer,vehicle),customer.v127OpeningDates?.length?v127OpeningDate(customer,vehicle):customer.openingDate);
+ const body=host.querySelector('.v70-ledger tbody');if(!body)return;
+ rows.forEach((row,index)=>{const entry=row.entry,tr=body.rows[index];if(!entry||!tr)return;
+ if(entry.k==='pay'&&entry.v128RecoveryHead==='supply'&&tr.cells[1])tr.cells[1].firstChild.textContent='Fuel Supply Adjustment'+(entry.v?' · '+entry.v:'');
+ if(entry.k!=='credit'||!v37Owner())return;
+ const button=document.createElement('button');button.type='button';button.className='alt v132-supply-adjust';button.textContent='Adjust against Fuel Supply';button.title='Reduce customer receivable without changing cash or bank';button.onclick=()=>void v132OpenSupplyAdjust(customer,entry);tr.lastElementChild.append(button);
+ });
+};
+
+// One downloadable report, generated from the same verified snapshot sections as the immutable daily report.
+v34Types.operations='DAATA PETROLEUM — Daily Operations & Accounts Report';
+const v132Type=document.querySelector('#v34Type');if(v132Type&&!Array.from(v132Type.options).some(x=>x.value==='operations'))v132Type.add(new Option(v34Types.operations,'operations'));
+const v132FiltersBase=v34Filters;
+v34Filters=function(){v132FiltersBase();if($('#v34Type')?.value==='operations'){for(const id of ['v34Period','v34To','v34Filter','v34Vehicle','v34Search'])$('#'+id)?.parentElement?.classList.add('hide');$('#v34From').parentElement.firstChild.textContent='Business Date'}};
+const v132ViewBase=v34View;
+v34View=async function(){
+ if($('#v34Type')?.value!=='operations')return v132ViewBase();
+ if(!auth.currentUser||role()==='staff')return;v34Invalidate();const uid=auth.currentUser.uid,date=$('#v34From').value,token=v34Token;
+ if(!date||date>d.date){$('#v34Status').textContent='Choose a saved business date up to the current business date.';return}
+ $('#v34Status').textContent='Loading verified daily records…';
+ try{if(!v85States.meta)throw Error('Wait for customer and settings sync.');const [q,ms]=await Promise.all([getDocsFromServer(collection(db,'days')),getDocFromServer(doc(db,'meta','main'))]);if(token!==v34Token||auth.currentUser?.uid!==uid)return;if(ms.metadata.fromCache||!ms.exists())throw Error('Verified server settings are unavailable.');const all=q.docs.map(x=>x.data()).filter(x=>!x.v37Deleted&&x.date&&x.date<=date).map(x=>({...blank(x.date),...x})).sort((a,b)=>a.date.localeCompare(b.date));const day=all.find(x=>x.date===date);if(!day)throw Error('No saved business-day record exists for this date.');const snap=v130Snapshot(date,day,ms.data(),all),archive=JSON.parse(snap.n);let html=rBase(v34Types.operations,dfmt(date),v130ArchiveHtml(archive));const cashExpenseRows=(archive.dashboard.expenseEntries||[]).filter(x=>['cash','cash in hand'].includes(String(x.account||'').toLowerCase()));if(cashExpenseRows.length){const expenseTable='<h4>Cash Expense Details</h4><div class="v130-table-wrap"><table><thead><tr><th>Expense Head</th><th>Details</th><th>Amount</th><th>Paid From</th></tr></thead><tbody>'+cashExpenseRows.map(x=>'<tr><td>'+escV(x.head)+'</td><td>'+escV(x.details)+'</td><td>'+escV(fmt(x.amount))+'</td><td>'+escV(x.account)+'</td></tr>').join('')+'</tbody></table></div>';html=html.replace('<h3>4. Stock</h3>',expenseTable+'<h3>4. Stock</h3>')}html=html.replace('DAATA PETROLEUM — Daily Archived Report','').replace(' · Locked snapshot',' · Daily report').replace('</head>',v130ArchiveStyle()+'<style>@page{size:A4 landscape;margin:8mm}.v130-archive h3:nth-of-type(2),.v130-archive h3:nth-of-type(3){break-before:page;page-break-before:always}.v130-archive h3{break-after:avoid-page;page-break-after:avoid}.v130-archive table tr{break-inside:avoid;page-break-inside:avoid}.v130-archive .v130-table-wrap{overflow:visible!important} @media print{.v130-archive{font-size:10px}.v130-archive h2{font-size:18px}.v130-archive h3{font-size:13px}}</style></head>');v34HTMLCache=html;v34Snapshot={type:'operations',from:date,to:date,columns:[],groups:[],total:[]};$('#v34Frame').srcdoc=html;$('#v34Preview').classList.remove('hide');for(const id of ['v34Print','v34Download'])$('#'+id).disabled=false;for(const id of ['v34CSV','v34Expand','v34Collapse'])$('#'+id).disabled=true;$('#v34Status').textContent='Verified snapshot · Dashboard, customer transactions and balances, cash handling, expenses and fuel stock — each included once.';
+ }catch(e){if(token===v34Token)$('#v34Status').textContent='Report unavailable: '+e.message}
+};
+const v132DownloadBase=v34DownloadPDF;
+v34DownloadPDF=async function(){if($('#v34Type')?.value==='operations'){if(!v34Snapshot)return v50Notice('View the combined daily report first.',true);const frame=$('#v34Frame'),html=frame?.contentDocument?.body?.children?.length?'<!doctype html>'+frame.contentDocument.documentElement.outerHTML:v34HTMLCache;if(!html||!window.html2pdf)return v50Notice('PDF download is unavailable. Reload and try again.',true);const date=v34Snapshot.from,stage=v132ShellFromHTML(html,1180,false);stage.style.position='fixed';stage.style.left='-100000px';stage.style.top='0';document.body.append(stage);v50Notice('Preparing Daily Operations & Accounts PDF…');try{await window.html2pdf().set({margin:7,filename:'DAATA-Daily-Operations-and-Accounts-'+date+'.pdf',image:{type:'jpeg',quality:.97},html2canvas:{scale:2,useCORS:true,backgroundColor:'#fff',logging:false,width:1180,windowWidth:1180},jsPDF:{unit:'mm',format:'a4',orientation:'landscape',compress:true},pagebreak:{mode:['css','legacy'],avoid:['tr']}}).from(stage).save();v50Notice('Daily Operations & Accounts PDF downloaded.')}catch(e){v50Notice('PDF could not be downloaded: '+e.message,true)}finally{stage.remove()}return}return v132DownloadBase()};
+
+// Keep date/sync before a tight right-aligned action cluster and dock Mobile View beside View/Input.
+function v132DockHeader(){const right=document.querySelector('#v6Shell>.tw .r2'),view=document.getElementById('v53ViewBtn');if(right&&view&&view.parentElement!==right)right.append(view);const tools=document.getElementById('v41Tools');if(tools&&view&&tools.contains(view))right?.append(view)}
+v132DockHeader();window.addEventListener('resize',()=>setTimeout(v132DockHeader,0));
+$('#v34View').onclick=v34View;$('#v34Download').onclick=v34DownloadPDF;$('#v34Print').onclick=()=>{if(auth.currentUser&&role()!=='staff'&&v34Snapshot)dpPrint(open('','_blank'),v34HTMLCache)};
+</script>
 </body></html>
