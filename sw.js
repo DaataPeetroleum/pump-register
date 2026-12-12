@@ -1,4 +1,4 @@
-const C="daata-v152-ledger-nav-gap-20261212";
+const C="daata-v153-columns-20261212";
 const FILES=["./","index.html","mobile-preview.html","manifest.json","header.jpg","daata-mark-v8.svg","daata-icon-v8-192.png","daata-icon-v8-512.png","pso.png"];
 self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>Promise.all(FILES.map(u=>c.add(u).catch(()=>{})))))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});

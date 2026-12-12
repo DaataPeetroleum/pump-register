@@ -5594,12 +5594,17 @@ const v143Style=document.createElement('style');v143Style.id='v143-header-expens
  #app #v6Shell>.tw #v135HeaderActions #v124ModeSwitch button{padding-inline:4px!important;font-size:8px!important}
  #app #v6Shell>.tw #v135HeaderActions :is(#thb,#pwr,#v53ViewBtn){flex:0 0 27px!important;width:27px!important;min-width:27px!important;height:27px!important;min-height:27px!important;padding:4px!important}
  #app #v6Shell>.tw #v135HeaderActions :is(#thb,#pwr,#v53ViewBtn) svg{width:14px!important;height:14px!important}
- #app #entryPage .v128-today-ledger col.v128-col-date{width:13%}
- #app #entryPage .v128-today-ledger col.v128-col-customer{width:27%}
- #app #entryPage .v128-today-ledger col.v128-col-mode{width:0}
- #app #entryPage .v128-today-ledger col.v128-col-dr,#app #entryPage .v128-today-ledger col.v128-col-cr{width:19%}
- #app #entryPage .v128-today-ledger col.v128-col-action{width:22%}
- #app #entryPage .v128-today-ledger :is(th,td){padding:4px 2px!important;font-size:11px!important;line-height:1.2!important;overflow-wrap:anywhere!important}
+ /* Mobile hides transaction mode. Use the five visible headers to size every row. */
+ html body #app #entryPage table.v128-today-ledger>colgroup{display:none!important}
+ html body #app #entryPage table.v128-today-ledger :is(th,td){box-sizing:border-box!important;padding:5px 2px!important;line-height:1.25!important;white-space:normal!important;overflow-wrap:anywhere!important;min-width:0!important}
+ html body #app #entryPage table.v128-today-ledger th:first-child{width:38px!important}
+ html body #app #entryPage table.v128-today-ledger th:nth-child(2){width:auto!important}
+ html body #app #entryPage table.v128-today-ledger th:is(:nth-child(4),:nth-child(5)){width:21%!important}
+ html body #app #entryPage table.v128-today-ledger th:last-child{width:44px!important}
+ html body #app #entryPage table.v128-today-ledger th :is(span,small){display:block!important;white-space:normal!important;text-align:inherit!important}
+ html body #app #entryPage table.v128-today-ledger td{font-size:11px!important}
+ html body #app #entryPage table.v128-today-ledger :is(th,td):is(:nth-child(4),:nth-child(5)){font-family:Arial,sans-serif!important;text-align:right!important;font-variant-numeric:tabular-nums!important;padding-inline:3px!important}
+ html body #app #entryPage table.v128-today-ledger tfoot td:nth-child(5){border-left:1px solid #bcc8d5!important}
  #app .v49history .v130-expense-scroll{display:block!important;width:100%!important;max-width:100%!important;overflow:visible!important;overflow-x:hidden!important}
  #app .v49history table.v130-expense-ledger tbody tr:not(.v49total){grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:auto auto auto!important}
  #app .v49history table.v130-expense-ledger tbody tr:not(.v49total)>td:nth-child(2){grid-column:1/-1!important;grid-row:1!important}
@@ -5617,6 +5622,7 @@ const v143Style=document.createElement('style');v143Style.id='v143-header-expens
 }
 `;
 document.head.append(v143Style);
+if(typeof v49History==='undefined')return;
 const v142History=v49History;v49History=function(){v142History();for(const table of document.querySelectorAll('#app .v130-expense-ledger'))for(const row of table.querySelectorAll('tbody tr:not(.v49total)')){const cells=row.cells;if(cells.length<5)continue;cells[0].dataset.mobileLabel='';cells[1].dataset.mobileLabel='Expense / Purpose';cells[2].dataset.mobileLabel='Payment Account';cells[3].dataset.mobileLabel='Amount (Rs.)';cells[4].dataset.mobileLabel='Actions'}};
 const v142Go=go;go=function(t,bk){if(t==='accounts'&&!renderingWork&&role()!=='staff')return openGroup('cash','v45move',d.date);return v142Go(t,bk)};
 
