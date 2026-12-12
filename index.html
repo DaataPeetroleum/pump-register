@@ -5967,4 +5967,11 @@ document.head.append(v149ExpenseStyle);
  html body #app #entryPage .v97today-summary>.v97totals>div>b{display:block!important;position:static!important;transform:none!important;margin:0!important;padding:0!important;line-height:1.1!important;font-size:12px!important;white-space:nowrap!important;font-variant-numeric:tabular-nums!important}
 }
 </style>
+
+<!-- V152: keep the last customer ledger rows clear of the fixed mobile navigation. -->
+<style id="v152-ledger-navigation-clearance">
+@media screen and (max-width:899px){
+ html body #app #entryPage .v149-ledger-list{margin-bottom:calc(84px + env(safe-area-inset-bottom))!important}
+}
+</style>
 </body></html>
