@@ -3896,19 +3896,8 @@ function v96Today(host,c=null,v='*'){
  if(customer&&v37Owner())v128TodayActions(cell,customer,x);
  }
  if(!rows.length){const cell=t.tBodies[0].insertRow().insertCell();cell.colSpan=6;cell.textContent='No customer transactions for selected business date';}const foot=t.createTFoot(),total=foot.insertRow();for(const value of ['', 'Total','',fmt(dr),fmt(cr),''])total.insertCell().textContent=value;total.cells[2].className='v128-mode-column';host.append(t);
- if(!c){
-  const expenses=(d.kh||[]).filter(x=>Number(x.a)>0);
-  if(expenses.length){
-   const heading=document.createElement('h3');heading.className='v144-expense-heading';heading.textContent='Expenses / اخراجات';host.append(heading);
-   const table=document.createElement('table');table.className='v96today v144-expense-ledger';
-   table.innerHTML='<colgroup><col style="width:22%"><col style="width:28%"><col style="width:30%"><col style="width:20%"></colgroup><thead><tr><th>Date / تاریخ</th><th>Expense Head / خرچ</th><th>Details / تفصیل</th><th>Amount / رقم</th></tr></thead><tbody></tbody>';
-   for(const expense of expenses){
-    const row=table.tBodies[0].insertRow();
-    for(const value of [d.date,expense.v128ExpenseHead||expense.c||'Uncategorized',[expense.t,expense.v128SalaryMonth].filter(Boolean).join(' · '),fmt(n(expense.a))])row.insertCell().textContent=value;
-   }
-   host.append(table);
-  }
- }
+ // Daily expenses are listed only in Cash Handling > Expense Register.
+
 }
 function v96VehicleTabs(panel,c,v,dr,cr,editing){
  const ledger=panel.querySelector('.v70-ledger'),tabs=document.createElement('div'),today=document.createElement('div');tabs.className='v96tabs';today.hidden=true;v96Today(today,c,v);
@@ -5842,6 +5831,7 @@ const v147Style=document.createElement('style');v147Style.id='v147-mobile-ledger
 }
 `;
 document.head.append(v147Style);
+const v148CashOnly=document.createElement('style');v148CashOnly.id='v148-expenses-cash-only';v148CashOnly.textContent='@media screen and (max-width:899px){html body #app #entryPage .v96daily{display:block!important;grid-column:1/-1!important;width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important}}';document.head.append(v148CashOnly);
 
 })();
 </script>
