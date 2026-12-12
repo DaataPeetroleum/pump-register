@@ -1778,7 +1778,7 @@ function render(){if(!root.isConnected)return;const pending=v33PendingRows(),q=s
  const [av,ac,ap,ae,ast,adel]=actions.children;const inactive=selected!==null&&(c.inactiveVehicles||[]).includes(selected);av.disabled=!!c.archived||d.closed||d.v37Deleted;ac.disabled=!!c.archived||inactive||d.closed||selected===null;ap.disabled=!!c.archived||d.closed||selected===null;ac.onclick=()=>openEntry(c,selected,'credit');ap.onclick=()=>openEntry(c,selected,'pay');av.onclick=()=>{if(!canLeave())return;discardInline();v95AddVehicle(body,c,done);const box=body.querySelector('.v95-add');if(box){v102CaptureInline(box);box.querySelector('#v35VehicleNumber')?.focus({preventScroll:true});box.scrollIntoView({block:'nearest'});}};
  ae.onclick=()=>{if(!canLeave())return;discardInline();if(selected===null||selected===''){v62Edit(el,c,done);const box=el.querySelector('.v62-edit,.v35-inline');if(box)v102CaptureInline(box);}else void v71EditVehicle(c,selected);};ast.onclick=()=>v33Print(c,selected===null?'*':selected);adel.disabled=!v37Owner();adel.textContent=selected!==null&&selected!==''?'Delete Vehicle / حذف گاڑی':'Delete Customer / حذف گاہک';adel.onclick=()=>{if(!canLeave())return;discardInline();if(selected===null||selected==='')v62Delete(el,c,done);else void v129DeleteOpeningOnlyVehicle(body,c,selected,done);};if(v37Owner()){const ar=document.createElement('button');ar.className='alt v102archive';ar.textContent=c.archived?'Reactivate':'Archive';ar.onclick=()=>{if(canLeave())v48Archive(c,done)};actions.append(ar);}
  if(selected===null){const grid=document.createElement('div');grid.className='v102vehicles v95-vehicle-grid';grid.setAttribute('role','group');grid.setAttribute('aria-label','Select vehicle');for(const v of accounts){const b=document.createElement('button'),t=v74Totals(c,v,d.date);b.type='button';b.className='v95-vehicle-choice';b.dataset.vehicle=v;const openingDate=v127OpeningDate(c,v),openingAmount=v71Opening(c,v);b.innerHTML='<b>'+escV(v||'Customer Account')+'</b><small>Opening '+fmt(openingAmount)+(openingDate?' · '+dfmt(openingDate):' · date not recorded')+'</small><small>DR '+fmt(t.dr)+' · CR '+fmt(t.cr)+'</small><strong>'+fmt(t.b)+'</strong>';b.onclick=()=>focus(c,v);grid.append(b);}const tools=document.createElement('div');tools.className='v131-account-tools';const move=document.createElement('button');move.type='button';move.className='alt';move.textContent='Move Account Balance / بیلنس گاڑی میں منتقل کریں';move.disabled=!v37Owner()||accounts.length<2;move.title=!v37Owner()?'Owner access required':'Move an account’s saved opening and transactions to another vehicle without changing the total';move.onclick=()=>{if(canLeave())void v131OpenMoveDialog(c,accounts,done)};tools.append(move);for(const v of accounts.filter(x=>x&&v127Cents(v71Opening(c,x))===0&&vehicleTotals(c,x).dr===0&&vehicleTotals(c,x).cr===0&&vehicleRows(c,x).length===0&&!pending.some(q=>q.c===c.n&&q.v===x))){const del=document.createElement('button');del.type='button';del.className='alt v132-empty-vehicle-delete';del.textContent='Delete zero-balance duplicate · '+v;del.title='Opening, DR and CR are zero; no credit/recovery history is attached.';del.disabled=!v37Owner();del.onclick=()=>{if(canLeave())void v129DeleteOpeningOnlyVehicle(body,c,v,done)};tools.append(del)}const sum=document.createElement('div');sum.className='v33-total';sum.innerHTML='<b>Total All Vehicles</b><b>'+fmt(vehicles.reduce((a,v)=>a+v74Totals(c,v,d.date).b,0))+'</b>';body.append(grid,tools,actions,sum);continue;}
- const v=selected,t=vehicleTotals(c,v),daily=v74Totals(c,v,d.date),p=pending.filter(x=>x.c===c.n&&(x.v||'')===v&&!m.lg.some(y=>y.ref===x.ref));const actionLauncher=document.createElement('button');actionLauncher.type='button';actionLauncher.className='alt v133-action-launcher';actionLauncher.textContent='Customer / Vehicle Actions';actionLauncher.onclick=()=>v133OpenActionDialog(actions,c.n,v);body.append(actionLauncher);const row=document.createElement('div');row.className='v33-row v102selected';row.innerHTML='<div class="v74-vehicle v102vehicle-head"><span>'+escV(v||'Customer Account')+'</span><span>'+fmt(daily.dr)+'</span><span>'+fmt(daily.cr)+'</span><span>'+fmt(daily.b)+'</span></div>';body.append(row,actions);if(accounts.length>1){const back=document.createElement('button');back.type='button';back.className='alt v102back';back.textContent='← All Vehicles';back.onclick=allVehicles;body.append(back);}
+ const v=selected,t=vehicleTotals(c,v),daily=v74Totals(c,v,d.date),p=pending.filter(x=>x.c===c.n&&(x.v||'')===v&&!m.lg.some(y=>y.ref===x.ref));const actionLauncher=document.createElement('button');actionLauncher.type='button';actionLauncher.className='alt v133-action-launcher';actionLauncher.textContent='Customer / Vehicle Actions';actionLauncher.onclick=()=>v133OpenActionDialog(actions,c.n,v);body.append(actionLauncher);const row=document.createElement('div');row.className='v33-row v102selected';row.innerHTML='<div class="v74-vehicle v102vehicle-head"><span>'+escV(v||'Customer Account')+'</span><span>'+fmt(daily.dr)+'</span><span>'+fmt(daily.cr)+'</span><span>'+fmt(daily.b)+'</span></div>';body.append(row);if(accounts.length>1){const back=document.createElement('button');back.type='button';back.className='alt v102back';back.textContent='← All Vehicles';back.onclick=allVehicles;body.append(back);}
  const panel=document.createElement('div');panel.className='v74-panel';body.append(panel);if(p.length){const status=document.createElement('div');status.className='v33-pending';status.textContent=p.length+' pending verification';const retry=document.createElement('button');retry.className='alt';retry.textContent='Retry Sync';retry.onclick=()=>void v32FlushEntries();status.append(retry);panel.append(status);}
  const editing=form?.customer===c.n&&form.vehicle===v;v70Ledger(panel,c,v,t);v96VehicleTabs(panel,c,v,()=>openEntry(c,v,'credit'),()=>openEntry(c,v,'pay'),editing);if(!editing)continue;
  const box=document.createElement('div');box.className='v33-form v102entry';box.innerHTML='<div class="v102amount"><label>'+(form.kind==='credit'?'Credit Sale / ادھار':'Recovery / وصولی')+'<input type="number" min="0.01" step="0.01" placeholder="Amount" value="'+escV(form.amount)+'"></label><button type="button" class="alt">Cancel</button><button type="button" class="gold">Save</button></div>'+(form.kind==='pay'?'<div class="v102recovery"><label>Recovery in / وصولی کہاں گئی<select>'+v85RecoveryAccounts().map(x=>'<option value="'+escV(x.id)+'" '+(x.id===form.account?'selected':'')+'>'+escV(x.title)+'</option>').join('')+'</select></label><div class="v85-recipient" hidden><label></label><input class="v85-recipient-input" value="'+escV(form.recipient||'')+'"></div><label>Reference / حوالہ<input class="v85-reference" value="'+escV(form.reference||'')+'"></label></div>':'')+'<label>Details / تفصیل<input class="v74-details" value="'+escV(form.details||'')+'"></label><div class="v33-total"><span>New Balance</span><b></b></div><small role="status" aria-live="polite"></small>';panel.prepend(box);
@@ -2359,7 +2359,7 @@ function v45MovementForm(){
   +epRow('<span id="v128PaymentLabel">Payment From / ذریعہ</span>',epSelect('v79Channel',[['cash','Cash in Hand / نقد'],['bank','Bank / بینک'],['wallet','Wallet / والٹ']],'cash'))
   +epRow('Remarks / Reference (optional)','<textarea id="v79Reference" rows="2" aria-label="Remarks / Reference"></textarea>')
   +'<div id="v45AccountRow">'+epRow('Account / اکاؤنٹ',v45AccountInput())+'</div>'
-  +'<div id="v45ExpenseRow">'+epRow('Expense Category',epSelect('epCategory',CATS.map(x=>x[0])))+'</div></div>';
+  +'<div id="v45ExpenseRow" hidden><select id="epCategory">'+CATS.map(x=>'<option>'+escV(x[0])+'</option>').join('')+'</select></div></div>';
  const controls='<div hidden>'+epSelect('v79Dir',[['in','Cash In'],['out','Cash Out']],'out')+epSelect('v45Kind',v45Kinds,'out')+'</div>';
  const salary=v37Owner()?'<button type="button" class="alt" id="v128SalaryRegister" hidden>Staff Salary Register</button>':'';
  const actions=v128CashActions('<button type="button" class="gold" id="epSave">Save Movement</button>');
@@ -2372,33 +2372,35 @@ function v128CashActions(primary='',cancel=true){
 }
 function v79Kinds(dir,channel){if(channel==='cash')return dir==='in'?[['in','Cash Received']]:[['out','Cash Given'],['owner','Cash to Owner'],['supplier','Supplier Payment'],['expense','Expense'],['deposit','Bank Deposit']];return dir==='in'?[['withdraw','Cash Received from '+channel],['sale','Pump Sale / Received Online in Bank']]:[['deposit','Cash Deposit to '+channel]]}
 const v128ExpenseChoices=[
- ['misc','Misc Expense','Other'],
- ['meal','Staff Khana','Other'],
- ['tip','Driver Inam','Other'],
- ['salary','Staff Salary','Salaries'],
- ['other','Other Expense','Other']
+ ['expense:entertainment','Entertainment Expense','Other','Entertainment Expense'],
+ ['expense:electricity','Electricity Expense','Electricity','Electricity Expense'],
+ ['expense:misc','Misc Expense','Other','Misc Expense'],
+ ['expense:driver-inam','Driver Inam','Other','Driver Inam'],
+ ['expense:staff-salary','Staff Salary','Salaries','Staff Salary']
 ];
 function v128MovementOptions(options){
+ const cashOut=options.some(x=>x[0]==='expense')&&options.some(x=>x[0]==='supplier')&&options.some(x=>x[0]==='deposit');
+ if(cashOut)return [...v128ExpenseChoices.map(([id,label,category,head])=>[id,label,'expense',category,head]),['owner','Cash Given to Owner','owner','',''],['truck','Cash Given to Truck Driver','out','','']];
  const labels={out:'Cash Given to Others',owner:'Cash Given to Owner',deposit:'Bank Deposit'};
  return options.flatMap(([id,title])=>id==='expense'
-  ? [...v128ExpenseChoices.map(([key,label,category])=>['expense:'+key,label,id,category]),[id,title,id,'']]
+  ? [...v128ExpenseChoices.map(([key,label,category,head])=>[key,label,id,category,head])]
   : id==='out'?[[id,labels[id],id,''],['truck','Cash Given to Truck Driver',id,'']]
   : [[id,labels[id]||title,id,'']]);
 }
 function v128MovementSelection(options){
  const select=$('#v128MovementType'),kind=$('#v45Kind'),category=$('#epCategory');
  const types=v128MovementOptions(options);
- const current=types.find(x=>x[0]===select.value&&x[2]===kind.value&&(!x[3]||x[3]===category.value));
- const selected=current||types.find(x=>x[0]===kind.value);
+ const current=select.value?types.find(x=>x[0]===select.value&&x[2]===kind.value):null;
+ const selected=current||types[0];
  select.replaceChildren(...types.map(([id,title])=>new Option(title,id)));
- select.value=selected[0];
- $('#v45ExpenseRow').hidden=kind.value!=='expense'||!!selected[3];
+ select.value=selected[0];kind.value=selected[2];
+ if(selected[3])category.value=selected[3];
+ $('#v45ExpenseRow').hidden=true;
  const salary=$('#v128SalaryRegister');
  if(salary)salary.hidden=kind.value!=='expense'||category.value!=='Salaries';
  select.onchange=()=>{
-  const next=types.find(x=>x[0]===select.value);
-  kind.value=next[2];
-  if(next[3])category.value=next[3];
+  const next=types.find(x=>x[0]===select.value);if(!next)return;
+  kind.value=next[2];if(next[3])category.value=next[3];
   if(next[2]==='deposit'&&$('#v79Channel').value==='cash')$('#v79Channel').value='bank';
   v79MovementUpdate();
  };
@@ -2415,7 +2417,7 @@ function v79BindMovement(){
  if(adjustment)adjustment.onclick=()=>void v83EditOpening();
  const dir=$('#v79Dir'),ch=$('#v79Channel');entryPage.querySelectorAll('[data-v79dir]').forEach(b=>b.onclick=()=>{dir.value=b.dataset.v79dir;dir.dispatchEvent(new Event('change',{bubbles:true}))});dir.onchange=ch.onchange=v79MovementUpdate;$('#v45Kind').onchange=v79MovementUpdate;v45BindAccount();$('#epCategory').onchange=v79MovementUpdate;$('#v79Retry').onclick=()=>{v79LastError='';void v32FlushEntries();v79SyncDraw()};v79MovementUpdate()}
 
-async function v45EntrySave(w,{automatic=false}={}){if(!v45Validate()||v98CashConfirming||bankBusy||workChanging)return;const date=d.date,user=auth.currentUser?.uid,fields=JSON.stringify(fieldState(entryPage)),customer=v111DraftCustomerMode(w)?m.cu[Number($('#epCustomer').value)]:null;const customerName=customer?.n,customerRef=customer?.ref;v98CashConfirming=true;try{let message='Selected date '+date+' · Amount '+fmt(Number($('#epAmount').value));if(['v45dr','v45cr'].includes(w.mode)){const c=m.cu[Number($('#epCustomer').value)],v=$('#epVehicle').value,k=w.mode==='v45dr'?'credit':'pay',count=v98DuplicateFinancial([...(m.lg||[]),...v33PendingRows().filter(y=>!m.lg.some(z=>z.ref===y.ref))],{d:date,c:c?.n,v,k,a:Number($('#epAmount').value)});message+=' · '+(c?.n||'')+' / '+(v||'Customer Account')+(count?' · '+count+' similar transaction(s) already recorded/pending. Save only if separate.':'')}if(!automatic&&!await v50Confirm('Confirm cash entry / اندراج کی تصدیق',message,'Confirm & Save'))return;if(date!==d.date||user!==auth.currentUser?.uid||fields!==JSON.stringify(fieldState(entryPage))||work.get(activeWork)!==w||v111DraftCustomerMode(w)&&v111DraftCustomer(m.cu,customerName,customerRef)!==Number($('#epCustomer').value))throw Error('Date, customer or form changed; review entry');v98SavePending();await epSave(()=>{const amount=Number($('#epAmount').value),name=$('#epName')?.value.trim()||'',ref=refNo();if(w.mode==='v45dr'||w.mode==='v45cr'){const c=m.cu[Number($('#epCustomer').value)],v=$('#epVehicle').value,k=w.mode==='v45dr'?'credit':'pay';if(!c||v==='__choose'||v&&!v33Vehicles(c).includes(v)||k==='credit'&&(c.inactiveVehicles||[]).includes(v))throw Error('Select valid customer and vehicle');const account=k==='pay'?v45ResolveAccount():'cash',info=k==='pay'?v85RecoveryInfo(account,$('#v85Recipient')?.value,$('#v85Reference')?.value):{account:'cash',method:'Cash'};m.lg.push({c:c.n,v,k,a:amount,d:d.date,t:Date.now(),...info,...(k==='pay'?{v128RecoveryHead:$('#v128RecoveryHead').value}:{}),ref,remarks:name});return}const kind=$('#v45Kind').value,channel=$('#v79Channel').value,account=channel==='cash'?'cash':v45ResolveAccount(),reference=$('#v79Reference').value.trim(),movementLabel=$('#v128MovementType').selectedOptions[0].textContent,entryLabel=reference||movementLabel,common={a:amount,ref,party:'',reference,details:'',channel,v79:true};if(channel!=='cash'&&account==='cash')throw Error('Select a valid bank or wallet');if(kind==='expense'){const category=$('#epCategory').value;const choice=$('#v128MovementType').value;const head=choice.startsWith('expense:')&&category!=='Salaries'?{v128ExpenseHead:movementLabel}:{};d.kh.push({...common,...head,c:category,t:entryLabel,account:'cash'});return}if(kind==='sale'){if(amount>v45Summary().cashSale)throw Error('Payment exceeds unallocated fuel sales');(d.accountTransactions??=[]).push({...common,type:'sale',account,name:entryLabel});return}const transfer=['deposit','withdraw'].includes(kind),from=kind==='deposit'?'cash':kind==='withdraw'?account:'',to=kind==='withdraw'?'cash':account,type=transfer?'transfer':kind==='in'?'cashin':'cashout',label=kind==='owner'?'Owner Withdrawal: '+entryLabel:kind==='supplier'?'Supplier Payment: '+entryLabel:entryLabel;(d.accountTransactions??=[]).push({...common,type,account:to,from,name:label});},()=>{const amount=$('#epAmount');if(amount)amount.value='';if($('#epName'))$('#epName').value='';if($('#v79Reference'))$('#v79Reference').value='';v45Validate();v45Update();void v32FlushEntries()})}catch(e){v50Notice(e.message,true)}finally{v98CashConfirming=false}}
+async function v45EntrySave(w,{automatic=false}={}){if(!v45Validate()||v98CashConfirming||bankBusy||workChanging)return;const date=d.date,user=auth.currentUser?.uid,fields=JSON.stringify(fieldState(entryPage)),customer=v111DraftCustomerMode(w)?m.cu[Number($('#epCustomer').value)]:null;const customerName=customer?.n,customerRef=customer?.ref;v98CashConfirming=true;try{let message='Selected date '+date+' · Amount '+fmt(Number($('#epAmount').value));if(['v45dr','v45cr'].includes(w.mode)){const c=m.cu[Number($('#epCustomer').value)],v=$('#epVehicle').value,k=w.mode==='v45dr'?'credit':'pay',count=v98DuplicateFinancial([...(m.lg||[]),...v33PendingRows().filter(y=>!m.lg.some(z=>z.ref===y.ref))],{d:date,c:c?.n,v,k,a:Number($('#epAmount').value)});message+=' · '+(c?.n||'')+' / '+(v||'Customer Account')+(count?' · '+count+' similar transaction(s) already recorded/pending. Save only if separate.':'')}if(!automatic&&!await v50Confirm('Confirm cash entry / اندراج کی تصدیق',message,'Confirm & Save'))return;if(date!==d.date||user!==auth.currentUser?.uid||fields!==JSON.stringify(fieldState(entryPage))||work.get(activeWork)!==w||v111DraftCustomerMode(w)&&v111DraftCustomer(m.cu,customerName,customerRef)!==Number($('#epCustomer').value))throw Error('Date, customer or form changed; review entry');v98SavePending();await epSave(()=>{const amount=Number($('#epAmount').value),name=$('#epName')?.value.trim()||'',ref=refNo();if(w.mode==='v45dr'||w.mode==='v45cr'){const c=m.cu[Number($('#epCustomer').value)],v=$('#epVehicle').value,k=w.mode==='v45dr'?'credit':'pay';if(!c||v==='__choose'||v&&!v33Vehicles(c).includes(v)||k==='credit'&&(c.inactiveVehicles||[]).includes(v))throw Error('Select valid customer and vehicle');const account=k==='pay'?v45ResolveAccount():'cash',info=k==='pay'?v85RecoveryInfo(account,$('#v85Recipient')?.value,$('#v85Reference')?.value):{account:'cash',method:'Cash'};m.lg.push({c:c.n,v,k,a:amount,d:d.date,t:Date.now(),...info,...(k==='pay'?{v128RecoveryHead:$('#v128RecoveryHead').value}:{}),ref,remarks:name});return}const kind=$('#v45Kind').value,channel=$('#v79Channel').value,account=channel==='cash'?'cash':v45ResolveAccount(),reference=$('#v79Reference').value.trim(),movementLabel=$('#v128MovementType').selectedOptions[0].textContent,entryLabel=reference||movementLabel,common={a:amount,ref,party:'',reference,details:'',channel,v79:true};if(channel!=='cash'&&account==='cash')throw Error('Select a valid bank or wallet');if(kind==='expense'){const movement=v128MovementOptions(v79Kinds($('#v79Dir').value,channel)).find(x=>x[0]===$('#v128MovementType').value);const category=movement?.[3]||$('#epCategory').value,head=movement?.[4]||'';d.kh.push({...common,...(head?{v128ExpenseHead:head}:{}),c:category,t:entryLabel,account:'cash'});return}if(kind==='sale'){if(amount>v45Summary().cashSale)throw Error('Payment exceeds unallocated fuel sales');(d.accountTransactions??=[]).push({...common,type:'sale',account,name:entryLabel});return}const transfer=['deposit','withdraw'].includes(kind),from=kind==='deposit'?'cash':kind==='withdraw'?account:'',to=kind==='withdraw'?'cash':account,type=transfer?'transfer':kind==='in'?'cashin':'cashout',label=kind==='owner'?'Owner Withdrawal: '+entryLabel:kind==='supplier'?'Supplier Payment: '+entryLabel:entryLabel;(d.accountTransactions??=[]).push({...common,type,account:to,from,name:label});},()=>{const amount=$('#epAmount');if(amount)amount.value='';if($('#epName'))$('#epName').value='';if($('#v79Reference'))$('#v79Reference').value='';v45Validate();v45Update();void v32FlushEntries()})}catch(e){v50Notice(e.message,true)}finally{v98CashConfirming=false}}
 // Submit a valid Cash Movement automatically after the user leaves its fields.
 // Cancel, Close, and form-tab switches keep their explicit discard/navigation behavior.
 let v128CashBlurPending=false;
@@ -5403,51 +5405,81 @@ html body #app #entryPage #v128CustomerActions>#v96SaveCustomer{
 </style>
 
 <script id="v134-header-right-controls">
-// Independent controller: retry until every control exists. Legacy rows are
-// hidden only after their functional controls have moved into the new cluster.
+// Compact header controls, aligned with the same content width as the app panels.
 (function(){
  const style=document.createElement('style');style.id='v134HeaderStyle';style.textContent=`
-#app #v6Shell>.tw{display:flex!important;align-items:center!important;gap:10px!important;min-width:0!important;box-sizing:border-box!important}
-#app #v6Shell>.tw #tt,#app #v6Shell>.tw #v7Brand{flex:1 1 auto!important;min-width:190px!important}
-#app #v6Shell>.tw #v134HeaderStatus{display:flex!important;align-items:center!important;gap:6px!important;margin-left:auto!important;min-width:0!important;white-space:nowrap!important}
-#app #v6Shell>.tw #v134HeaderActions{display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:6px!important;min-width:0!important;flex:0 0 auto!important}
-#app #v6Shell>.tw #v134HeaderStatus #dtb{font-size:13px!important;font-weight:750!important;padding:5px 8px!important;border-radius:8px!important;background:#edf3fa!important;color:#19375d!important}
-#app #v6Shell>.tw #v134HeaderStatus #st{display:inline-flex!important;align-items:center!important;max-width:165px!important;min-height:30px!important;padding:5px 9px!important;border-radius:999px!important;background:#e7f5ec!important;color:#176737!important;font-size:12px!important;font-weight:650!important}
-#app #v6Shell>.tw #v134HeaderActions #v124ModeSwitch{display:inline-flex!important;align-items:center!important;gap:2px!important;height:36px!important;padding:3px!important;border-radius:10px!important;background:#e9eef5!important;border:1px solid #d1dbe8!important}
-#app #v6Shell>.tw #v134HeaderActions #v124ModeSwitch button{height:28px!important;min-height:28px!important;padding:3px 9px!important;border-radius:7px!important;background:transparent!important;color:#526276!important;border:0!important;box-shadow:none!important;font-size:12px!important;font-weight:650!important;white-space:nowrap!important}
+#app{--dp-workspace-width:1080px}
+#app #v6Shell{box-sizing:border-box!important;width:100%!important;max-width:var(--dp-workspace-width,1080px)!important;margin-left:auto!important;margin-right:auto!important;min-width:0!important}
+#nav{box-sizing:border-box!important;width:min(1080px,calc(100vw - 16px))!important;max-width:1080px!important;margin-left:auto!important;margin-right:auto!important;min-width:0!important}
+#app #v6Shell>.tw{display:flex!important;align-items:center!important;gap:8px!important;width:100%!important;min-width:0!important;min-height:48px!important;box-sizing:border-box!important;margin:0!important;padding:4px 0!important}
+#app #v6Shell>.tw #tt,#app #v6Shell>.tw #v7Brand{flex:0 1 auto!important;min-width:0!important;max-width:44%!important}
+#app #v6Shell>.tw #v134HeaderStatus{display:flex!important;align-items:center!important;gap:5px!important;margin-left:auto!important;min-width:0!important;white-space:nowrap!important}
+#app #v6Shell>.tw #v134HeaderActions{display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:5px!important;min-width:0!important;flex:0 0 auto!important}
+#app #v6Shell>.tw #v134HeaderStatus #dtb{font-size:12px!important;font-weight:750!important;padding:4px 7px!important;border-radius:7px!important;background:#edf3fa!important;color:#19375d!important}
+#app #v6Shell>.tw #v134HeaderStatus #st{display:inline-flex!important;align-items:center!important;max-width:138px!important;min-height:28px!important;padding:4px 8px!important;border-radius:999px!important;background:#e7f5ec!important;color:#176737!important;font-size:11px!important;font-weight:650!important;overflow:hidden!important;text-overflow:ellipsis!important}
+#app #v6Shell>.tw #v134HeaderActions #v124ModeSwitch{display:inline-flex!important;align-items:center!important;gap:2px!important;height:32px!important;padding:2px!important;border-radius:999px!important;background:#e9eef5!important;border:1px solid #d1dbe8!important}
+#app #v6Shell>.tw #v134HeaderActions #v124ModeSwitch button{height:26px!important;min-height:26px!important;padding:2px 8px!important;border-radius:999px!important;background:transparent!important;color:#526276!important;border:0!important;box-shadow:none!important;font-size:11px!important;font-weight:650!important;white-space:nowrap!important}
 #app #v6Shell>.tw #v134HeaderActions #v124ModeSwitch button[aria-pressed=true]{background:#1d4f88!important;color:#fff!important}
-#app #v6Shell>.tw #v134HeaderActions :is(#svb,#thb,#pwr,#v53ViewBtn,#bkb){display:inline-flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;width:36px!important;min-width:36px!important;height:36px!important;min-height:36px!important;padding:6px!important;margin:0!important;border-radius:9px!important;flex:0 0 36px!important;border:1px solid #d5deea!important;background:#f4f7fb!important;color:#263c59!important;box-shadow:none!important}
-#app #v6Shell>.tw #v134HeaderActions #pwr{background:#fff0ef!important;border-color:#f1d4d1!important;color:#b42318!important}
-#app #v6Shell>.tw #v134HeaderActions #svb{background:#e8f5ec!important;border-color:#b6ddc3!important;color:#176737!important}
-#app #v6Shell>.tw #v134HeaderActions #v53ViewBtn svg{width:18px!important;height:18px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+#app #v6Shell>.tw #v134HeaderActions :is(#thb,#pwr,#v53ViewBtn){display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:5px!important;box-sizing:border-box!important;height:32px!important;min-height:32px!important;padding:4px 9px!important;margin:0!important;border-radius:999px!important;flex:0 0 auto!important;border:1px solid #d5deea!important;background:#f4f7fb!important;color:#263c59!important;box-shadow:none!important;font-size:11px!important;font-weight:700!important;white-space:nowrap!important}
+#app #v6Shell>.tw #v134HeaderActions #thb{min-width:76px!important;background:#edf3fa!important;color:#263c59!important}
+#app #v6Shell>.tw #v134HeaderActions #thb svg{width:15px!important;height:15px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+#app #v6Shell>.tw #v134HeaderActions #thb .v134-theme-label{display:inline!important}
+html[data-theme=dark] #app #v6Shell>.tw #v134HeaderActions #thb{background:#28374a!important;color:#e6edf7!important;border-color:#43546c!important}
+#app #v6Shell>.tw #v134HeaderActions #pwr{width:32px!important;min-width:32px!important;padding:5px!important;background:#fff0ef!important;border-color:#f1d4d1!important;color:#b42318!important}
+#app #v6Shell>.tw #v134HeaderActions #pwr svg{width:16px!important;height:16px!important}
+#app #v6Shell>.tw #v134HeaderActions #v53ViewBtn{width:34px!important;min-width:34px!important;padding:5px!important;border-radius:50%!important;background:#fff!important;color:#19375d!important;border-color:#cad6e4!important}
+#app #v6Shell>.tw #v134HeaderActions #v53ViewBtn svg{width:17px!important;height:17px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important}
 #app #v6Shell>.tw #v134HeaderActions #v53ViewBtn span{display:none!important}
+#app #v6Shell>.tw :is(#svb,#bkb){display:none!important}
 #app #v6Shell.v134HeaderReady>.tw .r1,#app #v6Shell.v134HeaderReady>.tw .r2,#app #v6Shell.v134HeaderReady>#v41Tools{display:none!important}
-#app #v6Shell.v134HeaderReady>#nav,#app #v6Shell.v134HeaderReady>.v6-tabline{width:100%!important;box-sizing:border-box!important}
-@media(max-width:899px){#app #v6Shell>.tw{flex-wrap:wrap!important;gap:5px!important;padding:5px!important}#app #v6Shell>.tw #tt,#app #v6Shell>.tw #v7Brand{min-width:140px!important;flex:1 1 100%!important}#app #v6Shell>.tw #v134HeaderStatus{margin-left:auto!important}#app #v6Shell>.tw #v134HeaderActions{flex-wrap:wrap!important;gap:4px!important}}
-@media(min-width:900px) and (max-width:1150px){#app #v6Shell>.tw{gap:5px!important}#app #v6Shell>.tw #tt,#app #v6Shell>.tw #v7Brand{min-width:165px!important}#app #v6Shell>.tw #v134HeaderStatus{gap:4px!important}#app #v6Shell>.tw #v134HeaderStatus #st{max-width:115px!important}#app #v6Shell>.tw #v134HeaderActions{gap:4px!important}}
+#app #v6Shell.v134HeaderReady>.v6-tabline{width:100%!important;max-width:100%!important;box-sizing:border-box!important;min-width:0!important}
+#nav{display:flex!important;align-items:stretch!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:thin!important;min-height:36px!important;max-height:42px!important;gap:4px!important;padding:2px!important}
+#nav .sbh,#nav .sbf{display:none!important}
+#nav .v3nav,#nav>button{box-sizing:border-box!important;min-width:0!important;min-height:32px!important;height:32px!important;padding:3px 5px!important;flex:1 1 0!important;white-space:normal!important}
+#nav .v3nav span,#nav>button span{min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;line-height:1.05!important}
+@media(max-width:899px){#app #v6Shell>.tw{min-height:44px!important;gap:4px!important;padding:3px 0!important;flex-wrap:nowrap!important}#app #v6Shell>.tw #tt,#app #v6Shell>.tw #v7Brand{max-width:38%!important;flex:1 1 auto!important;min-width:0!important}#app #v6Shell>.tw #v134HeaderStatus{gap:3px!important}#app #v6Shell>.tw #v134HeaderStatus #dtb{display:none!important}#app #v6Shell>.tw #v134HeaderStatus #st{max-width:72px!important;min-height:26px!important;padding:3px 6px!important;font-size:9px!important}#app #v6Shell>.tw #v134HeaderActions{gap:3px!important;flex:0 0 auto!important}#app #v6Shell>.tw #v134HeaderActions #v124ModeSwitch{height:28px!important}#app #v6Shell>.tw #v134HeaderActions #v124ModeSwitch button{height:23px!important;min-height:23px!important;padding:1px 5px!important;font-size:9px!important}#app #v6Shell>.tw #v134HeaderActions #thb{min-width:32px!important;width:32px!important;padding:4px!important}#app #v6Shell>.tw #v134HeaderActions #thb .v134-theme-label{display:none!important}#app #v6Shell>.tw #v134HeaderActions #pwr{width:28px!important;min-width:28px!important;height:28px!important;min-height:28px!important}#app #v6Shell>.tw #v134HeaderActions #v53ViewBtn{width:30px!important;min-width:30px!important;height:30px!important;min-height:30px!important}#nav{width:min(1080px,calc(100vw - 16px))!important;max-height:42px!important;overflow-x:auto!important;justify-content:flex-start!important}#nav .v3nav,#nav>button{flex:0 0 112px!important;width:112px!important}}
+@media(min-width:900px) and (max-width:1150px){#app #v6Shell>.tw{gap:5px!important}#app #v6Shell>.tw #v134HeaderStatus #st{max-width:105px!important}#app #v6Shell>.tw #v134HeaderActions{gap:3px!important}}
 `;
  if(!document.getElementById(style.id))document.head.append(style);
+ function labelTheme(btn){if(!btn)return;btn.setAttribute('aria-label','Toggle appearance: '+(document.documentElement.dataset.theme==='dark'?'Dark':'Light'));let label=btn.querySelector('.v134-theme-label');if(!label){label=document.createElement('span');label.className='v134-theme-label';btn.append(label)}label.textContent=document.documentElement.dataset.theme==='dark'?'Dark':'Light'}
+ function alignTabs(){
+  const nav=document.getElementById('nav'),app=document.getElementById('app');if(!nav||!app)return;
+  const candidates=[...app.querySelectorAll('#entryPage:not(.hide),section[data-tab]:not(.hide)')];
+  const panel=candidates.find(el=>el.getBoundingClientRect().width>0)||app;
+  const rect=panel.getBoundingClientRect();if(rect.width<1)return;
+  const pos=getComputedStyle(nav).position;
+  nav.style.setProperty('width',rect.width+'px','important');
+  nav.style.setProperty('max-width',rect.width+'px','important');
+  nav.style.setProperty('min-width','0','important');
+  nav.style.setProperty('right','auto','important');
+  if(pos==='fixed'||pos==='absolute'){
+   nav.style.setProperty('left',rect.left+'px','important');
+   nav.style.setProperty('margin-left','0','important');
+  }else{
+   nav.style.setProperty('left','auto','important');
+   nav.style.setProperty('margin-left',rect.left+'px','important');
+  }
+ }
  function build(){
   const shell=document.querySelector('#v6Shell'),tw=shell?.querySelector(':scope>.tw');if(!shell||!tw)return false;
   let status=tw.querySelector('#v134HeaderStatus'),actions=tw.querySelector('#v134HeaderActions');
   if(!status){status=document.createElement('div');status.id='v134HeaderStatus';status.setAttribute('aria-label','Business date and sync status')}
   if(!actions){actions=document.createElement('div');actions.id='v134HeaderActions';actions.setAttribute('aria-label','App controls')}
-  const ids=['dtb','st','v124ModeSwitch','svb','thb','pwr','bkb','v53ViewBtn'];
-  const nodes=ids.map(id=>document.getElementById(id));
-  const needed=['dtb','st','svb','thb','pwr','v124ModeSwitch','v53ViewBtn'];
-  if(needed.some(id=>!document.getElementById(id)))return false;
-  for(const id of ['dtb','st']){const el=document.getElementById(id);if(el&&el.parentElement!==status)status.append(el)}
-  for(const id of ['v124ModeSwitch','svb','thb','pwr','bkb','v53ViewBtn']){const el=document.getElementById(id);if(el&&el.parentElement!==actions)actions.append(el)}
-  const brand=tw.querySelector('#tt,#v7Brand');
-  if(brand&&brand.parentElement!==tw)tw.prepend(brand);
-  if(status.parentElement!==tw)tw.append(status);
-  if(actions.parentElement!==tw)tw.append(actions);
+  const required=['dtb','st','v124ModeSwitch','thb','pwr','v53ViewBtn'];if(required.some(id=>!document.getElementById(id)))return false;
+  for(const id of ['dtb','st']){const el=document.getElementById(id);if(el.parentElement!==status)status.append(el)}
+  for(const id of ['v124ModeSwitch','thb','pwr','v53ViewBtn']){const el=document.getElementById(id);if(el.parentElement!==actions)actions.append(el)}
+  const brand=tw.querySelector('#tt,#v7Brand');if(brand&&brand.parentElement!==tw)tw.prepend(brand);
+  if(status.parentElement!==tw)tw.append(status);if(actions.parentElement!==tw)tw.append(actions);
   const icon=actions.querySelector('#v53ViewBtn svg');if(icon)icon.innerHTML='<rect x="7" y="2" width="10" height="20" rx="2"></rect><path d="M10 18h4"></path>';
-  shell.classList.add('v134HeaderReady');
-  return true;
+  labelTheme(actions.querySelector('#thb'));
+  shell.classList.add('v134HeaderReady');alignTabs();return true;
  }
  const start=()=>{if(build())return;const observer=new MutationObserver(()=>{if(build())observer.disconnect()});observer.observe(document.documentElement,{childList:true,subtree:true});let attempts=0;const retry=setInterval(()=>{if(build()){clearInterval(retry);observer.disconnect()}else if(++attempts>=80){clearInterval(retry);observer.disconnect()}},250)};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+ const themeObserver=new MutationObserver(()=>labelTheme(document.getElementById('thb')));themeObserver.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+ window.addEventListener('resize',alignTabs,{passive:true});
+ const appAlignObserver=new MutationObserver(alignTabs);const observeApp=()=>{const app=document.getElementById('app');if(app){appAlignObserver.observe(app,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style']});alignTabs();return true}return false};if(!observeApp()){const o=new MutationObserver(()=>{if(observeApp())o.disconnect()});o.observe(document.documentElement,{childList:true,subtree:true})}
+ const watchButton=new MutationObserver(()=>labelTheme(document.getElementById('thb')));const attach=()=>{const b=document.getElementById('thb');if(b){watchButton.observe(b,{childList:true});labelTheme(b);return true}return false};if(!attach()){const o=new MutationObserver(()=>{if(attach())o.disconnect()});o.observe(document.documentElement,{childList:true,subtree:true})}
 })();
 </script>
 </body></html>
