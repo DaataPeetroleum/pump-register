@@ -5700,6 +5700,87 @@ const v144Style=document.createElement('style');v144Style.id='v144-mobile-ledger
 `;
 document.head.append(v144Style);
 
+
+// V145: screenshot-led mobile ledger repairs: prevent summary overlap, fill the
+// transaction panel width, and bind expense history values/actions to saved data.
+const v145HistoryOriginal=v49History;
+v49History=function(){
+ v145HistoryOriginal();
+ const source=(d.kh||[]).filter(x=>n(x.a)!==0);
+ for(const table of document.querySelectorAll('#app .v49history table.v130-expense-ledger')){
+  const rows=[...table.querySelectorAll('tbody tr:not(.v49total)')];let total=0;
+  rows.forEach((row,index)=>{
+   const item=source[index],cells=row.cells;if(!item||cells.length<5)return;
+   total+=n(item.a);cells[3].classList.add('v145-expense-amount');
+   const amount=fmt(item.a);if(cells[3].textContent.trim()!==amount)cells[3].textContent=amount;
+   cells[4].classList.add('v145-expense-actions');
+   if(v37Owner()){
+    const buttons=[...cells[4].querySelectorAll('button')];
+    if(buttons.length<2){cells[4].replaceChildren();const edit=document.createElement('button');edit.type='button';edit.className='alt';edit.textContent='Edit';edit.disabled=!!d.closed||!!d.v37Deleted;edit.onclick=()=>v126CashChange('kh',item.i,false);const del=document.createElement('button');del.type='button';del.className='alt';del.textContent='Delete / حذف';del.disabled=edit.disabled;del.onclick=()=>v126CashChange('kh',item.i,true);cells[4].append(edit,del)}
+   }else if(!cells[4].textContent.trim())cells[4].textContent='—';
+  });
+  const totalRow=table.querySelector('tbody tr.v49total'),amountCell=totalRow?.cells[2];
+  if(amountCell){amountCell.classList.add('v145-expense-total');if(amountCell.textContent.trim()!==fmt(total))amountCell.textContent=fmt(total)}
+ }
+};
+const v145Style=document.createElement('style');v145Style.id='v145-mobile-ledger-alignment';v145Style.dataset.v145='mobile-summary-width-history';v145Style.textContent=`
+@media screen and (max-width:899px){
+ html body #app #entryPage .v97today-summary>.v97totals,html body #app .v97today-summary>.v97totals{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:3px!important;width:100%!important;min-width:0!important;box-sizing:border-box!important}
+ html body #app #entryPage .v97today-summary>.v97totals>div,html body #app .v97today-summary>.v97totals>div{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto!important;align-content:center!important;justify-items:center!important;gap:2px!important;width:100%!important;height:auto!important;min-height:48px!important;max-height:none!important;box-sizing:border-box!important;padding:4px 2px!important;overflow:hidden!important;text-align:center!important;white-space:normal!important;line-height:1.15!important;font-size:10px!important}
+ html body #app #entryPage .v97today-summary>.v97totals>div>span{display:block!important;grid-row:1!important;min-width:0!important;max-width:100%!important;white-space:normal!important;line-height:1.15!important;font-size:9px!important}
+ html body #app #entryPage .v97today-summary>.v97totals>div>span small{display:inline!important;margin-inline-start:2px!important;font-size:8px!important;line-height:1.1!important;white-space:nowrap!important}
+ html body #app #entryPage .v97today-summary>.v97totals>div>b{display:block!important;grid-row:2!important;line-height:1.1!important;font-size:11px!important;white-space:nowrap!important;font-variant-numeric:tabular-nums!important}
+ html body #app #entryPage .v96daily,html body #app #entryPage .v96daily>.v97today-summary,html body #app #entryPage .v96daily>.v128-today-ledger,html body #app #entryPage .v96tabs>.v128-today-ledger{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important}
+ html body #app #entryPage .v128-today-ledger{display:table!important;table-layout:fixed!important;width:100%!important;min-width:100%!important;max-width:100%!important;margin:0!important;box-sizing:border-box!important}
+ html body #app #entryPage .v128-today-ledger col.v128-col-date{width:13%!important}
+ html body #app #entryPage .v128-today-ledger col.v128-col-customer{width:31%!important}
+ html body #app #entryPage .v128-today-ledger col.v128-col-mode{width:0!important}
+ html body #app #entryPage .v128-today-ledger col.v128-col-dr,html body #app #entryPage .v128-today-ledger col.v128-col-cr{width:18%!important}
+ html body #app #entryPage .v128-today-ledger col.v128-col-action{width:20%!important}
+ html body #app #entryPage .v128-today-ledger :is(th,td){box-sizing:border-box!important;min-width:0!important;padding:4px 3px!important;line-height:1.2!important;overflow-wrap:anywhere!important;vertical-align:middle!important}
+ html body #app #entryPage .v128-today-ledger thead th{white-space:normal!important;text-align:center!important;font-size:10px!important}
+ html body #app #entryPage .v128-today-ledger thead th small{display:block!important;margin-top:2px!important;font-size:8px!important;line-height:1.1!important;white-space:normal!important}
+ html body #app #entryPage .v128-today-ledger :is(th,td):nth-child(2){text-align:left!important}
+ html body #app #entryPage .v128-today-ledger tbody td:is(:nth-child(4),:nth-child(5)){text-align:right!important;white-space:nowrap!important;font-size:10px!important;font-variant-numeric:tabular-nums!important}
+ html body #app #entryPage .v128-today-ledger tfoot{display:table-footer-group!important;width:100%!important}
+ html body #app #entryPage .v128-today-ledger tfoot tr{display:grid!important;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr)!important;width:100%!important;box-sizing:border-box!important}
+ html body #app #entryPage .v128-today-ledger tfoot td{display:block!important;min-width:0!important;padding:6px 3px!important;text-align:right!important;white-space:nowrap!important;font-size:10px!important;font-variant-numeric:tabular-nums!important;overflow:hidden!important}
+ html body #app #entryPage .v128-today-ledger tfoot td:first-child,html body #app #entryPage .v128-today-ledger tfoot td:nth-child(3),html body #app #entryPage .v128-today-ledger tfoot td:last-child{display:none!important}
+ html body #app #entryPage .v128-today-ledger tfoot td:nth-child(2){grid-column:1!important;text-align:left!important}
+ html body #app #entryPage .v128-today-ledger tfoot td:nth-child(4){grid-column:2!important}
+ html body #app #entryPage .v128-today-ledger tfoot td:nth-child(5){grid-column:3!important}
+ html body #app #entryPage table.v144-expense-ledger{display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;table-layout:auto!important;box-sizing:border-box!important}
+ html body #app #entryPage table.v144-expense-ledger colgroup,html body #app #entryPage table.v144-expense-ledger thead{display:none!important}
+ html body #app #entryPage table.v144-expense-ledger tbody{display:block!important;width:100%!important;min-width:0!important}
+ html body #app #entryPage table.v144-expense-ledger tbody tr{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:auto auto auto!important;gap:0 8px!important;width:100%!important;min-width:0!important;height:auto!important;min-height:0!important;box-sizing:border-box!important;padding:7px!important;border-bottom:1px solid var(--v6-line,#dce3e9)!important}
+ html body #app #entryPage table.v144-expense-ledger tbody td{display:block!important;min-width:0!important;max-width:100%!important;height:auto!important;min-height:0!important;box-sizing:border-box!important;padding:4px!important;white-space:normal!important;overflow-wrap:anywhere!important}
+ html body #app #entryPage table.v144-expense-ledger tbody td:first-child{grid-column:1!important;grid-row:1!important;font-size:10px!important;color:var(--v6-muted,#64748b)!important}
+ html body #app #entryPage table.v144-expense-ledger tbody td:nth-child(2){grid-column:2!important;grid-row:1!important;text-align:right!important;font-weight:700!important}
+ html body #app #entryPage table.v144-expense-ledger tbody td:nth-child(3){grid-column:1/-1!important;grid-row:2!important}
+ html body #app #entryPage table.v144-expense-ledger tbody td:nth-child(3):before{content:'Details: ';font-weight:650;color:var(--v6-muted,#64748b)}
+ html body #app #entryPage table.v144-expense-ledger tbody td:nth-child(4){grid-column:1/-1!important;grid-row:3!important;text-align:right!important;white-space:nowrap!important;font-weight:700!important}
+ html body #app #entryPage table.v144-expense-ledger tbody td:nth-child(4):before{content:'Amount: Rs. ';font-weight:600;color:var(--v6-muted,#64748b)}
+ html body #app .v49history .v130-expense-scroll{display:block!important;width:100%!important;max-width:100%!important;overflow:hidden!important}
+ html body #app .v49history table.v130-expense-ledger{display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;table-layout:auto!important;box-sizing:border-box!important}
+ html body #app .v49history table.v130-expense-ledger colgroup,html body #app .v49history table.v130-expense-ledger thead{display:none!important}
+ html body #app .v49history table.v130-expense-ledger tbody{display:block!important;width:100%!important;min-width:0!important;height:auto!important}
+ html body #app .v49history table.v130-expense-ledger tbody tr:not(.v49total){display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:auto auto auto!important;gap:0 8px!important;width:100%!important;min-width:0!important;height:auto!important;min-height:0!important;max-height:none!important;box-sizing:border-box!important;margin:7px 0!important;padding:8px!important}
+ html body #app .v49history table.v130-expense-ledger tbody tr:not(.v49total)>td{display:block!important;visibility:visible!important;min-width:0!important;max-width:100%!important;width:auto!important;height:auto!important;min-height:0!important;max-height:none!important;box-sizing:border-box!important;padding:4px 2px!important;white-space:normal!important;overflow-wrap:anywhere!important;opacity:1!important}
+ html body #app .v49history table.v130-expense-ledger tbody tr:not(.v49total)>td:first-child{display:none!important}
+ html body #app .v49history table.v130-expense-ledger tbody tr:not(.v49total)>td:nth-child(2){grid-column:1/-1!important;grid-row:1!important}
+ html body #app .v49history table.v130-expense-ledger tbody tr:not(.v49total)>td:nth-child(3){grid-column:1!important;grid-row:2!important;text-align:left!important}
+ html body #app .v49history table.v130-expense-ledger tbody tr:not(.v49total)>td:nth-child(4){display:block!important;grid-column:2!important;grid-row:2!important;text-align:right!important;white-space:nowrap!important;font-variant-numeric:tabular-nums!important}
+ html body #app .v49history table.v130-expense-ledger tbody tr:not(.v49total)>td:nth-child(4):before{content:'Amount: Rs. ';font-weight:650;color:var(--v6-muted,#64748b)}
+ html body #app .v49history table.v130-expense-ledger tbody tr:not(.v49total)>td:nth-child(5){display:flex!important;grid-column:1/-1!important;grid-row:3!important;flex-wrap:wrap!important;justify-content:flex-end!important;gap:4px!important;visibility:visible!important}
+ html body #app .v49history table.v130-expense-ledger tbody tr:not(.v49total)>td:nth-child(5) button{display:inline-flex!important;visibility:visible!important;flex:0 1 auto!important;min-height:30px!important;max-width:100%!important;white-space:normal!important}
+ html body #app .v49history table.v130-expense-ledger tr.v49total{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;width:100%!important;min-width:0!important;height:auto!important;min-height:0!important;box-sizing:border-box!important}
+ html body #app .v49history table.v130-expense-ledger tr.v49total td:first-child,html body #app .v49history table.v130-expense-ledger tr.v49total td:last-child{display:none!important}
+ html body #app .v49history table.v130-expense-ledger tr.v49total td[colspan]{display:block!important;grid-column:1!important;text-align:left!important}
+ html body #app .v49history table.v130-expense-ledger tr.v49total td:nth-child(3){display:block!important;grid-column:2!important;text-align:right!important;white-space:nowrap!important;font-variant-numeric:tabular-nums!important}
+}
+`;
+document.head.append(v145Style);
+
 })();
 </script>
 </body></html>
