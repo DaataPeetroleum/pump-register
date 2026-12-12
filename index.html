@@ -5833,6 +5833,124 @@ const v147Style=document.createElement('style');v147Style.id='v147-mobile-ledger
 document.head.append(v147Style);
 const v148CashOnly=document.createElement('style');v148CashOnly.id='v148-expenses-cash-only';v148CashOnly.textContent='@media screen and (max-width:899px){html body #app #entryPage .v96daily{display:block!important;grid-column:1/-1!important;width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important}}';document.head.append(v148CashOnly);
 
+// V149: render the mobile customer ledger with explicit columns and keep
+// expense records in Cash Handling's own daily history.
+const v149TodayBase=v96Today;
+v96Today=function(host,c=null,v='*'){
+ v149TodayBase(host,c,v);
+ const legacyTable=host.querySelector('table.v128-today-ledger');
+ const legacySummary=host.querySelector('.v97today-summary');
+ if(!legacyTable)return;
+ legacyTable.classList.add('v149-legacy-ledger');
+ legacySummary?.classList.add('v149-legacy-summary');
+ const rows=(m.lg||[]).filter(x=>x.d===d.date&&(!c||x.c===c.n)&&(v==='*'||(x.v||'')===v)).sort((a,b)=>n(a.t)-n(b.t));
+ const dr=rows.filter(x=>x.k==='credit').reduce((a,x)=>a+n(x.a),0),cr=rows.filter(x=>x.k==='pay').reduce((a,x)=>a+n(x.a),0);
+ const mobile=document.createElement('div');mobile.className='v149-mobile-ledger';
+ const totals=document.createElement('div');totals.className='v149-ledger-totals';
+ for(const [label,urdu,value,kind] of [['Total DR','کل ادھار',dr,'dr'],['Total CR','کل وصولی',cr,'cr'],['Net DR / CR','خالص',dr-cr,'net']]){
+  const tile=document.createElement('div');tile.className='v149-ledger-total '+kind;
+  const title=document.createElement('span');title.textContent=label;
+  const ur=document.createElement('small');ur.dir='rtl';ur.textContent=urdu;
+  const amount=document.createElement('b');amount.textContent=fmt(value);tile.append(title,ur,amount);totals.append(tile);
+ }
+ mobile.append(totals);
+ const list=document.createElement('div');list.className='v149-ledger-list';
+ const header=document.createElement('div');header.className='v149-ledger-header';
+ for(const [en,ur] of [['Date','تاریخ'],['Customer / Vehicle','کسٹمر / گاڑی'],['DR / CR','ادھار / وصولی'],['Action','کارروائی']]){const cell=document.createElement('div'),a=document.createElement('span'),b=document.createElement('small');a.textContent=en;b.dir='rtl';b.textContent=ur;cell.append(a,b);header.append(cell)}
+ list.append(header);
+ for(const x of rows){
+  const row=document.createElement('div');row.className='v149-ledger-row';
+  const date=document.createElement('div');date.className='v149-ledger-date';date.textContent=/^\d{4}-\d{2}-\d{2}$/.test(x.d)?x.d.slice(8,10)+'/'+x.d.slice(5,7):x.d;
+  const name=document.createElement('div');name.className='v149-ledger-name';name.textContent=x.c+(x.v?' / '+x.v:'');
+  const amount=document.createElement('div');amount.className='v149-ledger-amount '+(x.k==='credit'?'dr':'cr');
+  const number=document.createElement('b');number.textContent=fmt(n(x.a));const mode=document.createElement('small');mode.textContent=x.k==='credit'?'DR':'CR';amount.append(number,mode);
+  const actions=document.createElement('div');actions.className='v149-ledger-actions';
+  const customer=m.cu.find(y=>y.n===x.c);
+  if(customer&&v37Owner()){
+   const menu=document.createElement('details'),toggle=document.createElement('summary');menu.className='v149-action-menu';toggle.textContent='⋯';toggle.setAttribute('aria-label','Transaction actions');menu.append(toggle);
+   const edit=document.createElement('button');edit.type='button';edit.textContent='Edit';edit.onclick=()=>{menu.open=false;v71EditEntry(customer,x)};
+   const remove=document.createElement('button');remove.type='button';remove.textContent='Delete / حذف';remove.className='v37-danger';remove.onclick=()=>{menu.open=false;void v98DeleteEntry(customer,x)};
+   const choices=document.createElement('div');choices.className='v149-action-choices';choices.append(edit,remove);menu.append(choices);actions.append(menu);
+  }
+  row.append(date,name,amount,actions);list.append(row);
+ }
+ if(!rows.length){const empty=document.createElement('div');empty.className='v149-ledger-empty';empty.textContent='No customer transactions for selected business date';list.append(empty)}
+ const total=document.createElement('div');total.className='v149-ledger-footer';total.innerHTML='<b>Total</b><span>DR '+fmt(dr)+'</span><span>CR '+fmt(cr)+'</span><span></span>';list.append(total);mobile.append(list);host.append(mobile);
+};
+
+const v149LedgerStyle=document.createElement('style');v149LedgerStyle.id='v149-mobile-ledger-and-cash-expenses';v149LedgerStyle.textContent=`
+@media screen and (max-width:899px){
+html body #app #entryPage .v149-legacy-ledger,html body #app #entryPage .v149-legacy-summary{display:none!important}
+html body #app #entryPage .v149-mobile-ledger{display:block!important;position:static!important;float:none!important;clear:both!important;width:100%!important;min-width:0!important;max-width:100%!important;margin:5px 0!important;padding:0!important;box-sizing:border-box!important;overflow:visible!important;color:var(--v6-text,#172840)!important}
+html body #app #entryPage .v149-ledger-totals{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important;width:100%!important;min-width:0!important;margin:0 0 6px!important;box-sizing:border-box!important}
+html body #app #entryPage .v149-ledger-total{display:flex!important;position:static!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;min-width:0!important;min-height:54px!important;margin:0!important;padding:5px 3px!important;border:1px solid currentColor!important;border-radius:7px!important;box-sizing:border-box!important;overflow:hidden!important;text-align:center!important;line-height:1.1!important}
+html body #app #entryPage .v149-ledger-total>span,html body #app #entryPage .v149-ledger-total>small,html body #app #entryPage .v149-ledger-total>b{display:block!important;position:static!important;inset:auto!important;transform:none!important;margin:0!important;padding:0!important;white-space:normal!important;line-height:1.1!important}
+html body #app #entryPage .v149-ledger-total>span{font-size:10px!important;font-weight:700!important}html body #app #entryPage .v149-ledger-total>small{font-size:9px!important}html body #app #entryPage .v149-ledger-total>b{font-size:12px!important;white-space:nowrap!important;font-variant-numeric:tabular-nums!important}
+html body #app #entryPage .v149-ledger-total.dr{background:#fff1f0!important;color:#b42318!important}html body #app #entryPage .v149-ledger-total.cr{background:#eaf5ed!important;color:#166534!important}html body #app #entryPage .v149-ledger-total.net{background:#eef2f7!important;color:#163653!important}
+html body #app #entryPage .v149-ledger-list{display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important;border:1px solid #d8e1eb!important;border-radius:7px!important;overflow:hidden!important;background:#fff!important}
+html body #app #entryPage .v149-ledger-header,html body #app #entryPage .v149-ledger-row,html body #app #entryPage .v149-ledger-footer{display:grid!important;grid-template-columns:48px minmax(0,1fr) 72px 38px!important;align-items:center!important;gap:0!important;width:100%!important;min-width:0!important;max-width:100%!important;margin:0!important;padding:0!important;box-sizing:border-box!important}
+html body #app #entryPage .v149-ledger-header{background:#122849!important;color:#fff!important;font-weight:700!important}
+html body #app #entryPage .v149-ledger-header>div{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;min-width:0!important;padding:5px 2px!important;text-align:center!important;line-height:1.1!important;font-size:9px!important;box-sizing:border-box!important}
+html body #app #entryPage .v149-ledger-header small{display:block!important;font-size:8px!important;line-height:1.1!important;white-space:normal!important}
+html body #app #entryPage .v149-ledger-row{min-height:42px!important;border-bottom:1px solid #dce3eb!important}
+html body #app #entryPage .v149-ledger-row>div{display:block!important;position:static!important;float:none!important;min-width:0!important;max-width:100%!important;margin:0!important;padding:6px 3px!important;box-sizing:border-box!important;line-height:1.2!important}
+html body #app #entryPage .v149-ledger-date{text-align:center!important;font-size:10px!important;white-space:nowrap!important}
+html body #app #entryPage .v149-ledger-name{text-align:left!important;font-size:11px!important;overflow-wrap:anywhere!important;word-break:normal!important}
+html body #app #entryPage .v149-ledger-amount{text-align:right!important;white-space:nowrap!important;font-variant-numeric:tabular-nums!important}
+html body #app #entryPage .v149-ledger-amount b,html body #app #entryPage .v149-ledger-amount small{display:block!important;margin:0!important;line-height:1.1!important}
+html body #app #entryPage .v149-ledger-amount b{font-size:10px!important}html body #app #entryPage .v149-ledger-amount small{font-size:8px!important;font-weight:700!important}
+html body #app #entryPage .v149-ledger-amount.dr{color:#b42318!important}html body #app #entryPage .v149-ledger-amount.cr{color:#166534!important}
+html body #app #entryPage .v149-ledger-actions{text-align:center!important;padding-inline:1px!important}
+html body #app #entryPage .v149-action-menu{position:relative!important;display:inline-block!important;margin:0!important}
+html body #app #entryPage .v149-action-menu>summary{display:flex!important;align-items:center!important;justify-content:center!important;width:30px!important;height:30px!important;border:1px solid #9aabc0!important;border-radius:6px!important;font-size:16px!important;line-height:1!important;list-style:none!important;cursor:pointer!important}
+html body #app #entryPage .v149-action-menu>summary::-webkit-details-marker{display:none!important}
+html body #app #entryPage .v149-action-choices{position:absolute!important;right:0!important;top:100%!important;z-index:20!important;display:flex!important;flex-direction:column!important;gap:3px!important;min-width:92px!important;padding:5px!important;border:1px solid #cbd5e1!important;border-radius:7px!important;background:#fff!important;box-shadow:0 4px 14px #10234530!important}
+html body #app #entryPage .v149-action-choices button{display:block!important;min-height:30px!important;margin:0!important;padding:4px 7px!important;white-space:nowrap!important;font-size:11px!important}
+html body #app #entryPage .v149-ledger-empty{grid-column:1/-1!important;padding:10px!important;text-align:center!important;font-size:11px!important}
+html body #app #entryPage .v149-ledger-footer{grid-template-columns:minmax(0,1fr) auto auto!important;min-height:34px!important;background:#f7efda!important;font-size:9px!important;font-weight:700!important}
+html body #app #entryPage .v149-ledger-footer>*{min-width:0!important;padding:5px 3px!important;box-sizing:border-box!important;white-space:nowrap!important;text-align:right!important;font-variant-numeric:tabular-nums!important}
+html body #app #entryPage .v149-ledger-footer>b{grid-column:1!important;text-align:left!important}
+html body #app #entryPage .v149-ledger-footer>span:nth-of-type(1){grid-column:2!important}html body #app #entryPage .v149-ledger-footer>span:nth-of-type(2){grid-column:3!important}html body #app #entryPage .v149-ledger-footer>span:last-child{display:none!important}
+}
+@media screen and (min-width:900px){#app #entryPage .v149-mobile-ledger{display:none!important}}
+`;
+document.head.append(v149LedgerStyle);
+
+const v149HistoryBase=v49History;
+v49History=function(){
+ v149HistoryBase();
+ const w=work.get(activeWork),host=entryOpen?entryPage.querySelector('.ep'):null;
+ if(!host||w?.group!=='cash'||w?.mode==='v45report')return;
+ const history=host.querySelector('.v49history');if(!history)return;
+ for(const section of [...history.querySelectorAll('section')])if(/expense/i.test(section.querySelector('h4')?.textContent||''))section.remove();
+ const expenses=(d.kh||[]).map((x,i)=>({x,i})).filter(({x})=>n(x.a)>0);if(!expenses.length)return;
+ const section=document.createElement('section'),heading=document.createElement('h4');heading.textContent='Expense Register / خرچ رجسٹر';section.append(heading);
+ const account=id=>!id||id==='cash'?'Cash in Hand':savedAccounts().find(x=>x.id===id)?.title||String(id);
+ for(const {x,i} of expenses){
+  const card=document.createElement('article');card.className='v149-expense-row';
+  const top=document.createElement('div');top.className='v149-expense-top';const title=document.createElement('b');title.textContent=x.c||x.head||'Expense';const amount=document.createElement('strong');amount.textContent='Rs. '+fmt(n(x.a));top.append(title,amount);card.append(top);
+  const purpose=document.createElement('div');purpose.className='v149-expense-meta';purpose.textContent='Purpose: '+(x.t||'Not recorded');card.append(purpose);
+  const paid=document.createElement('div');paid.className='v149-expense-meta';paid.textContent='Paid from: '+account(x.account);card.append(paid);
+  if(x.reference){const ref=document.createElement('div');ref.className='v149-expense-meta';ref.textContent='Reference: '+x.reference;card.append(ref)}
+  if(x.details){const note=document.createElement('div');note.className='v149-expense-meta';note.textContent='Note: '+x.details;card.append(note)}
+  if(v37Owner()){const actions=document.createElement('div');actions.className='v149-expense-actions';const edit=document.createElement('button');edit.type='button';edit.className='alt';edit.textContent='Edit';edit.disabled=!!d.closed||!!d.v37Deleted;edit.onclick=()=>v126CashChange('kh',i,false);const remove=document.createElement('button');remove.type='button';remove.className='alt v37-danger';remove.textContent='Delete / حذف';remove.disabled=edit.disabled;remove.onclick=()=>v126CashChange('kh',i,true);actions.append(edit,remove);card.append(actions)}
+  section.append(card);
+ }
+ const total=document.createElement('div');total.className='v149-expense-total';total.innerHTML='<b>Total Expenses</b><strong>Rs. '+fmt(expenses.reduce((s,{x})=>s+n(x.a),0))+'</strong>';section.append(total);history.append(section);
+};
+const v149ExpenseStyle=document.createElement('style');v149ExpenseStyle.id='v149-cash-expense-cards';v149ExpenseStyle.textContent=`
+#app .v149-expense-row{display:block!important;width:100%!important;min-width:0!important;margin:5px 0!important;padding:8px!important;border:1px solid #d8e1eb!important;border-radius:7px!important;background:#fff!important;box-sizing:border-box!important;color:#172840!important}
+#app .v149-expense-top{display:flex!important;align-items:flex-start!important;justify-content:space-between!important;gap:8px!important;width:100%!important;min-width:0!important}
+#app .v149-expense-top>b{min-width:0!important;overflow-wrap:anywhere!important;font-size:13px!important}
+#app .v149-expense-top>strong{flex:0 0 auto!important;color:#176737!important;text-align:right!important;white-space:nowrap!important;font-variant-numeric:tabular-nums!important}
+#app .v149-expense-meta{display:block!important;width:100%!important;min-width:0!important;padding-top:4px!important;overflow-wrap:anywhere!important;color:#526276!important;font-size:11px!important;line-height:1.25!important}
+#app .v149-expense-actions{display:flex!important;justify-content:flex-end!important;gap:5px!important;margin-top:6px!important}
+#app .v149-expense-actions button{min-height:30px!important;margin:0!important;padding:4px 8px!important;font-size:11px!important}
+#app .v149-expense-total{display:flex!important;justify-content:space-between!important;gap:8px!important;width:100%!important;margin-top:5px!important;padding:8px!important;background:#eaf1f6!important;border-radius:6px!important;box-sizing:border-box!important;font-size:12px!important}
+#app .v149-expense-total strong{white-space:nowrap!important;font-variant-numeric:tabular-nums!important}
+`;
+document.head.append(v149ExpenseStyle);
+
 })();
 </script>
 </body></html>
