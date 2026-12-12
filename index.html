@@ -5323,8 +5323,8 @@ html body #app #entryPage #v128CustomerActions>#v96SaveCustomer{
 }
 </style>
 <script id="v132-approved-workflow-fixes">
-// V132: customer edit dialog, non-cash fuel-supply settlement, combined daily operations PDF, compact header.
-const v132Style=document.createElement('style');v132Style.textContent=`
+// V133: fix global declaration collision so report, customer workflow and compact header code execute.
+const v132WorkflowStyle=document.createElement('style');v132WorkflowStyle.textContent=`
 #v132CustomerDialog,#v132SupplyDialog{width:min(94vw,760px);max-height:90vh;overflow:auto;border:1px solid var(--v6-line,#ccd5df);border-radius:14px;padding:18px;background:var(--v6-surface,#fff);color:var(--v6-text,#172840);box-shadow:0 18px 50px #09172f55}
 #v132CustomerDialog::backdrop,#v132SupplyDialog::backdrop{background:#10234588;backdrop-filter:blur(2px)}
 #v132CustomerDialog .v62-edit{margin:0!important;width:100%;box-sizing:border-box}#v132CustomerDialog .v62-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#v132CustomerDialog .v62-fields label{display:flex;flex-direction:column;gap:5px}#v132CustomerDialog .row{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:12px}#v132CustomerDialog .row button{min-width:130px}
@@ -5336,7 +5336,7 @@ const v132Style=document.createElement('style');v132Style.textContent=`
 @media screen and (min-width:900px){#v6Shell>.tw{display:flex!important;align-items:center!important;gap:12px!important}#v6Shell>.tw .tt{flex:1 1 auto!important;min-width:180px!important}#v6Shell>.tw .r2{display:flex!important;flex:1 1 auto!important;min-width:0!important;justify-content:flex-start!important;gap:7px!important;margin-left:0!important}#v6Shell>.tw .r2 .tbi{margin-left:auto!important;display:flex!important;align-items:center!important;gap:5px!important}#v6Shell>.tw .r2 :is(#dtb,#st){flex:0 1 auto!important}#v6Shell #v41Tools{position:absolute!important;right:6px!important;top:50%!important;transform:translateY(-50%)!important;display:flex!important;justify-content:flex-end!important;width:auto!important;min-width:0!important;margin:0!important;padding:0!important;pointer-events:none}#v6Shell #v41Tools>*{pointer-events:auto}#v6Shell #v41Tools:empty{display:none!important}#v6Shell #v53ViewBtn{height:32px!important;width:32px!important;min-width:32px!important;padding:4px!important;border-radius:8px!important}#v6Shell #v53ViewBtn span{display:none!important}#v6Shell .tw .r2 .tbi{padding-right:0!important}}
 #v6Shell .tw .r2 .tbi{gap:5px!important}#v6Shell #v53ViewBtn{display:inline-flex!important;align-items:center!important;justify-content:center!important;border-radius:8px!important}
 `;
-document.head.append(v132Style);
+document.head.append(v132WorkflowStyle);
 
 const v132EditBase=v62Edit;
 v62Edit=function(el,c,refresh){
