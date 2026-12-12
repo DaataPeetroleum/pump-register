@@ -5338,6 +5338,7 @@ const v132WorkflowStyle=document.createElement('style');v132WorkflowStyle.textCo
 `;
 document.head.append(v132WorkflowStyle);
 
+if(typeof v62Edit==='function'){
 const v132EditBase=v62Edit;
 v62Edit=function(el,c,refresh){
  if(!v37Owner()){return v132EditBase(el,c,refresh)}
@@ -5348,6 +5349,8 @@ v62Edit=function(el,c,refresh){
  const opening=box.querySelector('button');if(opening&&/Edit Opening Balance/i.test(opening.textContent)){opening.onclick=()=>{if(v102InlineDirty(box.parentElement)){v50Notice('Finish or cancel changes first.',true);return}dialog.close();box.remove();void v108EditOpening(c)}}
  dialog.addEventListener('close',()=>dialog.remove(),{once:true});dialog.showModal();
 };
+
+}
 
 function v132BalanceAt(customer,vehicle,date,ledger){
  const openDate=customer.v127OpeningDates?.length?v127OpeningDate(customer,vehicle):(customer.openingDate||customer.createdBusinessDate||'');
@@ -5401,44 +5404,53 @@ v34View=async function(){
 const v132DownloadBase=v34DownloadPDF;
 v34DownloadPDF=async function(){if($('#v34Type')?.value==='operations'){if(!v34Snapshot)return v50Notice('View the combined daily report first.',true);const frame=$('#v34Frame'),html=frame?.contentDocument?.body?.children?.length?'<!doctype html>'+frame.contentDocument.documentElement.outerHTML:v34HTMLCache;if(!html||!window.html2pdf)return v50Notice('PDF download is unavailable. Reload and try again.',true);const date=v34Snapshot.from,stage=v132ShellFromHTML(html,1180,false);stage.style.position='fixed';stage.style.left='-100000px';stage.style.top='0';document.body.append(stage);v50Notice('Preparing Daily Operations & Accounts PDF…');try{await window.html2pdf().set({margin:7,filename:'DAATA-Daily-Operations-and-Accounts-'+date+'.pdf',image:{type:'jpeg',quality:.97},html2canvas:{scale:2,useCORS:true,backgroundColor:'#fff',logging:false,width:1180,windowWidth:1180},jsPDF:{unit:'mm',format:'a4',orientation:'landscape',compress:true},pagebreak:{mode:['css','legacy'],avoid:['tr']}}).from(stage).save();v50Notice('Daily Operations & Accounts PDF downloaded.')}catch(e){v50Notice('PDF could not be downloaded: '+e.message,true)}finally{stage.remove()}return}return v132DownloadBase()};
 
-// V134 header: retain full-width app navigation and group the header controls at the far right.
-const v133HeaderStyle=document.createElement('style');v133HeaderStyle.textContent=`
-@media screen and (min-width:1200px){
+$('#v34View').onclick=v34View;$('#v34Download').onclick=v34DownloadPDF;$('#v34Print').onclick=()=>{if(auth.currentUser&&role()!=='staff'&&v34Snapshot)dpPrint(open('','_blank'),v34HTMLCache)};
+</script>
+<script id="v134-header-right-controls">
+// V134: independent right-aligned desktop header; isolated from optional workflow hooks.
+(function(){
+ const css=document.createElement('style');css.id='v134HeaderStyle';css.textContent=`
+@media screen and (min-width:900px){
 html body #app #v6Shell{display:block!important;width:100%!important;box-sizing:border-box!important}
-html body #app #v6Shell>.tw{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:flex-start!important;gap:14px!important;width:100%!important;min-width:0!important;box-sizing:border-box!important;padding:5px 0!important}
-html body #app #v6Shell>.tw #v7Brand{flex:1 1 auto!important;min-width:250px!important;max-width:560px!important;width:auto!important}
-html body #app #v6Shell>.tw #v133HeaderStatus{display:flex!important;flex:0 1 auto!important;align-items:center!important;gap:8px!important;margin-left:auto!important;min-width:0!important;white-space:nowrap!important}
-html body #app #v6Shell>.tw #v133HeaderActions{display:flex!important;flex:0 0 auto!important;align-items:center!important;justify-content:flex-end!important;gap:6px!important;min-width:0!important}
-html body #app #v6Shell>.tw #v133HeaderStatus #dtb{font-size:13px!important;font-weight:700!important}
-html body #app #v6Shell>.tw #v133HeaderStatus #st{max-width:150px!important}
-html body #app #v6Shell>.tw #v133HeaderActions #v124ModeSwitch{display:inline-flex!important;align-items:center!important;gap:2px!important;height:32px!important;padding:2px!important;flex:0 0 auto!important}
-html body #app #v6Shell>.tw #v133HeaderActions #v124ModeSwitch button{height:26px!important;min-height:26px!important;padding:2px 7px!important;font-size:12px!important}
-html body #app #v6Shell>.tw #v133HeaderActions :is(#thb,#pwr,#v53ViewBtn){display:inline-flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;width:34px!important;min-width:34px!important;height:34px!important;min-height:34px!important;padding:5px!important;margin:0!important;border-radius:8px!important;flex:0 0 34px!important}
-html body #app #v6Shell>.tw #v133HeaderActions #svb{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:auto!important;min-width:78px!important;height:34px!important;min-height:34px!important;padding:4px 9px!important;margin:0!important;flex:0 0 auto!important}
-html body #app #v6Shell>.tw #v133HeaderActions #v53ViewBtn span{display:none!important}
-html body #app #v6Shell>.tw #v133HeaderActions #v53ViewBtn svg,html body #app #v6Shell>.tw #v133HeaderActions :is(#thb,#pwr) svg{width:18px!important;height:18px!important}
-html body #app #v6Shell>.tw .r1,html body #app #v6Shell>.tw .r2,html body #app #v6Shell>#v41Tools{display:none!important}
+html body #app #v6Shell>.tw{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;width:100%!important;min-width:0!important;box-sizing:border-box!important;padding:5px 10px!important}
+html body #app #v6Shell>.tw #v7Brand{flex:1 1 auto!important;min-width:230px!important;max-width:500px!important;width:auto!important}
+html body #app #v6Shell>.tw #v134HeaderStatus{display:flex!important;flex:0 1 auto!important;align-items:center!important;gap:8px!important;margin-left:auto!important;min-width:0!important;white-space:nowrap!important}
+html body #app #v6Shell>.tw #v134HeaderActions{display:flex!important;flex:0 0 auto!important;align-items:center!important;justify-content:flex-end!important;gap:6px!important;min-width:0!important}
+html body #app #v6Shell>.tw #v134HeaderStatus #dtb{font-size:13px!important;font-weight:750!important;padding:5px 8px!important;border-radius:8px!important;background:#edf3fa!important;color:#19375d!important}
+html body #app #v6Shell>.tw #v134HeaderStatus #st{display:inline-flex!important;align-items:center!important;max-width:170px!important;min-height:30px!important;padding:5px 9px!important;border-radius:999px!important;background:#e7f5ec!important;color:#176737!important;font-size:12px!important;font-weight:650!important}
+html body #app #v6Shell>.tw #v134HeaderActions #v124ModeSwitch{display:inline-flex!important;align-items:center!important;gap:2px!important;height:36px!important;padding:3px!important;flex:0 0 auto!important;border-radius:10px!important;background:#e9eef5!important;border:1px solid #d1dbe8!important}
+html body #app #v6Shell>.tw #v134HeaderActions #v124ModeSwitch button{height:28px!important;min-height:28px!important;padding:3px 9px!important;border-radius:7px!important;background:transparent!important;color:#526276!important;border:0!important;box-shadow:none!important;font-size:12px!important;font-weight:650!important;white-space:nowrap!important}
+html body #app #v6Shell>.tw #v134HeaderActions #v124ModeSwitch button[aria-pressed=true]{background:#1d4f88!important;color:#fff!important}
+html body #app #v6Shell>.tw #v134HeaderActions :is(#thb,#pwr,#v53ViewBtn){display:inline-flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;width:36px!important;min-width:36px!important;height:36px!important;min-height:36px!important;padding:6px!important;margin:0!important;border-radius:9px!important;flex:0 0 36px!important;border:1px solid #d5deea!important;background:#f4f7fb!important;color:#263c59!important;box-shadow:none!important}
+html body #app #v6Shell>.tw #v134HeaderActions #pwr{background:#fff0ef!important;border-color:#f1d4d1!important;color:#b42318!important}
+html body #app #v6Shell>.tw #v134HeaderActions #svb{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;width:auto!important;min-width:82px!important;height:36px!important;min-height:36px!important;padding:5px 11px!important;margin:0!important;border-radius:9px!important;flex:0 0 auto!important;background:#e8f5ec!important;border:1px solid #b6ddc3!important;color:#176737!important;font-size:13px!important;font-weight:750!important;box-shadow:none!important}
+html body #app #v6Shell>.tw #v134HeaderActions #v53ViewBtn span{display:none!important}
+html body #app #v6Shell>.tw #v134HeaderActions :is(#v53ViewBtn,#thb,#pwr) svg{width:18px!important;height:18px!important}
+html body #app #v6Shell>.tw .r1,html body #app #v6Shell>.tw .r2,html body #app #v6Shell>#v41Tools,html body #app #v6Shell>.tw #v3MenuToggle{display:none!important}
 html body #app #v6Shell>#nav,html body #app #v6Shell>.v6-tabline{width:100%!important;box-sizing:border-box!important}
 }
-@media screen and (min-width:900px) and (max-width:1199px){
-html body #app #v6Shell>.tw #v133HeaderActions{display:flex!important;align-items:center!important;gap:4px!important}
-html body #app #v6Shell>.tw #v133HeaderActions :is(#thb,#pwr,#v53ViewBtn){width:32px!important;min-width:32px!important;height:32px!important;min-height:32px!important;padding:4px!important}
-html body #app #v6Shell>.tw #v133HeaderActions #v53ViewBtn span{display:none!important}
+@media screen and (min-width:900px) and (max-width:1120px){
+html body #app #v6Shell>.tw{gap:6px!important;padding-inline:4px!important}
+html body #app #v6Shell>.tw #v7Brand{min-width:190px!important;max-width:310px!important}
+html body #app #v6Shell>.tw #v134HeaderStatus{gap:4px!important}
+html body #app #v6Shell>.tw #v134HeaderStatus #st{max-width:115px!important}
+html body #app #v6Shell>.tw #v134HeaderActions{gap:4px!important}
+html body #app #v6Shell>.tw #v134HeaderActions :is(#thb,#pwr,#v53ViewBtn){width:32px!important;min-width:32px!important;height:32px!important;min-height:32px!important;flex-basis:32px!important}
 }
+#v53ViewBtn svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 `;
-document.head.append(v133HeaderStyle);
-function v133BuildProfessionalHeader(){
- const tw=document.querySelector('#v6Shell>.tw');if(!tw||tw.querySelector('#v133HeaderActions'))return;
- const r1=tw.querySelector('.r1'),r2=tw.querySelector('.r2');if(!r1||!r2)return;
- const status=document.createElement('div');status.id='v133HeaderStatus';
- const actions=document.createElement('div');actions.id='v133HeaderActions';
- for(const id of ['dtb','st']){const el=tw.querySelector('#'+id);if(el)status.append(el)}
- const mode=tw.querySelector('#v124ModeSwitch'),theme=tw.querySelector('#thb'),power=tw.querySelector('#pwr'),save=tw.querySelector('#svb'),view=document.getElementById('v53ViewBtn');
- for(const el of [mode,theme,power,save,view])if(el)actions.append(el);
- if(status.children.length)tw.append(status);if(actions.children.length)tw.append(actions);
- const tools=document.getElementById('v41Tools');if(tools&&view&&tools.contains(view))view.remove();
-}
-v133BuildProfessionalHeader();
-$('#v34View').onclick=v34View;$('#v34Download').onclick=v34DownloadPDF;$('#v34Print').onclick=()=>{if(auth.currentUser&&role()!=='staff'&&v34Snapshot)dpPrint(open('','_blank'),v34HTMLCache)};
+ if(!document.getElementById('v134HeaderStyle'))document.head.append(css);
+ function v134BuildProfessionalHeader(){
+  const tw=document.querySelector('#v6Shell>.tw');if(!tw||tw.querySelector('#v134HeaderActions'))return;
+  const r1=tw.querySelector('.r1'),r2=tw.querySelector('.r2');if(!r1||!r2)return;
+  const status=document.createElement('div');status.id='v134HeaderStatus';status.setAttribute('aria-label','Business date and sync status');
+  const actions=document.createElement('div');actions.id='v134HeaderActions';actions.setAttribute('aria-label','App controls');
+  for(const id of ['dtb','st']){const node=tw.querySelector('#'+id);if(node)status.append(node)}
+  for(const id of ['v124ModeSwitch','thb','pwr','svb','v53ViewBtn']){const node=document.getElementById(id);if(node)actions.append(node)}
+  if(status.children.length)tw.append(status);if(actions.children.length)tw.append(actions);
+  const icon=document.querySelector('#v53ViewBtn svg');if(icon)icon.innerHTML='<rect x="7" y="2" width="10" height="20" rx="2"></rect><path d="M10 18h4"></path>';
+ }
+ v134BuildProfessionalHeader();
+})();
 </script>
 </body></html>
