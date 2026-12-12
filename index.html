@@ -5808,6 +5808,41 @@ const v146Style=document.createElement('style');v146Style.id='v146-mobile-ledger
 `;
 document.head.append(v146Style);
 
+// V147: lock the 390px customer ledger to explicit shared columns. Earlier
+// rules allowed bilingual totals and native table sizing to collide on mobile.
+const v147Style=document.createElement('style');v147Style.id='v147-mobile-ledger-columns';v147Style.textContent=`
+@media screen and (max-width:899px){
+ html body #app #entryPage .v97today-summary{display:block!important;position:static!important;inset:auto!important;width:100%!important;max-width:100%!important;min-width:0!important;margin:4px 0!important;padding:4px!important;box-sizing:border-box!important;overflow:visible!important}
+ html body #app #entryPage .v97today-summary>.v97totals{display:grid!important;position:static!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:4px!important;width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;box-sizing:border-box!important}
+ html body #app #entryPage .v97today-summary>.v97totals>div{display:grid!important;position:static!important;inset:auto!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto!important;align-content:center!important;justify-items:center!important;align-items:center!important;gap:3px!important;width:100%!important;height:auto!important;min-width:0!important;min-height:54px!important;max-height:none!important;margin:0!important;padding:5px 3px!important;box-sizing:border-box!important;overflow:hidden!important;text-align:center!important;white-space:normal!important;line-height:1.15!important}
+ html body #app #entryPage .v97today-summary>.v97totals>div>span{display:flex!important;position:static!important;inset:auto!important;grid-column:1!important;grid-row:1!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:1px!important;min-width:0!important;max-width:100%!important;margin:0!important;padding:0!important;transform:none!important;text-align:center!important;white-space:normal!important;line-height:1.15!important;font-size:10px!important}
+ html body #app #entryPage .v97today-summary>.v97totals>div>span>small{display:block!important;position:static!important;inset:auto!important;margin:0!important;padding:0!important;transform:none!important;font-size:9px!important;line-height:1.15!important;white-space:normal!important;direction:rtl!important}
+ html body #app #entryPage .v97today-summary>.v97totals>div>b{display:block!important;position:static!important;inset:auto!important;grid-column:1!important;grid-row:2!important;align-self:center!important;justify-self:center!important;margin:0!important;padding:0!important;transform:none!important;line-height:1.1!important;font-size:12px!important;white-space:nowrap!important;font-variant-numeric:tabular-nums!important}
+ html body #app #entryPage .v96daily,html body #app #entryPage .v96daily>.v97today-summary,html body #app #entryPage .v96daily>.v128-today-ledger{display:block!important;float:none!important;position:static!important;width:100%!important;min-width:0!important;max-width:100%!important;margin-inline:0!important;box-sizing:border-box!important}
+ html body #app #entryPage table.v128-today-ledger{display:block!important;table-layout:fixed!important;border-collapse:collapse!important;width:100%!important;min-width:0!important;max-width:100%!important;margin:0!important;padding:0!important;box-sizing:border-box!important;overflow:visible!important}
+ html body #app #entryPage table.v128-today-ledger>colgroup{display:none!important}
+ html body #app #entryPage table.v128-today-ledger>thead,html body #app #entryPage table.v128-today-ledger>tbody,html body #app #entryPage table.v128-today-ledger>tfoot{display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
+ html body #app #entryPage table.v128-today-ledger :is(thead,tfoot)>tr,html body #app #entryPage table.v128-today-ledger tbody>tr{display:grid!important;grid-template-columns:44px minmax(0,1fr) 0 60px 60px 42px!important;align-items:stretch!important;width:100%!important;min-width:0!important;max-width:100%!important;margin:0!important;box-sizing:border-box!important}
+ html body #app #entryPage table.v128-today-ledger :is(th,td){display:block!important;position:static!important;float:none!important;grid-column:auto!important;min-width:0!important;max-width:100%!important;margin:0!important;padding:5px 3px!important;box-sizing:border-box!important;overflow-wrap:anywhere!important;vertical-align:middle!important;line-height:1.2!important}
+ html body #app #entryPage table.v128-today-ledger :is(th,td).v128-mode-column,html body #app #entryPage table.v128-today-ledger :is(th,td):nth-child(3){display:none!important}
+ html body #app #entryPage table.v128-today-ledger thead th{text-align:center!important;white-space:normal!important;font-size:10px!important}
+ html body #app #entryPage table.v128-today-ledger thead th>span,html body #app #entryPage table.v128-today-ledger thead th>small{display:block!important;position:static!important;margin:0!important;transform:none!important;line-height:1.1!important}
+ html body #app #entryPage table.v128-today-ledger thead th>small{font-size:8px!important}
+ html body #app #entryPage table.v128-today-ledger tbody td:nth-child(1){white-space:nowrap!important;font-size:10px!important;text-align:center!important}
+ html body #app #entryPage table.v128-today-ledger tbody td:nth-child(2){text-align:left!important;overflow-wrap:anywhere!important}
+ html body #app #entryPage table.v128-today-ledger tbody td:is(:nth-child(4),:nth-child(5)){text-align:right!important;white-space:nowrap!important;font-size:10px!important;font-variant-numeric:tabular-nums!important}
+ html body #app #entryPage table.v128-today-ledger tbody td:nth-child(6){text-align:center!important;padding-inline:1px!important}
+ html body #app #entryPage table.v128-today-ledger tbody td:nth-child(6) button{max-width:100%!important;min-width:0!important;padding:3px!important;font-size:10px!important}
+ html body #app #entryPage table.v128-today-ledger tbody td[colspan]{grid-column:1/-1!important;text-align:center!important;padding:10px 4px!important}
+ html body #app #entryPage table.v128-today-ledger tfoot tr{grid-template-columns:44px minmax(0,1fr) 0 60px 60px 42px!important;background:#f7efda!important}
+ html body #app #entryPage table.v128-today-ledger tfoot td{white-space:nowrap!important;font-size:10px!important;font-variant-numeric:tabular-nums!important}
+ html body #app #entryPage table.v128-today-ledger tfoot td:first-child,html body #app #entryPage table.v128-today-ledger tfoot td:nth-child(3),html body #app #entryPage table.v128-today-ledger tfoot td:last-child{display:none!important}
+ html body #app #entryPage table.v128-today-ledger tfoot td:nth-child(2){grid-column:2!important;text-align:left!important;font-weight:700!important}
+ html body #app #entryPage table.v128-today-ledger tfoot td:nth-child(4),html body #app #entryPage table.v128-today-ledger tfoot td:nth-child(5){text-align:right!important;font-weight:700!important}
+}
+`;
+document.head.append(v147Style);
+
 })();
 </script>
 </body></html>
