@@ -2664,31 +2664,46 @@ const v49Open={cash:true,stock:true};let v49HistSig='';
 /* V132_COMPACT_EXPENSE_LEDGER_20261209 */
 function v49Rows(group){const rows=[];const add=(section,kind,i,label,amount,extra={})=>{if(n(amount)!==0)rows.push({section,kind,i,label,amount:n(amount),...extra})};if(group==='stock'){(d.dl||[]).forEach((x,i)=>add('Stock Received (Litres)','dl',i,[x.f,x.vehicle&&v49Plate(x.vehicle),x.c].filter(Boolean).join(' · '),n(x.l)-n(x.s)));return rows}const account=id=>savedAccounts().find(x=>x.id===id)?.title||id||'Cash';(m.lg||[]).forEach((x,i)=>{if(x.d!==d.date)return;add(x.k==='credit'?'Customer Credit Sales (DR)':'Customer Recovery (CR)','lg',i,[v49Plate(x.c),x.v&&v49Plate(x.v),x.k==='credit'?'':account(x.account||x.method)].filter(Boolean).join(' · '),x.a)});const tx=d.accountTransactions||[],refs=new Set(tx.map(x=>x.ref).filter(Boolean));tx.forEach((x,i)=>add(x.type==='sale'?'Direct Bank / Wallet Sales':x.type==='cashin'||x.type==='transfer'&&x.account==='cash'?'Cash In Movement':'Cash Out Movement','accountTransactions',i,[x.name||x.type,x.from&&account(x.from)+' → '+account(x.account),!x.from&&account(x.account),x.reference&&'Ref: '+x.reference,x.details].filter(Boolean).join(' · '),x.a));(d.kh||[]).forEach((x,i)=>add('Expenses','kh',i,[x.c,x.t,account(x.account),x.reference&&'Ref: '+x.reference,x.details].filter(Boolean).join(' · '),x.a,{expense:{head:x.v128ExpenseHead,title:x.c||'Expense',details:x.t||'',account:x.account?account(x.account):'Cash in Hand',reference:x.reference||'',note:x.details||''}}));(d.ch||[]).forEach((x,i)=>{if(!x.ref||!refs.has(x.ref))add((x.dr||(x.k==='in'?'in':'out'))==='in'?'Cash In Movement':'Cash Out Movement','ch',i,[x.w||x.name||x.k,x.dr].filter(Boolean).join(' · '),x.a)});(d.ud||[]).forEach((x,i)=>{if(n(x.u))add('Customer Credit Sales (DR)','',i,v49Plate(x.n||x.t||'Legacy credit'),x.u);if(n(x.w))add('Customer Recovery (CR)','',i,v49Plate(x.n||x.t||'Legacy recovery'),x.w)});for(const [k,a] of Object.entries(d.dg||{}))if(n(a))add('Legacy Digital Receipts','',0,k,a);if(n(d.oi))add('Other Cash Movement','',0,'Other Cash In',d.oi);if(n(d.oo))add('Other Cash Movement','',0,'Other Cash Out',d.oo);return rows}
 function v154Actions(cell,x){if(v37Owner()&&['lg','accountTransactions','kh','ch','dl'].includes(x.kind)){const b=document.createElement('button');b.type='button';b.className='alt';b.textContent='Edit';b.disabled=!!d.closed||!!d.v37Deleted;b.onclick=()=>['accountTransactions','kh','ch'].includes(x.kind)?v126CashChange(x.kind,x.i,false):v48Revise(x.kind,x.i);cell.append(b);if(['accountTransactions','kh','ch'].includes(x.kind)){const del=document.createElement('button');del.type='button';del.className='alt';del.textContent='Delete / حذف کریں';del.disabled=b.disabled;del.onclick=()=>v126CashChange(x.kind,x.i,true);cell.append(del)}if(x.kind==='dl'){const del=document.createElement('button');del.type='button';del.className='alt';del.textContent='Delete / حذف کریں';del.disabled=b.disabled;del.onclick=()=>v100ChangeDelivery(x.i,true);cell.append(del)}}else cell.textContent='—'}
-function v154CashList(part,section,items){
- const expenses=section==='Expenses';
+function v156CashList(part,section,items){
+ const expenses=section==='Expenses',deposit=section.endsWith('Deposit');
  if(expenses)part.querySelector('h4').textContent='Expense Register / خرچ رجسٹر';
- const add=(parent,tag,cls,text)=>{
+ const add=(parent,tag,cls,text='')=>{
   const el=document.createElement(tag);el.className=cls;el.textContent=text;parent.append(el);return el;
  };
- const list=add(part,'div','cash154','');
+ const list=add(part,'div','cash156'),header=add(list,'div','line156 head156');
+ const labels=[expenses?'Expense':deposit?'From':'Entry',expenses?'Paid from':deposit?'To':'Account','Amount (Rs.)','Action'];
+ for(const label of labels)add(header,'span','',label);
+ const account=id=>savedAccounts().find(a=>a.id===id)?.title||id||'Cash in Hand';
  for(const x of items){
-  const row=add(list,'div','cash154row','');
-  const info=add(row,'div','cash154info','');
-  if(x.expense){
-   const e=x.expense,title=e.head||e.title;
-   add(info,'strong','',title);
-   const notes=[...new Set([e.details,e.reference,e.note].filter(v=>v&&v!==title))];
-   if(notes.length)add(info,'div','',notes.join(' · '));
-   add(info,'div','cash154account','Paid from: '+e.account);
-  }else add(info,'strong','',x.label);
-  add(row,'strong','cash154amount','Rs. '+fmt(x.amount));
-  const buttons=add(row,'div','cash154buttons','');
-  v154Actions(buttons,x);
-  if(!buttons.childElementCount)buttons.remove();
+  const row=add(list,'div','line156');
+  const e=x.expense,tx=x.kind==='accountTransactions'?d.accountTransactions[x.i]:null;
+  let name=x.label,source='—',notes=[];
+  if(e){
+   name=e.head||e.title;source=e.account;
+   notes=[e.details,e.reference,e.note].filter(v=>!/^expense$/i.test(v));
+  }else if(tx){
+   name=deposit?account(tx.from):tx.name||tx.type;
+   source=(!deposit&&tx.from?account(tx.from)+' → ':'')+account(tx.account);
+   notes=[deposit&&tx.name!==section?tx.name:'',tx.reference,tx.details];
+  }else if(x.kind==='ch'||section==='Other Cash Movement')source='Cash in Hand';
+  add(row,'strong','',name);
+  add(row,'span','',source);
+  add(row,'strong','sum156',fmt(x.amount));
+  const commands=document.createElement('div');commands.className='actions156';
+  v154Actions(commands,x);
+  if(commands.childElementCount){
+   const toggle=add(row,'button','alt more156','•••');
+   toggle.type='button';toggle.setAttribute('aria-label','Actions for '+name+' '+fmt(x.amount));
+   toggle.setAttribute('aria-expanded','false');commands.hidden=true;
+   toggle.onclick=()=>{commands.hidden=!commands.hidden;toggle.setAttribute('aria-expanded',String(!commands.hidden))};
+  }else add(row,'span','','—');
+  const note=[...new Set(notes.filter(v=>v&&v!==name))].join(' · ');
+  if(note)add(row,'div','note156','Remarks: '+note);
+  if(commands.childElementCount)row.append(commands);
  }
- const total=add(list,'div','cash154row cash154total','');
+ const total=add(list,'div','line156 total156');
  add(total,'strong','',expenses?'Total Expenses':'Total');
- add(total,'strong','cash154amount','Rs. '+fmt(items.reduce((sum,x)=>sum+x.amount,0)));
+ add(total,'strong','sum156',fmt(items.reduce((sum,x)=>sum+x.amount,0)));
 }
 function v49History(){const stockSummary=entryOpen?entryPage.querySelector('[data-v100-stock-history]'):null;if(stockSummary){const c=T(d),bs=stockSummary.querySelectorAll('b');bs[0].textContent=fmt(c.hB)+' L';bs[1].textContent=fmt(c.pB)+' L';}const w=work.get(activeWork),host=entryPage.querySelector('.ep');if(!entryOpen||!host||!['cash','stock'].includes(w?.group))return;const g=w.group;if(g==='cash'&&w.mode==='v45report'){host.querySelector('.v49history')?.remove();return}const rows=v49Rows(g).filter(x=>g!=='cash'||!x.section.startsWith('Customer ')),z=g==='cash'?v45Summary():null;const mobileCash=g==="cash"&&matchMedia("(max-width:899px)").matches;
 if(mobileCash)for(const row of rows){
@@ -2698,9 +2713,9 @@ if(mobileCash)for(const row of rows){
   row.section=tx.channel==="wallet"?"Wallet Deposit":"Bank Deposit";
  }
 }
-const signature=JSON.stringify([mobileCash,d.date,g,rows,z?.closing,!!d.closed,!!d.v37Deleted,v37Owner()]);let details=host.querySelector('.v49history');if(details&&signature===v49HistSig)return;v49HistSig=signature;if(!details){host.querySelector('.v48rev')?.remove();details=document.createElement('details');details.className='v49history';details.dataset.historyGroup=g;details.open=v49Open[g];details.ontoggle=()=>{v49Open[g]=details.open};host.append(details)}details.replaceChildren();const summary=document.createElement('summary');summary.textContent=(g==='cash'?'DAILY WORKING':'STOCK RECEIVED')+' — '+d.date+' · '+rows.length+(rows.length===1?' Entry':' Entries')+(mobileCash?' · V155':'');details.append(summary);if(!rows.length){const empty=document.createElement('section');empty.textContent='No saved entries for this business date.';details.append(empty)}for(const section of [...new Set(rows.map(x=>x.section))]){const part=document.createElement('section'),h=document.createElement('h4');h.textContent=section;part.append(h);
+const signature=JSON.stringify([mobileCash,d.date,g,rows,z?.closing,!!d.closed,!!d.v37Deleted,v37Owner()]);let details=host.querySelector('.v49history');if(details&&signature===v49HistSig)return;v49HistSig=signature;if(!details){host.querySelector('.v48rev')?.remove();details=document.createElement('details');details.className='v49history';details.dataset.historyGroup=g;details.open=v49Open[g];details.ontoggle=()=>{v49Open[g]=details.open};host.append(details)}details.replaceChildren();const summary=document.createElement('summary');summary.textContent=(g==='cash'?'DAILY WORKING':'STOCK RECEIVED')+' — '+d.date+' · '+rows.length+(rows.length===1?' Entry':' Entries')+(mobileCash?' · V156':'');details.append(summary);if(!rows.length){const empty=document.createElement('section');empty.textContent='No saved entries for this business date.';details.append(empty)}for(const section of [...new Set(rows.map(x=>x.section))]){const part=document.createElement('section'),h=document.createElement('h4');h.textContent=section;part.append(h);
 if(mobileCash){
- v154CashList(part,section,rows.filter(x=>x.section===section));
+ v156CashList(part,section,rows.filter(x=>x.section===section));
  details.append(part);
  continue;
 }
@@ -6023,12 +6038,16 @@ document.head.append(v149ExpenseStyle);
 </style>
 <style id="cash154">
 #app #entryPage .v49history[data-history-group="cash"]{min-width:0!important;max-width:100%!important;grid-column:1/-1}
-#app #entryPage .v49history .cash154{width:100%;min-width:0;border:1px solid #b7c9da;border-radius:6px;box-sizing:border-box}
-#app #entryPage .cash154 .cash154row{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,39%);gap:6px;padding:8px;align-items:start;line-height:1.4;font-size:13px;overflow-wrap:anywhere;white-space:normal;border-bottom:1px solid #cad6e2}
-#app #entryPage .cash154 .cash154amount{text-align:right;font-variant-numeric:tabular-nums}
-#app #entryPage .cash154 .cash154account{font-size:12px;margin-top:3px}
-#app #entryPage .cash154 .cash154buttons{grid-column:1/-1;display:flex;justify-content:flex-end;flex-wrap:wrap;gap:6px}
-#app #entryPage .cash154 .cash154buttons button{min-height:34px!important;width:auto!important;max-width:100%!important;white-space:normal!important}
-#app #entryPage .cash154 .cash154total{background:#538cb421;border-bottom:0}
+#app #entryPage .cash156{border:1px solid #c4d3df;border-radius:6px;overflow:clip}
+#app #entryPage .cash156 .line156{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,28%) 42px;align-items:center;gap:4px;padding:4px;font:12px/1.3 Arial,sans-serif;overflow-wrap:anywhere;white-space:normal;border-bottom:1px solid #cedbe5}
+#app #entryPage .cash156 .head156{background:#142e50;color:white;font-size:11px;font-weight:700;padding-block:7px}
+#app #entryPage .cash156 .head156 span:nth-child(3),#app #entryPage .cash156 .sum156{text-align:right;font-variant-numeric:tabular-nums}
+#app #entryPage .cash156 .head156 span:last-child{text-align:center}
+#app #entryPage .cash156 button.more156{justify-self:center;width:36px!important;min-width:0!important;padding:0!important;height:32px!important;min-height:32px!important;letter-spacing:1px}
+#app #entryPage .cash156 .actions156:not([hidden]){display:flex;justify-content:flex-end;gap:6px;flex-wrap:wrap;grid-column:1/-1}
+#app #entryPage .cash156 .actions156[hidden]{display:none!important}
+#app #entryPage .cash156 .note156{grid-column:1/-1;font-size:11px;padding-bottom:2px}
+#app #entryPage .cash156 .total156{background:#538cb421;border:0;padding-block:6px}
+#app #entryPage .cash156 .total156 strong:first-child{grid-column:1/3}
 </style>
 </body></html>
