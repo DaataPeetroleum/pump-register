@@ -460,7 +460,7 @@ function ask(t,fs,o={}){return new Promise(res=>{const el=document.createElement
  el.innerHTML=`<div class="bx"><b style="font-size:16px">${t}</b>${o.m?`<div style="margin:8px 0;font-size:14px">${o.m}</div>`:""}${h}<div class="mb">${o.noCancel?"":`<button class="alt" data-x="0">${bi("Cancel","منسوخ")}</button>`}<button data-x="1" class="${o.danger?"":"gold"}" style="${o.danger?"background:var(--bad)":""}">${o.ok||bi("Save","محفوظ کریں")}</button></div></div>`;
  let top=null; const done=v=>{el.remove();if(top){top.close();top.remove();}res(v)};
  el.onclick=ev=>{const b=ev.target.closest("[data-x]");if(!b){if(ev.target===el&&!o.noCancel)done(null);return}if(b.dataset.x==="0")return done(null);done([...el.querySelectorAll("[data-f]")].map(i=>i.value))};
- const finance=document.querySelector('#v128EditEntry[open],#v107FinanceDialog[open],#v127MergeDialog[open],#cash161[open]');if(finance?.open){top=document.createElement('dialog');top.setAttribute('aria-label','Confirmation');top.style.cssText='position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;overflow:visible';top.appendChild(el);document.body.appendChild(top);top.addEventListener('cancel',ev=>{ev.preventDefault();if(!o.noCancel)done(null)});top.showModal();}else document.body.appendChild(el);if(o.entryCalendar)v36Mount(el.querySelector("input[type=date]"),true);const fi=el.querySelector("[data-f]");if((t==='Owner PIN'||t==='Set Owner PIN')&&fi){const pins=[...el.querySelectorAll('input[type=password]')];for(const input of pins){input.maxLength=6;input.autocomplete='off';input.pattern='[0-9]{6}';const reveal=document.createElement('button');reveal.type='button';reveal.className='alt';reveal.textContent='Show PIN';reveal.setAttribute('aria-label','Show '+(pins.length===2?(input===pins[0]?'new PIN':'repeat PIN'):'PIN'));reveal.onclick=()=>{input.type=input.type==='password'?'text':'password';reveal.textContent=input.type==='password'?'Show PIN':'Hide PIN'};input.after(reveal);input.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();if(input!==pins.at(-1))pins[pins.indexOf(input)+1].focus();else el.querySelector('[data-x="1"]').click()}})}}if(fi)fi.focus()})}
+ const finance=document.querySelector('#v128EditEntry[open],#v107FinanceDialog[open],#v127MergeDialog[open],#cash161[open],#add162[open]');if(finance?.open){top=document.createElement('dialog');top.setAttribute('aria-label','Confirmation');top.style.cssText='position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;overflow:visible';top.appendChild(el);document.body.appendChild(top);top.addEventListener('cancel',ev=>{ev.preventDefault();if(!o.noCancel)done(null)});top.showModal();}else document.body.appendChild(el);if(o.entryCalendar)v36Mount(el.querySelector("input[type=date]"),true);const fi=el.querySelector("[data-f]");if((t==='Owner PIN'||t==='Set Owner PIN')&&fi){const pins=[...el.querySelectorAll('input[type=password]')];for(const input of pins){input.maxLength=6;input.autocomplete='off';input.pattern='[0-9]{6}';const reveal=document.createElement('button');reveal.type='button';reveal.className='alt';reveal.textContent='Show PIN';reveal.setAttribute('aria-label','Show '+(pins.length===2?(input===pins[0]?'new PIN':'repeat PIN'):'PIN'));reveal.onclick=()=>{input.type=input.type==='password'?'text':'password';reveal.textContent=input.type==='password'?'Show PIN':'Hide PIN'};input.after(reveal);input.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();if(input!==pins.at(-1))pins[pins.indexOf(input)+1].focus();else el.querySelector('[data-x="1"]').click()}})}}if(fi)fi.focus()})}
 const SECN={fl:["Fuel Sale","فیول سیل"],dl:["Delivery","ڈیلیوری"],ud:["Credit / Recovery line","ادھار / وصولی لائن"],kh:["Expense","خرچہ"],ch:["Cash Handling line","کیش ہینڈلنگ لائن"],sh:["Shift Handover line","شفٹ ہینڈ اوور لائن"],noz:["Nozzle Reading","نوزل ریڈنگ"],itm:["Item row","آئٹم"]};
 function descRow(s,x,i){const J=a=>a.filter(Boolean).join(" · ")||"-";switch(s){case"fl":return`${x.f} N${x.z} ${fmt(x.l)} L ${fmt(x.a)}`;case"dl":return`#${x.c||"-"} ${x.f} ${fmt(x.l)} L`;case"ud":return J([x.n,x.t,x.u&&"Credit "+x.u,x.w&&"Recv "+x.w]);case"kh":return J([x.c,x.t,x.a&&""+x.a]);case"ch":return J([(x.dr||(x.k==="in"?"in":"out"))==="in"?"In":"Out",x.k,x.w,x.a&&""+x.a,x.b]);case"sh":return J([x.n,x.s,x.h&&""+x.h]);case"noz":return`${NOZ[i][0]}: ${x.s||"-"} → ${x.e||"-"}`;case"itm":return`${ITM[i][0]}: Qty ${x.q||"-"} · Rate ${x.r||"-"}`}return""}
 async function applyDel(date,sec,idx,sig){const cur=date===d.date;let o;if(cur)o=d;else{const r=await getDoc(doc(db,"days",date));if(!r.exists())return false;o=Object.assign(blank(date),r.data())}
@@ -2895,7 +2895,7 @@ body #md .bx{max-width:460px!important;border-radius:9px!important;padding:12px!
 @media(max-width:600px){#v47Mgmt .v50grid{grid-template-columns:repeat(2,minmax(0,1fr))}#app #entryPage .ep.v50compact #v45Summary .ln b{font-size:13px!important}}
 }`;document.head.append(v50Style);
 function v111NoticeKind(message,error=false){const m=String(message);if(error)return 'error';if(/^(saving|syncing)/i.test(m))return 'saving';if(/^draft saved locally/i.test(m))return 'draft';if(/(?:pending|wait|review|finish|caution|warning|incomplete|not verified|blocked|offline|failed|cannot|not saved|not confirmed|check before)/i.test(m))return 'warning';if(/(?:successfully|saved|updated|deleted|restored|sent|completed)/i.test(m))return 'success';return 'info'}
-let v50NoticeTimer;function v50Notice(message,error=false){const pop=document.querySelector('#cash161[open] .cash161body:not([hidden]) #epMsg');if(pop&&error){pop.textContent=message;pop.className='epStatus epError';}let el=$('#v50Notice');if(!el){el=document.createElement('div');el.id='v50Notice';document.body.append(el)}const kind=v111NoticeKind(message,error);if(['warning','error'].includes(el.dataset.kind)&&!['warning','error'].includes(kind))return;el.dataset.kind=kind;el.setAttribute('role',kind==='error'||kind==='warning'?'alert':'status');el.replaceChildren();const text=document.createElement('span');text.textContent=String(message);el.append(text);el.style.background=({error:'#a52626',warning:'#925108',saving:'#163653',draft:'#344d70',success:'#176737',info:'#344d70'})[kind];clearTimeout(v50NoticeTimer);if(kind==='warning'||kind==='error'){const close=document.createElement('button');close.type='button';close.textContent='×';close.setAttribute('aria-label','Dismiss notification');close.onclick=()=>el.remove();el.append(close)}else v50NoticeTimer=setTimeout(()=>el.remove(),kind==='success'||kind==='draft'?2000:5500)}
+let v50NoticeTimer;function v50Notice(message,error=false){const pop=document.querySelector('#add162[open] #epMsg,#cash161[open] .cash161body:not([hidden]) #epMsg');if(pop&&error){pop.textContent=message;pop.className='epStatus epError';}let el=$('#v50Notice');if(!el){el=document.createElement('div');el.id='v50Notice';document.body.append(el)}const kind=v111NoticeKind(message,error);if(['warning','error'].includes(el.dataset.kind)&&!['warning','error'].includes(kind))return;el.dataset.kind=kind;el.setAttribute('role',kind==='error'||kind==='warning'?'alert':'status');el.replaceChildren();const text=document.createElement('span');text.textContent=String(message);el.append(text);el.style.background=({error:'#a52626',warning:'#925108',saving:'#163653',draft:'#344d70',success:'#176737',info:'#344d70'})[kind];clearTimeout(v50NoticeTimer);if(kind==='warning'||kind==='error'){const close=document.createElement('button');close.type='button';close.textContent='×';close.setAttribute('aria-label','Dismiss notification');close.onclick=()=>el.remove();el.append(close)}else v50NoticeTimer=setTimeout(()=>el.remove(),kind==='success'||kind==='draft'?2000:5500)}
 async function v50Confirm(title,message,ok='Confirm'){return !!await ask(escV(title),[],{m:escV(message)+'<div class="v98-confirm-date">Selected Business Date / کاروباری تاریخ: <b>'+escV(d.date)+'</b></div>',ok:escV(ok)})}
 async function v50Reset(email,ownerOnly=false){if(!email||ownerOnly&&!v37Owner())return;const uid=auth.currentUser?.uid;if(!await v50Confirm('Reset Password','Send a password reset link to '+email+'?','Send Reset Link'))return;if(auth.currentUser?.uid!==uid||ownerOnly&&!v37Owner())return;try{await sendPasswordResetEmail(auth,email);v50Notice('Password reset request sent. Check the registered email.')}catch(e){v50Notice(e.message,true)}}
 async function v50ChangePassword(){const u=auth.currentUser;if(!u)return;const a=await ask('Change Password',[{l:'Current password',ty:'password'},{l:'New password (at least 6 characters)',ty:'password'},{l:'Confirm new password',ty:'password'}]);if(!a)return;if(a[1].length<6||a[1]!==a[2])return v50Notice('Passwords must match and contain at least 6 characters.',true);if(auth.currentUser?.uid!==u.uid)return;try{await reauthenticateWithCredential(u,EmailAuthProvider.credential(u.email,a[0]));await updatePassword(u,a[1]);v50Notice('Password changed successfully.')}catch(e){v50Notice(e.message,true)}}
@@ -4055,7 +4055,7 @@ function v96CustomerAdd(host,w){
  }catch(e){if(verified){console.error('Verified save; refresh failed',e);v98Saved();return;}if(op&&e.v102NoWrite&&v32Read(operationKey)?.id===op.id){v32Write(operationKey,null);op=null;for(const field of host.querySelectorAll('input,select,textarea'))field.disabled=false;}else if(op){op.attempted=true;try{v122CustomerOperationWrite(operationKey,op);}catch(err){console.warn('Original save journal retained separately',err);}}v102OperationError(e,op,save,panel.querySelector('small'));}finally{busy=false;if(panel.isConnected){const error=panel.querySelector('small').textContent;preview();if(error)panel.querySelector('small').textContent=error;}}};if(op){name.value=op.x.nm;opening.value=String(op.x.base);host.querySelector('#epNewMobile').value=op.x.mo;host.querySelector('#epNewAddress').value=op.x.ad;q('v96InitialDr').value=String(op.x.dr);q('v96InitialCr').value=String(op.x.cr);if(op.x.cr){for(const id of ['v96InitialAccount','v96InitialRecipient','v96InitialReference'])q(id).closest('label').hidden=false;q('v96InitialAccount').value=op.x.info?.account||'';q('v96InitialRecipient').value=op.x.info?.recipient||'';q('v96InitialReference').value=op.x.info?.reference||'';}q('v96InitialBalance').textContent=fmt(f(op.x.base+op.x.alloc.reduce((a,b)=>a+b.a,0)+op.x.dr-op.x.cr));}preview();
 }
 const v96Render=renderGroup;let v96TodaySelected=false;
-renderGroup=function(w){v96Render(w);if(w.group!=='customer'||role()==='staff')return;const host=entryPage.querySelector('.ep');if(!host)return;const bar=document.createElement('div');bar.className='v96tabs v96main';const date=host.querySelector('#epDate')?.closest('.epRow');(host.querySelector('.v82toolbar')||date||host.firstElementChild).after(bar);host.querySelector('.v5-mode')?.setAttribute('hidden','');host.querySelector('#v31AddCustomer')?.setAttribute('hidden','');const root=host.querySelector('#v33Customers');const daily=document.createElement('div');daily.className='v96daily';daily.hidden=true;if(root){root.after(daily);v96Today(daily);new MutationObserver(()=>{if(!daily.hidden&&daily.isConnected){daily.replaceChildren();v96Today(daily)}}).observe(root.querySelector('[data-v33list]'),{childList:true})}const select=i=>{if(root){if(v102InlineDirty(root)&&i!==0){v50Notice('Save or cancel the current form first.',true);return}root.hidden=i===1;daily.hidden=i!==1;if(i===1){daily.replaceChildren();v96Today(daily)}}[...bar.children].forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));};['All Customers',"Today's Transactions",'Add Customer'].forEach((label,i)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>{if(i===2){if(v102InlineDirty(root)){if(!v102CanLeaveInline())return;try{if(!root?.v120PreserveDateDraft?.())throw Error('Current draft could not be retained; cancel or finish it first.');}catch(e){v50Notice(e.message,true);return;}}v96TodaySelected=false;openGroup('customer','customeradd',d.date,false,true)}else if(w.mode!=='customerlist'){v96TodaySelected=i===1;openGroup('customer','customerlist')}else{v96TodaySelected=i===1;select(i)}};bar.append(b)});if(w.mode==='customeradd'){v96CustomerAdd(host,w);select(2)}else if(root)select(v96TodaySelected?1:0);};
+renderGroup=function(w){v96Render(w);if(w.group!=='customer'||role()==='staff')return;const host=entryPage.querySelector('.ep');if(!host)return;const bar=document.createElement('div');bar.className='v96tabs v96main';const date=host.querySelector('#epDate')?.closest('.epRow');(host.querySelector('.v82toolbar')||date||host.firstElementChild).after(bar);host.querySelector('.v5-mode')?.setAttribute('hidden','');host.querySelector('#v31AddCustomer')?.setAttribute('hidden','');const root=host.querySelector('#v33Customers');const daily=document.createElement('div');daily.className='v96daily';daily.hidden=true;if(root){root.after(daily);v96Today(daily);new MutationObserver(()=>{if(!daily.hidden&&daily.isConnected){daily.replaceChildren();v96Today(daily)}}).observe(root.querySelector('[data-v33list]'),{childList:true})}const select=i=>{if(root){if(v102InlineDirty(root)&&i!==0){v50Notice('Save or cancel the current form first.',true);return}root.hidden=i===1;daily.hidden=i!==1;if(i===1){daily.replaceChildren();v96Today(daily)}}[...bar.children].forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));};['All Customers',"Today's Transactions",'Add Customer'].forEach((label,i)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>{if(i===2){if(v102InlineDirty(root)){if(!v102CanLeaveInline())return;try{if(!root?.v120PreserveDateDraft?.())throw Error('Current draft could not be retained; cancel or finish it first.');}catch(e){v50Notice(e.message,true);return;}}openGroup('customer','customeradd',d.date,false,true)}else if(w.mode!=='customerlist'){v96TodaySelected=i===1;openGroup('customer','customerlist')}else{v96TodaySelected=i===1;select(i)}};bar.append(b)});if(w.mode==='customeradd'){v96CustomerAdd(host,w);select(2)}else if(root)select(v96TodaySelected?1:0);};
 const v96Style=document.createElement('style');v96Style.textContent=`#app .v96tabs{display:flex;gap:5px;flex-wrap:wrap;grid-column:1/-1;margin:4px 0}#app .v96tabs button{flex:1 1 110px;font-size:12px;padding:7px;min-height:36px}#app .v96tabs button[aria-pressed=true]{background:#163f68;color:white}#app .v96combined,#app .v96daily{grid-column:1/-1}#app .v96combined label{display:grid;gap:3px;margin:5px 0}#app .v96today{width:100%;font-size:12px;border-collapse:collapse}#app .v96today td,#app .v96today th{padding:5px;border-bottom:1px solid #dce3e9;text-align:left}#app .v97today-summary{position:sticky;top:0;z-index:6;background:var(--v6-bg,#fff);padding:3px 0 5px}#app .v97date{font-size:11px;color:inherit;margin-bottom:3px}#app .v97totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}#app .v97totals>div{border:1px solid currentColor;border-radius:6px;padding:5px 8px;font-size:11px;min-width:0;overflow-wrap:anywhere}#app .v97totals b{display:block;font-size:clamp(13px,1.5vw,19px);font-variant-numeric:tabular-nums}#app .v97dr{background:#fff1f0;color:#b42318}#app .v97cr{background:#eaf5ed;color:#166534}#app .v97net{background:#eef2f7;color:#163653}#app .v96today tfoot{font-weight:700}#app .v96entry{display:flex;gap:5px}#app .v96serial{font-variant-numeric:tabular-nums;margin-right:3px}#app #v33Customers .v33-toolbar{position:sticky;top:0;z-index:5;background:var(--v6-bg,#fff)}#app #v33Customers .v33-summary{min-height:34px!important;padding-block:4px!important}#app .v96main~[hidden],#app .v96tabs~[hidden],#app .v96entry[hidden],#app #entryPage .ep.v82aligned .v82toolbar>[hidden],#app #entryPage .ep .v96daily[hidden],#app #entryPage .ep #v33Customers[hidden],#app .v82-customer>[hidden]{display:none!important}`;document.head.append(v96Style);
 
 
@@ -4806,12 +4806,36 @@ renderGroup=function(w){
  const reopen=!!entryPage.querySelector('#cash161[open]')||cash161Next===w.mode;
  cash161Render(w);
  if(w.group==='cash'&&role()!=='staff')cash161Mount(w,reopen);
+ if(w.group==='customer'&&w.mode==='customeradd')mountAdd162(w);
 };
 const cash161Save=v4AfterSave;
 v4AfterSave=function(w,after){
  cash161Save(w,after);
  if(w.group==='cash'&&w===work.get(activeWork))cash161Finish();
 };
+
+function mountAdd162(w){
+ const host=entryPage.querySelector('.ep'),footer=host?.querySelector('#v128CustomerActions');
+ if(!footer||host.querySelector('#add162'))return;
+ const dlg=document.createElement('dialog'),head=document.createElement('header'),body=document.createElement('div');
+ dlg.id='add162';dlg.setAttribute('aria-labelledby','title162');
+ head.innerHTML='<strong id="title162">Add Customer · '+dfmt(w.date)+'</strong><button type="button" aria-label="Close">×</button>';
+ body.className='fields162';
+ for(const el of [...host.children]){
+  if(el.matches('.epRow,.v33-total,.v96combined,#epMsg'))body.append(el);
+ }
+ dlg.append(head,body,footer);host.append(dlg);
+ function close(){
+  if(bankBusy||workChanging||v98DayBusy||work.get(activeWork)!==w)return;
+  saveWork();
+  if(w.dirty&&!v102PendingOperation('customer')&&!v32Draft()){epMessage('Could not save draft. Please retry.',false);return}
+  openGroup('customer','customerlist',w.date);
+ }
+ head.querySelector('button').onclick=close;
+ footer.children[1].onclick=close;
+ dlg.oncancel=e=>{e.preventDefault();close()};
+ dlg.showModal();dlg.scrollTop=0;
+}
 </script>
 <style id="v104-compact-presentation">
 @media screen {
@@ -6361,4 +6385,56 @@ body:has(#cash161[open]){overflow:hidden}
  #app #entryPage #cash161 #v128CashPanel .v79segment button{font-size:11px!important;padding:4px!important}
  #app #entryPage #cash161 #v128SalaryPanel,#app #entryPage #cash161 #v45Report{max-width:100%;overflow-x:auto}
 }
+</style><style>html body #app #entryPage .v96daily{--ink162:#172840;--green162:#176737;--head162:#e1efe5;--tile162:#d4ecdd;--base162:#fff;--stripe162:#edf2f7;--rule162:#adbed0}
+html[data-theme=dark] body #app #entryPage .v96daily{--ink162:#e6eff7;--green162:#b3ecc6;--head162:#293d4d;--tile162:#193b30;--base162:#192936;--stripe162:#223646;--rule162:#50677a}
+html body #app #entryPage .v96daily .v97today-summary>.v97totals>div{
+ background:var(--tile162)!important;color:var(--green162)!important;border:1px solid var(--green162)!important;border-radius:6px!important;font-weight:700!important;height:auto!important;min-height:34px!important;max-height:none!important;padding:4px 6px!important;line-height:1.15!important}
+html body #app #entryPage .v96daily .v97totals>div :is(span,b,small){color:inherit!important;font-size:12px!important}
+html body #app #entryPage .v96daily table.v128-today-ledger :is(thead,tfoot) :is(tr,td,th){background:var(--head162)!important;color:var(--green162)!important}
+html body #app #entryPage .v96daily table.v128-today-ledger thead th :is(span,small){color:inherit!important;opacity:1!important}
+html body #app #entryPage .v96daily table.v128-today-ledger tbody tr{--row162:var(--base162)}
+html body #app #entryPage .v96daily table.v128-today-ledger tbody tr:nth-child(even){--row162:var(--stripe162)}
+html body #app #entryPage .v96daily table.v128-today-ledger tbody :is(tr,td){background:var(--row162)!important;color:var(--ink162)!important}
+html body #app #entryPage .v96daily table.v128-today-ledger tbody td{border-bottom:1px solid var(--rule162)!important;font-weight:700!important;padding-block:1px!important;vertical-align:middle!important}
+html body #app #entryPage .v96daily table.v128-today-ledger tr>:is(:nth-child(4),:nth-child(5)){text-align:right!important;font-family:inherit!important;font-variant-numeric:tabular-nums!important}
+@media(min-width:900px){
+ html body #app #entryPage .v96daily table.v128-today-ledger col.v128-col-action{width:198px!important}
+ html body #app #entryPage .v96daily table.v128-today-ledger tr>:nth-child(6){text-align:center!important}
+ html body #app #entryPage .v96daily table.v128-today-ledger tbody td{height:30px!important;box-sizing:border-box;font-size:12px!important;white-space:normal!important;overflow-wrap:anywhere}
+ html body #app #entryPage .v96daily .v128-today-desktop-actions{display:inline-flex!important;gap:3px;align-items:center}
+ html body #app #entryPage .v96daily .v128-today-desktop-actions button{padding:3px 5px!important;min-width:0!important;font-size:11px!important;min-height:26px!important;height:auto!important;white-space:nowrap!important;border-radius:5px!important}
+}
+@media(max-width:899px){
+ html body #app #entryPage .v96daily .v97today-summary>.v97totals>div{padding:3px!important;gap:1px!important}
+ html body #app #entryPage .v96daily .v97today-summary>.v97totals>div :is(span,b){font-size:10px!important}
+ html body #app #entryPage .v96daily table.v128-today-ledger tbody td{height:30px!important}
+}
+body:has(#add162[open]){overflow:hidden}
+#add162::backdrop{background:#081c3b91}
+html body #app #entryPage #add162{width:min(720px,96vw);max-width:96vw;max-height:92dvh;position:fixed;inset:0;margin:auto;padding:0;border:1px solid var(--v6-line);border-radius:13px;box-shadow:0 14px 52px #061f4540;background:var(--v6-surface,#fff);color:var(--v6-text);box-sizing:border-box;overflow:auto;overscroll-behavior:contain}
+#app #add162>header{display:flex;align-items:center;justify-content:space-between;background:#183454;color:white;padding:6px 12px;position:sticky;top:0;z-index:6;font-size:15px}
+#app #add162>header button{color:white!important;background:#ffffff19!important;border:1px solid #ffffff55!important;font-size:20px!important;min-width:34px!important;width:34px!important;padding:0!important}
+#app #entryPage #add162 .fields162{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px}
+#app #entryPage #add162 .fields162>*{grid-column:1/-1;min-width:0!important;margin:0!important}
+html body #app #entryPage #add162 .fields162>.epRow:nth-child(-n+4){grid-column:auto!important}
+#app #entryPage #add162 .v96combined{display:grid!important;gap:8px!important}
+#app #entryPage #add162 .v96combined>label{margin:0!important;min-width:0!important}
+#app #entryPage #add162 .v96combined>:is(small,.v33-total){grid-column:1/-1}
+#app #entryPage #add162 #epMsg:empty{display:none!important}
+html body #app #entryPage #add162 #v128CustomerActions{position:sticky!important;bottom:0!important;z-index:5;background:var(--v6-surface,#fff);padding:9px!important;margin:0!important;flex-wrap:wrap!important}
+@media(max-width:600px){
+ #app #entryPage #add162 .fields162{grid-template-columns:minmax(0,1fr);padding:8px}
+ html body #app #entryPage #add162 #v128CustomerActions button{font-size:12px!important;padding-inline:6px!important}
+}
+html body #app #entryPage .v96daily table.v128-today-ledger tbody td{box-sizing:border-box!important}
+html body #app #entryPage .v96daily table.v128-today-ledger thead th{padding-block:4px!important}
+html body #app #entryPage .v96daily table.v128-today-ledger .v128-today-desktop-actions button{height:26px!important;min-height:26px!important}
+html body #app #entryPage .v96daily .v97today-summary>.v97totals>div{padding-block:2px!important;min-height:30px!important}
+html body #app #entryPage .v96daily .v97today-summary>.v97totals>div>span>small{font-size:10px!important;line-height:1.1!important}
+@media(max-width:899px){
+ html body #app #entryPage .v96daily .v128-today-menu>summary{height:28px!important;min-height:28px!important}
+ html body #app #entryPage .v96daily table.v128-today-ledger tbody td:nth-child(2){overflow-wrap:anywhere!important}
+}
+html body #app #entryPage #v33Customers .v33-card>button.v33-summary[aria-expanded]{min-height:35px!important;box-sizing:border-box!important}
+@media(max-width:899px){html body #app #entryPage #v33Customers .v33-card>button.v33-summary[aria-expanded]{min-height:31px!important}}
 </style></body></html>
