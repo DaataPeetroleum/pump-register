@@ -460,7 +460,7 @@ function ask(t,fs,o={}){return new Promise(res=>{const el=document.createElement
  el.innerHTML=`<div class="bx"><b style="font-size:16px">${t}</b>${o.m?`<div style="margin:8px 0;font-size:14px">${o.m}</div>`:""}${h}<div class="mb">${o.noCancel?"":`<button class="alt" data-x="0">${bi("Cancel","منسوخ")}</button>`}<button data-x="1" class="${o.danger?"":"gold"}" style="${o.danger?"background:var(--bad)":""}">${o.ok||bi("Save","محفوظ کریں")}</button></div></div>`;
  let top=null; const done=v=>{el.remove();if(top){top.close();top.remove();}res(v)};
  el.onclick=ev=>{const b=ev.target.closest("[data-x]");if(!b){if(ev.target===el&&!o.noCancel)done(null);return}if(b.dataset.x==="0")return done(null);done([...el.querySelectorAll("[data-f]")].map(i=>i.value))};
- const finance=document.querySelector('#v128EditEntry[open],#v107FinanceDialog[open],#v127MergeDialog[open]');if(finance?.open){top=document.createElement('dialog');top.setAttribute('aria-label','Confirmation');top.style.cssText='position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;overflow:visible';top.appendChild(el);document.body.appendChild(top);top.addEventListener('cancel',ev=>{ev.preventDefault();if(!o.noCancel)done(null)});top.showModal();}else document.body.appendChild(el);if(o.entryCalendar)v36Mount(el.querySelector("input[type=date]"),true);const fi=el.querySelector("[data-f]");if((t==='Owner PIN'||t==='Set Owner PIN')&&fi){const pins=[...el.querySelectorAll('input[type=password]')];for(const input of pins){input.maxLength=6;input.autocomplete='off';input.pattern='[0-9]{6}';const reveal=document.createElement('button');reveal.type='button';reveal.className='alt';reveal.textContent='Show PIN';reveal.setAttribute('aria-label','Show '+(pins.length===2?(input===pins[0]?'new PIN':'repeat PIN'):'PIN'));reveal.onclick=()=>{input.type=input.type==='password'?'text':'password';reveal.textContent=input.type==='password'?'Show PIN':'Hide PIN'};input.after(reveal);input.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();if(input!==pins.at(-1))pins[pins.indexOf(input)+1].focus();else el.querySelector('[data-x="1"]').click()}})}}if(fi)fi.focus()})}
+ const finance=document.querySelector('#v128EditEntry[open],#v107FinanceDialog[open],#v127MergeDialog[open],#cash161[open]');if(finance?.open){top=document.createElement('dialog');top.setAttribute('aria-label','Confirmation');top.style.cssText='position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;overflow:visible';top.appendChild(el);document.body.appendChild(top);top.addEventListener('cancel',ev=>{ev.preventDefault();if(!o.noCancel)done(null)});top.showModal();}else document.body.appendChild(el);if(o.entryCalendar)v36Mount(el.querySelector("input[type=date]"),true);const fi=el.querySelector("[data-f]");if((t==='Owner PIN'||t==='Set Owner PIN')&&fi){const pins=[...el.querySelectorAll('input[type=password]')];for(const input of pins){input.maxLength=6;input.autocomplete='off';input.pattern='[0-9]{6}';const reveal=document.createElement('button');reveal.type='button';reveal.className='alt';reveal.textContent='Show PIN';reveal.setAttribute('aria-label','Show '+(pins.length===2?(input===pins[0]?'new PIN':'repeat PIN'):'PIN'));reveal.onclick=()=>{input.type=input.type==='password'?'text':'password';reveal.textContent=input.type==='password'?'Show PIN':'Hide PIN'};input.after(reveal);input.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();if(input!==pins.at(-1))pins[pins.indexOf(input)+1].focus();else el.querySelector('[data-x="1"]').click()}})}}if(fi)fi.focus()})}
 const SECN={fl:["Fuel Sale","فیول سیل"],dl:["Delivery","ڈیلیوری"],ud:["Credit / Recovery line","ادھار / وصولی لائن"],kh:["Expense","خرچہ"],ch:["Cash Handling line","کیش ہینڈلنگ لائن"],sh:["Shift Handover line","شفٹ ہینڈ اوور لائن"],noz:["Nozzle Reading","نوزل ریڈنگ"],itm:["Item row","آئٹم"]};
 function descRow(s,x,i){const J=a=>a.filter(Boolean).join(" · ")||"-";switch(s){case"fl":return`${x.f} N${x.z} ${fmt(x.l)} L ${fmt(x.a)}`;case"dl":return`#${x.c||"-"} ${x.f} ${fmt(x.l)} L`;case"ud":return J([x.n,x.t,x.u&&"Credit "+x.u,x.w&&"Recv "+x.w]);case"kh":return J([x.c,x.t,x.a&&""+x.a]);case"ch":return J([(x.dr||(x.k==="in"?"in":"out"))==="in"?"In":"Out",x.k,x.w,x.a&&""+x.a,x.b]);case"sh":return J([x.n,x.s,x.h&&""+x.h]);case"noz":return`${NOZ[i][0]}: ${x.s||"-"} → ${x.e||"-"}`;case"itm":return`${ITM[i][0]}: Qty ${x.q||"-"} · Rate ${x.r||"-"}`}return""}
 async function applyDel(date,sec,idx,sig){const cur=date===d.date;let o;if(cur)o=d;else{const r=await getDoc(doc(db,"days",date));if(!r.exists())return false;o=Object.assign(blank(date),r.data())}
@@ -2760,7 +2760,7 @@ function v156CashList(part,section,items){
  add(total,'strong','',expenses?'Total Expenses':'Total');
  add(total,'strong','sum156',fmt(items.reduce((sum,x)=>sum+x.amount,0)));
 }
-function v49History(){const stockSummary=entryOpen?entryPage.querySelector('[data-v100-stock-history]'):null;if(stockSummary){const c=T(d),bs=stockSummary.querySelectorAll('b');bs[0].textContent=fmt(c.hB)+' L';bs[1].textContent=fmt(c.pB)+' L';}const w=work.get(activeWork),host=entryPage.querySelector('.ep');if(!entryOpen||!host||!['cash','stock'].includes(w?.group))return;const g=w.group;if(g==='cash'&&w.mode==='v45report'){host.querySelector('.v49history')?.remove();return}const rows=v49Rows(g).filter(x=>g!=='cash'||!x.section.startsWith('Customer ')),z=g==='cash'?v45Summary():null;const mobileCash=g==="cash"&&matchMedia("(max-width:899px)").matches;
+function v49History(){const stockSummary=entryOpen?entryPage.querySelector('[data-v100-stock-history]'):null;if(stockSummary){const c=T(d),bs=stockSummary.querySelectorAll('b');bs[0].textContent=fmt(c.hB)+' L';bs[1].textContent=fmt(c.pB)+' L';}const w=work.get(activeWork),host=entryPage.querySelector('.ep');if(!entryOpen||!host||!['cash','stock'].includes(w?.group))return;const g=w.group;const rows=v49Rows(g).filter(x=>g!=='cash'||!x.section.startsWith('Customer ')),z=g==='cash'?v45Summary():null;const mobileCash=g==="cash"&&matchMedia("(max-width:899px)").matches;
 if(mobileCash)for(const row of rows){
  if(row.kind!=="accountTransactions")continue;
  const tx=d.accountTransactions[row.i];
@@ -2768,7 +2768,7 @@ if(mobileCash)for(const row of rows){
   row.section=tx.channel==="wallet"?"Wallet Deposit":"Bank Deposit";
  }
 }
-const signature=JSON.stringify([mobileCash,d.date,g,rows,z?.closing,!!d.closed,!!d.v37Deleted,v37Owner()]);let details=host.querySelector('.v49history');if(details&&signature===v49HistSig)return;v49HistSig=signature;if(!details){host.querySelector('.v48rev')?.remove();details=document.createElement('details');details.className='v49history';details.dataset.historyGroup=g;details.open=v49Open[g];details.ontoggle=()=>{v49Open[g]=details.open};host.append(details)}details.replaceChildren();const summary=document.createElement('summary');summary.textContent=(g==='cash'?'DAILY WORKING':'STOCK RECEIVED')+' — '+d.date+' · '+rows.length+(rows.length===1?' Entry':' Entries')+(mobileCash?' · V157':'');details.append(summary);if(!rows.length){const empty=document.createElement('section');empty.textContent='No saved entries for this business date.';details.append(empty)}for(const section of [...new Set(rows.map(x=>x.section))]){const part=document.createElement('section'),h=document.createElement('h4');h.textContent=section;part.append(h);
+const signature=JSON.stringify([mobileCash,d.date,g,rows,z?.closing,!!d.closed,!!d.v37Deleted,v37Owner()]);let details=host.querySelector('.v49history');if(details&&signature===v49HistSig)return;v49HistSig=signature;if(!details){host.querySelector('.v48rev')?.remove();details=document.createElement('details');details.className='v49history';details.dataset.historyGroup=g;details.open=v49Open[g];details.ontoggle=()=>{v49Open[g]=details.open};host.append(details)}details.replaceChildren();const summary=document.createElement('summary');summary.textContent=(g==='cash'?'DAILY WORKING':'STOCK RECEIVED')+' — '+d.date+' · '+rows.length+(rows.length===1?' Entry':' Entries')+(mobileCash?' · V161':'');details.append(summary);if(!rows.length){const empty=document.createElement('section');empty.textContent='No saved entries for this business date.';details.append(empty)}for(const section of [...new Set(rows.map(x=>x.section))]){const part=document.createElement('section'),h=document.createElement('h4');h.textContent=section;part.append(h);
 if(mobileCash){
  v156CashList(part,section,rows.filter(x=>x.section===section));
  details.append(part);
@@ -2895,7 +2895,7 @@ body #md .bx{max-width:460px!important;border-radius:9px!important;padding:12px!
 @media(max-width:600px){#v47Mgmt .v50grid{grid-template-columns:repeat(2,minmax(0,1fr))}#app #entryPage .ep.v50compact #v45Summary .ln b{font-size:13px!important}}
 }`;document.head.append(v50Style);
 function v111NoticeKind(message,error=false){const m=String(message);if(error)return 'error';if(/^(saving|syncing)/i.test(m))return 'saving';if(/^draft saved locally/i.test(m))return 'draft';if(/(?:pending|wait|review|finish|caution|warning|incomplete|not verified|blocked|offline|failed|cannot|not saved|not confirmed|check before)/i.test(m))return 'warning';if(/(?:successfully|saved|updated|deleted|restored|sent|completed)/i.test(m))return 'success';return 'info'}
-let v50NoticeTimer;function v50Notice(message,error=false){let el=$('#v50Notice');if(!el){el=document.createElement('div');el.id='v50Notice';document.body.append(el)}const kind=v111NoticeKind(message,error);if(['warning','error'].includes(el.dataset.kind)&&!['warning','error'].includes(kind))return;el.dataset.kind=kind;el.setAttribute('role',kind==='error'||kind==='warning'?'alert':'status');el.replaceChildren();const text=document.createElement('span');text.textContent=String(message);el.append(text);el.style.background=({error:'#a52626',warning:'#925108',saving:'#163653',draft:'#344d70',success:'#176737',info:'#344d70'})[kind];clearTimeout(v50NoticeTimer);if(kind==='warning'||kind==='error'){const close=document.createElement('button');close.type='button';close.textContent='×';close.setAttribute('aria-label','Dismiss notification');close.onclick=()=>el.remove();el.append(close)}else v50NoticeTimer=setTimeout(()=>el.remove(),kind==='success'||kind==='draft'?2000:5500)}
+let v50NoticeTimer;function v50Notice(message,error=false){const pop=document.querySelector('#cash161[open] .cash161body:not([hidden]) #epMsg');if(pop&&error){pop.textContent=message;pop.className='epStatus epError';}let el=$('#v50Notice');if(!el){el=document.createElement('div');el.id='v50Notice';document.body.append(el)}const kind=v111NoticeKind(message,error);if(['warning','error'].includes(el.dataset.kind)&&!['warning','error'].includes(kind))return;el.dataset.kind=kind;el.setAttribute('role',kind==='error'||kind==='warning'?'alert':'status');el.replaceChildren();const text=document.createElement('span');text.textContent=String(message);el.append(text);el.style.background=({error:'#a52626',warning:'#925108',saving:'#163653',draft:'#344d70',success:'#176737',info:'#344d70'})[kind];clearTimeout(v50NoticeTimer);if(kind==='warning'||kind==='error'){const close=document.createElement('button');close.type='button';close.textContent='×';close.setAttribute('aria-label','Dismiss notification');close.onclick=()=>el.remove();el.append(close)}else v50NoticeTimer=setTimeout(()=>el.remove(),kind==='success'||kind==='draft'?2000:5500)}
 async function v50Confirm(title,message,ok='Confirm'){return !!await ask(escV(title),[],{m:escV(message)+'<div class="v98-confirm-date">Selected Business Date / کاروباری تاریخ: <b>'+escV(d.date)+'</b></div>',ok:escV(ok)})}
 async function v50Reset(email,ownerOnly=false){if(!email||ownerOnly&&!v37Owner())return;const uid=auth.currentUser?.uid;if(!await v50Confirm('Reset Password','Send a password reset link to '+email+'?','Send Reset Link'))return;if(auth.currentUser?.uid!==uid||ownerOnly&&!v37Owner())return;try{await sendPasswordResetEmail(auth,email);v50Notice('Password reset request sent. Check the registered email.')}catch(e){v50Notice(e.message,true)}}
 async function v50ChangePassword(){const u=auth.currentUser;if(!u)return;const a=await ask('Change Password',[{l:'Current password',ty:'password'},{l:'New password (at least 6 characters)',ty:'password'},{l:'Confirm new password',ty:'password'}]);if(!a)return;if(a[1].length<6||a[1]!==a[2])return v50Notice('Passwords must match and contain at least 6 characters.',true);if(auth.currentUser?.uid!==u.uid)return;try{await reauthenticateWithCredential(u,EmailAuthProvider.credential(u.email,a[0]));await updatePassword(u,a[1]);v50Notice('Password changed successfully.')}catch(e){v50Notice(e.message,true)}}
@@ -4129,6 +4129,7 @@ async function v128CancelCash(){
  if(entryDirty()&&!await v50Confirm('Discard current cash entry?','Only unsaved changes in this form will be discarded.','Discard'))return;
  if(work.get(activeWork)!==w||bankBusy||workChanging||!entryOpen)return;
  if(!v122DiscardWorkspaceDraft(w)){v50Notice('Unable to clear the current draft.',true);return;}
+ if($('#cash161')?.open){$('#cash161').close();w.render();w.baseline=JSON.stringify(fieldState(entryPage));return}
  await v128CloseWithDraft();
 }
 async function v128CloseWithDraft(){
@@ -4137,6 +4138,7 @@ async function v128CloseWithDraft(){
  if(!w?.group||!entryOpen)return;
  saveWork();
  if(w.dirty&&!v32Draft()){v50Notice('Could not retain the draft. The entry is still open.',true);return;}
+ if(w.group==='cash'&&$('#cash161')?.open){$('#cash161').close();return}
  await activateWork('home');
  if(activeWork==='home'){work.delete(key);tabBar();v19Capture();}
 }
@@ -4393,7 +4395,7 @@ async function v128LoadSalaryPosting(button,panel){
     if(!panel.isConnected||panel.hidden)throw Error('Open Salary Posting again');
     reload=true;
     await v128DisburseSalary({date,uid,month:selectedMonth,account,sheet:selectedSheet});
-    v50Notice('Salary Disbursed Successfully');
+    v50Notice('Salary Disbursed Successfully');if(panel.closest('#cash161')){reload=false;panel.hidden=true;button.setAttribute('aria-expanded','false');$('#v128MovementEntry').hidden=false;cash161Finish();}
    }catch(e){status.textContent=e.message;v50Notice(e.message,true);}
    finally{
     busy=month.disabled=false;
@@ -4561,6 +4563,7 @@ if(v32User()&&v47Mgmt.querySelector('.v48grid'))v47Show();
 // Use the existing company header, calendar, navigation, forms and reporting screens.
 function v124ReadControl(el){
  if(!el?.matches)return false;
+ if(el.matches('[data-cash161-nav],#v128MovementClose,#v128StatementDate'))return true;
  if(v124ManagedViewOnly&&el.closest('#v47Mgmt .v126shell')&&el.matches('button,input,select,textarea,[role="button"]'))return true;
  if(el.matches('#v124ModeSwitch button,#lg,#chu,#bkb,#thb,#pwr,#out,#st,#v3MenuToggle,#v47OilLink'))return true;
  if(el.matches('#v128CashPanel [data-v79dir],#v128CashPanel #v128SalaryPosting,#v128CashPanel #v79Dir,#v128CashPanel #v45Kind'))return true;
@@ -4723,6 +4726,92 @@ v34DownloadPDF=async function(){if($('#v34Type')?.value==='operations'){if(!v34S
 
 $('#v34View').onclick=v34View;$('#v34Download').onclick=v34DownloadPDF;$('#v34Print').onclick=()=>{if(auth.currentUser&&role()!=='staff'&&v34Snapshot)dpPrint(open('','_blank'),v34HTMLCache)};
 
+let cash161Next=null;
+// Keep the original controls inside entryPage so drafts, validation and writes
+// continue to operate on the same nodes and business date.
+const cash161Main=[['v45move','Cash Movement'],['v45report','Cash Flow Statement'],['v45cr','Customer Credit / Recovery'],['v45safe','Safe In']];
+const cash161Other=[['accounts','Bank / Wallet Accounts'],['bank','Bank Statement'],['expenses','Expense Statement'],['count','Cash Count'],['cash','Cash Transaction Detail']];
+function cash161Button(label,action){
+ const b=document.createElement('button');b.type='button';b.className='alt';b.dataset.cash161Nav='';b.textContent=label;b.onclick=action;return b;
+}
+function cash161Finish(){
+ const dlg=entryPage.querySelector('#cash161[open]');
+ if(dlg)dlg.close();
+ v49History();
+}
+function cash161Mount(w,reopen){
+ const host=entryPage.querySelector('.ep');
+ if(!host||host.querySelector('#cash161'))return;
+ const panel=host.querySelector('#v128CashPanel'),extra=cash161Other.find(([k])=>k===w.mode);
+ if(!panel&&!extra)return;
+ const dlg=document.createElement('dialog');dlg.id='cash161';dlg.setAttribute('aria-labelledby','cash161Title');
+ const head=document.createElement('header'),title=document.createElement('strong');
+ title.id='cash161Title';
+ const close=cash161Button('×',()=>void v128CloseWithDraft());close.setAttribute('aria-label','Close');head.append(title,close);
+ const content=document.createElement('div');content.className='cash161body';dlg.append(head,content);
+ const menu=document.createElement('div');menu.className='cash161menu';
+ const msg=host.querySelector('#epMsg');
+ if(panel){
+  const tabs=host.querySelector('#v128CashTabs');tabs.replaceWith(menu);
+  host.querySelector('#v45Extra')?.closest('details')?.remove();
+  content.append(panel);
+  const adjustment=panel.querySelector('.v128-cash-adjust');if(adjustment)adjustment.hidden=true;
+ }else{
+  for(const el of [...host.children]){
+   if(el.matches('.v49history,#epMsg,.v65lock'))continue;
+   if(el.matches('.ln:has(#epBack),.v4-balance,.v4modes,.v4-choice,.v5-mode,.v34-shortcut'))el.style.setProperty('display','none','important');
+   else content.append(el);
+  }
+  host.prepend(menu);
+ }
+ host.append(dlg);
+ const other=document.createElement('div');other.className='cash161other';dlg.append(other);
+ const sync=content.querySelector('#v79Sync')?.parentElement;
+ const syncHome=sync?.parentElement;
+ function show(picker=false){
+  if(sync&&!picker)syncHome.append(sync);
+  const label=picker?'Accounts & Other Statements':extra?.[1]||panel.querySelector('h1').textContent;
+  title.textContent=label+' · '+dfmt(d.date);
+  content.hidden=picker;other.hidden=!picker;
+  if(msg&&!picker)content.prepend(msg);
+  if(!dlg.open)dlg.showModal();
+  dlg.scrollTop=0;
+ }
+ dlg.oncancel=e=>{e.preventDefault();void v128CloseWithDraft()};
+ dlg.onclose=()=>{
+  if(!host.isConnected||dlg.open)return;
+  const before=host.querySelector('.v49history')||dlg;
+  if(msg)host.insertBefore(msg,before);
+  if(sync){host.insertBefore(sync,before);v79SyncDraw()}
+  const salary=panel?.querySelector('#v128SalaryPanel');
+  if(salary&&!salary.hidden){salary.hidden=true;panel.querySelector('#v128SalaryPosting').setAttribute('aria-expanded','false');syncHome.hidden=false}
+ };
+ function openMode(k){
+  if(w!==work.get(activeWork)||bankBusy||workChanging)return;
+  if(k===w.mode||(k==='v45cr'&&w.mode==='v45dr'&&!dlg.open))return show();
+  cash161Next=k;try{openGroup('cash',k)}finally{cash161Next=null}
+ }
+ for(const [k,label] of cash161Main){
+  const b=cash161Button(label,()=>openMode(k));b.setAttribute('aria-haspopup','dialog');menu.append(b);
+ }
+ if(v37Owner()&&!v124View()){
+  const opening=document.createElement('button');opening.type='button';opening.className='alt';opening.textContent='Opening Cash Adjustment';opening.onclick=()=>void v83EditOpening();menu.append(opening);
+ }
+ menu.append(cash161Button('Accounts & Other Statements',()=>show(true)));
+ for(const [k,label] of cash161Other)other.append(cash161Button(label,()=>openMode(k)));
+ if(reopen)show();
+}
+const cash161Render=renderGroup;
+renderGroup=function(w){
+ const reopen=!!entryPage.querySelector('#cash161[open]')||cash161Next===w.mode;
+ cash161Render(w);
+ if(w.group==='cash'&&role()!=='staff')cash161Mount(w,reopen);
+};
+const cash161Save=v4AfterSave;
+v4AfterSave=function(w,after){
+ cash161Save(w,after);
+ if(w.group==='cash'&&w===work.get(activeWork))cash161Finish();
+};
 </script>
 <style id="v104-compact-presentation">
 @media screen {
@@ -6246,4 +6335,30 @@ html[data-theme=dark] #app #v6Shell.v135HeaderReady>.tw #v135HeaderActions #thb 
 #app #v6Shell.v135HeaderReady>.tw #v135HeaderActions#v135HeaderActions #v124ModeSwitch:has(button[hidden]){grid-template-columns:1fr!important}
 }
 </style>
-</body></html>
+<style>#app #entryPage .cash161menu,#app #entryPage #cash161 .cash161other:not([hidden]){
+ display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important;grid-column:1/-1!important;width:100%!important;min-width:0;box-sizing:border-box;padding:4px 0}
+#app #entryPage .cash161menu button,#app #entryPage #cash161 .cash161other button{
+ width:100%!important;min-width:0!important;min-height:40px!important;height:auto!important;white-space:normal!important;padding:6px!important;line-height:1.25!important;font-size:13px!important;border-radius:7px!important}
+#app #entryPage .cash161menu button:first-child{background:#183454!important;color:white!important}
+#app #entryPage .cash161menu button:hover{box-shadow:inset 0 0 0 2px #538bba}
+#app #entryPage #cash161{position:fixed!important;inset:0!important;margin:auto!important;width:min(720px,96vw)!important;max-width:96vw!important;height:fit-content!important;max-height:92vh!important;max-height:92dvh!important;padding:0!important;overflow:auto!important;overscroll-behavior:contain;background:var(--v6-surface)!important;color:var(--v6-text)!important;box-sizing:border-box;border:1px solid var(--v6-line);border-radius:14px;box-shadow:0 14px 52px #061f4540}
+#app #entryPage #cash161:not([open]),#app #entryPage #cash161>[hidden],#app #entryPage #cash161 #v128CashTitle,#app #entryPage #cash161 #epMsg:empty{display:none!important}
+#cash161::backdrop{background:#081c3b91}
+body:has(#cash161[open]){overflow:hidden}
+#app #entryPage #cash161>header{display:flex!important;align-items:center;justify-content:space-between;background:#183454;color:white;position:sticky;top:0;z-index:4;padding:7px 12px;gap:6px;font-size:15px}
+#app #entryPage #cash161>header button{background:#ffffff19!important;color:white!important;border:1px solid #ffffff55!important;width:34px!important;height:34px!important;min-height:34px!important;flex:none!important;padding:0!important;font-size:21px!important}
+#app #entryPage #cash161 .cash161body,#app #entryPage #cash161 .cash161other:not([hidden]){padding:14px!important;box-sizing:border-box}
+#app #entryPage #cash161 #v128CashPanel{border:0!important;margin:0!important;padding:0!important;min-width:0!important}
+#app #entryPage #cash161 .cash161body>.epRow{margin-bottom:8px}
+#app #entryPage #cash161 #v128MovementClose{display:none!important}
+#app #entryPage #cash161 #v128CashActions{flex-wrap:wrap!important}
+@media(max-width:740px){
+ #app #entryPage .cash161menu,#app #entryPage #cash161 .cash161other:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:4px!important}
+ #app #entryPage .cash161menu button{font-size:12px!important;padding:4px!important;min-height:38px!important}
+ #app #entryPage #cash161 .cash161body{padding:10px!important}
+ #app #entryPage #cash161>header{font-size:13px}
+ #app #entryPage #cash161 #v128CashPanel .v128-cash-fields{grid-template-columns:minmax(0,1fr)!important;gap:9px!important}
+ #app #entryPage #cash161 #v128CashPanel .v79segment button{font-size:11px!important;padding:4px!important}
+ #app #entryPage #cash161 #v128SalaryPanel,#app #entryPage #cash161 #v45Report{max-width:100%;overflow-x:auto}
+}
+</style></body></html>
