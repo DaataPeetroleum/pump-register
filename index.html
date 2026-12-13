@@ -3987,7 +3987,12 @@ function v128MobileRecoveryLabel(entry,detail){
 }
 function v128TodayActions(cell,customer,entry){
  const make=(label,action)=>{
-  const button=document.createElement('button');button.type='button';button.className='alt';button.textContent=label;button.onclick=action;return button;
+  const b=document.createElement('button');b.type='button';b.className='alt';b.onclick=action;
+  const kind=label==='Edit'?'edit':label.startsWith('Delete')?'delete':'adjust';
+  const paths={edit:'M4 16L16 4a2.8 2.8 0 0 1 4 4L8 20l-5 1z M14 6l4 4',delete:'M3 6h18 M9 6V3h6v3 M5 6l1 15h12l1-15 M10 10v7 M14 10v7',adjust:'M3 7h3 M12 7h9 M3 17h9 M18 17h3 M6 7a3 3 0 1 0 6 0a3 3 0 1 0-6 0 M12 17a3 3 0 1 0 6 0a3 3 0 1 0-6 0'};
+  b.dataset.act164=kind;b.title=label;
+  b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+paths[kind]+'"/></svg>';
+  b.append(kind==='delete'?'Delete':label);return b;
  };
  const edit=()=>v71EditEntry(customer,entry),remove=()=>void v98DeleteEntry(customer,entry);
  const desktop=document.createElement('span');desktop.className='v128-today-desktop-actions';
@@ -6466,5 +6471,51 @@ html body #app #entryPage #v33Customers .v33-card>button.v33-summary[aria-expand
  }
  html body #app #v112Header:not([hidden]) button:focus-visible{outline:2px solid #4183c4!important;outline-offset:-3px!important}
 }
+}
+</style><style id="ui164">@layer desktop164 {
+ @media screen and (min-width:900px){
+  #app #v112Header:not([hidden]){
+   height:40px!important;box-sizing:border-box!important;gap:0!important;padding:0!important;
+   grid-template-columns:minmax(122px,1.25fr) minmax(146px,1.42fr) minmax(190px,2fr) repeat(2,minmax(0,1.9fr))!important;
+  }
+  #app #v112Header>div{
+   height:100%!important;min-height:0!important;display:flex!important;align-items:center!important;
+   padding:0 7px!important;gap:4px!important;border:0!important;border-radius:0!important;background:transparent!important
+  }
+  #app #v112Header>div+div{border-left:1px solid var(--v6-line)!important}
+  #app #v112Header>.v112-module{flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:1px!important}
+  #app #v112Header>.v112-module b{font-size:clamp(12px,1vw,14px)!important}
+  #app #v112Header :is(button,input[type=date]){
+   box-sizing:border-box!important;min-height:0!important;height:34px!important;max-height:34px!important;
+   border:0!important;box-shadow:none!important;background:transparent!important;margin:0!important;padding:0!important;
+   gap:5px!important;align-items:center!important;justify-content:center!important
+  }
+  #app #v112Header #v112Complete{font-size:clamp(12px,1.1vw,14px)!important}
+  #app #v112Header #v112Complete[aria-checked=true]{color:#11692e!important}
+  html[data-theme=dark] #app #v112Header #v112Complete[aria-checked=true]{color:#9ee9b4!important}
+  #app #v112Header .v112-date>span{flex:0 0 auto!important}
+  #app #v112Header :is(#v112Calendar,#v112NativeDate){min-width:0!important;flex:1 1 0!important;font-size:13px!important}
+  #app #v112Header .v112-fuel button{width:30px!important;min-width:30px!important;flex:0 0 30px!important}
+  #app #v112Header button:enabled:hover{background:#7393b51a!important}
+  #app #v112Header button:focus-visible{outline:2px solid #4989c4!important;outline-offset:-2px!important}
+  #app #entryPage table.v128-today-ledger col.v128-col-action{width:218px!important}
+  #app #entryPage table.v128-today-ledger col.v128-col-customer{width:auto!important}
+  #app #entryPage table.v128-today-ledger tr>:nth-child(6){padding-inline:4px!important;text-align:center!important}
+  #app #entryPage .v128-today-desktop-actions{display:inline-grid!important;grid-template-columns:repeat(3,64px)!important;gap:5px!important;vertical-align:middle!important}
+ }
+ @media screen {
+  #app .v128-today-ledger button[data-act164]{
+   display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:3px!important;
+   color:var(--ink164)!important;background:var(--bg164)!important;border:1px solid var(--line164)!important;
+   border-radius:100px!important;box-shadow:none!important;font-weight:700!important;line-height:1.1!important;
+  }
+  #app [data-act164=edit]{--ink164:#135799;--bg164:#e5f2ff;--line164:#b6d5f4}
+  #app [data-act164=delete]{--ink164:#a3252a;--bg164:#ffecec;--line164:#f5c4c4}
+  #app [data-act164=adjust]{--ink164:#126437;--bg164:#e1f5e9;--line164:#acdabe}
+  #app .v128-today-ledger button[data-act164] svg{width:13px!important;height:13px!important;flex:none!important;stroke:currentColor!important;fill:none!important;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  #app .v128-today-ledger button[data-act164]:enabled:hover{border-color:currentColor!important;filter:brightness(.96)}
+  #app .v128-today-ledger button[data-act164]:focus-visible{outline:2px solid currentColor!important;outline-offset:1px!important}
+  #app .v128-today-desktop-actions button[data-act164]{width:64px!important;height:26px!important;min-width:0!important;min-height:0!important;font-size:11px!important;margin:0!important;padding:0!important;box-sizing:border-box!important}
+ }
 }
 </style></body></html>
