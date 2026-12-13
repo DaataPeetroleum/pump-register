@@ -6437,4 +6437,34 @@ html body #app #entryPage .v96daily .v97today-summary>.v97totals>div>span>small{
 }
 html body #app #entryPage #v33Customers .v33-card>button.v33-summary[aria-expanded]{min-height:35px!important;box-sizing:border-box!important}
 @media(max-width:899px){html body #app #entryPage #v33Customers .v33-card>button.v33-summary[aria-expanded]{min-height:31px!important}}
+</style><style id="mobile163">@layer mobilePanel163 {
+@media screen and (max-width:899px){
+ html body #app #v112Header:not([hidden]) {
+  box-sizing:border-box!important;height:54px!important;padding:0!important;gap:0!important;
+  grid-template-columns:30px minmax(0,1fr) minmax(0,1fr) 30px!important;
+  grid-template-rows:repeat(2,minmax(0,1fr))!important;
+ }
+ html body #app #v112Header:not([hidden])>div{
+  box-sizing:border-box!important;min-height:0!important;height:100%!important;
+  margin:0!important;border:0!important;border-radius:0!important;padding:0!important;
+  background:transparent!important;align-items:center!important
+ }
+ html body #app #v112Header:not([hidden])>.v112-module{display:flex!important;justify-content:center!important}
+ html body #app #v112Header:not([hidden])>.v112-fuel:is(.petrol,.diesel){
+  border-top:1px solid var(--v6-line)!important;padding-left:7px!important;gap:2px!important
+ }
+ html body #app #v112Header:not([hidden])>:is(.v112-work,.v112-fuel.diesel){border-left:1px solid var(--v6-line)!important}
+ html body #app #v112Header:not([hidden]) :is(#v112Complete,#v112Calendar,#v112NativeDate,#v112EditP,#v112EditD){
+  min-height:0!important;max-height:26px!important;height:100%!important;
+  box-sizing:border-box!important;margin:0!important;padding:0!important;
+  border:0!important;box-shadow:none!important;background:transparent!important;
+  border-radius:0!important;transform:none!important;position:static!important
+ }
+ html body #app #v112Header:not([hidden]) :is(#v112Complete,#v112Calendar){width:100%!important;gap:5px!important}
+ html body #app #v112Header:not([hidden]) .v112-fuel>button:is(#v112EditP,#v112EditD){
+  width:30px!important;min-width:30px!important;flex:0 0 30px!important;justify-content:center!important
+ }
+ html body #app #v112Header:not([hidden]) button:focus-visible{outline:2px solid #4183c4!important;outline-offset:-3px!important}
+}
+}
 </style></body></html>
