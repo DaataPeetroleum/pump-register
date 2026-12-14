@@ -4003,14 +4003,130 @@ function v128TodayActions(cell,customer,entry){
  menu.append(make('Edit',()=>{details.open=false;edit()}),make('Delete',()=>{details.open=false;remove()}));menu.lastChild.classList.add('v37-danger');
  if(entry.k==='credit'&&entry.ref&&v132SupplyUsed(m.lg,entry.ref)<entry.a){
  const adjust=()=>{details.open=false;void v132OpenSupplyAdjust(customer,entry)};
- desktop.append(make('Adjust',adjust));menu.append(make(adjTitle,adjust));
+ desktop.append(make('Adjust',adjust));menu.append(make('Adjust',adjust));menu.lastChild.title=adjTitle;
  }
  details.append(toggle,menu);cell.append(desktop,details);
+ if(menu.showPopover){
+  menu.popover='auto';
+  details.ontoggle=()=>{
+   if(!details.open){if(menu.matches(':popover-open'))menu.hidePopover();return}
+   if(!details.isConnected||menu.matches(':popover-open'))return;
+   menu.showPopover();
+   const r=toggle.getBoundingClientRect(),h=menu.offsetHeight;
+   menu.style.setProperty('top',Math.max(6,Math.min(innerHeight-h-54,r.bottom+h+54<=innerHeight?r.bottom+2:r.top-h-2))+'px','important');
+   menu.style.setProperty('left',Math.max(4,Math.min(innerWidth-menu.offsetWidth-4,r.right-menu.offsetWidth))+'px','important');
+  };
+  menu.ontoggle=()=>{if(!menu.matches(':popover-open'))details.open=false};
+ }
 }
+function plan165(meta,end){
+ if(!v98ValidDate(end))throw Error('Invalid system date');
+ const start='2026-11-24', matches=meta.cu.filter(c=>c.n.trim().replace(/\s+/g,' ').toUpperCase()==='WALEED SB');
+ if(matches.length!==1||matches[0].archived)throw Error('Unique active WALEED SB account required.');
+ const c=matches[0], rows=meta.lg.filter(x=>x.c===c.n);
+ const dates=new Set([end]),counts=new Map();
+ for(const x of meta.lg)counts.set(x.ref,(counts.get(x.ref)||0)+1);
+ for(const x of rows){
+  if(!v98ValidDate(x.d)||!['credit','pay'].includes(x.k)||!Number.isFinite(Number(x.a))||Number(x.a)<0)throw Error('Review ledger data first.');
+  dates.add(x.d);
+  for(const r of x.fuelAdjustments||[]){
+   if(!v98ValidDate(r.d)||!(Number(r.a)>0))throw Error('Review existing adjustments.');
+   dates.add(r.d);
+  }
+ }
+ const vs=[...new Set(['',...rows.map(x=>x.v||''),...v71Alloc(c).map(x=>x.v)])];
+ for(const v of vs){const dt=v127OpeningDate(c,v)||c.createdBusinessDate;if(dt)dates.add(dt)}
+ const days=[...dates].filter(day=>day>=start).sort(),room=new Map();
+ const total=days.map(()=>0);
+ for(const v of vs){
+  const own=rows.filter(x=>(x.v||'')===v);
+  room.set(v,days.map((day,i)=>{const b=v132BalanceAt(c,v,day,own);total[i]=f(total[i]+b);return b}));
+ }
+ const before=total[days.indexOf(end)],items=[];
+ const sales=rows.filter(x=>x.k==='credit'&&x.d>=start&&x.d<=end).sort((a,b)=>b.d.localeCompare(a.d)||n(b.t)-n(a.t));
+ // Allocate residual debt to newest sales first. Preserve every later closing balance.
+ for(const x of sales){
+  const v=x.v||'',i=days.indexOf(x.d),limit=room.get(v);
+  if(!x.ref||counts.get(x.ref)!==1)throw Error('Missing or duplicate sale reference on '+x.d);
+  const opening=v127OpeningDate(c,v)||c.createdBusinessDate||'';
+  if(opening&&x.d<opening)throw Error('Sale before opening date. Review '+x.d);
+  let a=f(n(x.a)-v132SupplyUsed(meta.lg,x.ref));
+  for(let j=i;j<days.length;j++)a=Math.min(a,limit[j],total[j]);
+  if(a<=0)continue;
+  if(!v33ValidAmount(a))throw Error('Review amount on '+x.d);
+  for(let j=i;j<days.length;j++){limit[j]=f(limit[j]-a);total[j]=f(total[j]-a)}
+  items.push({ref:x.ref,d:x.d,v,sale:n(x.a),a});
+ }
+ const amount=f(items.reduce((s,x)=>s+x.a,0));
+ return {name:c.n,start,end,before,amount,after:f(before-amount),items:items.reverse()};
+}
+async function bulk165(){
+ let dlg;
+ try{
+  v62Check();
+  const mr=doc(db,'meta','main'),base=(await getDocFromServer(mr)).data();
+  v37CheckMeta(base);v62Check();
+  const p=plan165(base,today());
+  const snapshot=data=>[data.cu.filter(x=>x.n===p.name),data.lg.filter(x=>x.c===p.name)];
+  const days=[...new Set(p.items.map(x=>x.d))];
+  const checkDays=snaps=>{const bad=snaps.filter(s=>!s.exists()||s.data().closed||s.data().v37Deleted).map(s=>s.id);if(bad.length)throw Error('Closed, missing or deleted dates: '+bad.join(', ')+'. No changes made.')};
+  dlg=document.createElement('dialog');dlg.id='bulk165';
+  dlg.innerHTML='<h3>WALEED SB · Adjustment Against Fuel Supply</h3><p></p><section></section><b></b><p>All vehicles including cash khata and unassigned sales. Existing recoveries reduce the amount. No cash, daily recovery or supply posting.</p><div role="status"></div><footer><button type="button" class="alt">Cancel</button><button type="button" disabled>Confirm adjustment</button></footer>';
+  dlg.querySelector('p').textContent=p.start+' — '+p.end+' · '+p.items.length+' sales';
+  const list=dlg.querySelector('section');
+  for(const x of p.items){
+   const row=document.createElement('div');row.textContent=x.d+' · '+(x.v||'No vehicle')+' · '+x.ref;
+   const line=document.createElement('strong');line.textContent='Sale '+fmt(x.sale)+'  ·  Adjust Rs. '+fmt(x.a);row.append(line);list.append(row);
+  }
+  dlg.querySelector('b').textContent='Outstanding '+fmt(p.before)+' − '+fmt(p.amount)+' = '+fmt(p.after);
+  const [cancel,save]=dlg.querySelectorAll('button'),msg=dlg.querySelector('[role=status]');
+  cancel.onclick=()=>dlg.close();dlg.onclose=()=>dlg.remove();
+  document.body.append(dlg);dlg.showModal();
+  if(!p.items.length){msg.textContent='No outstanding sales to adjust.';return}
+  if(p.items.length>490)throw Error('Too many sales for one transaction.');
+  const refs=days.map(day=>doc(db,'days',day));
+  msg.textContent='Checking dates…';checkDays(await Promise.all(refs.map(r=>getDocFromServer(r))));
+  msg.textContent='Total adjustment Rs. '+fmt(p.amount);save.disabled=false;
+  save.onclick=async()=>{
+   if(save.disabled)return;
+   save.disabled=cancel.disabled=true;dlg.oncancel=e=>e.preventDefault();
+   let committed=false;
+   try{
+    v62Check();dlg.close();await v37Pin();v62Check();
+    const batch=crypto.randomUUID(),user=v32User(),stamp=Date.now();
+    const changes=new Map(p.items.map(x=>[x.ref,{a:x.a,d:x.d,t:stamp,by:user,ref:'DP-'+x.d.replaceAll('-','')+'-'+crypto.randomUUID(),note:'WALEED SB',batchId:batch}]));
+    bankBusy=v37Busy=true;
+    try{
+     await runTransaction(db,async tx=>{
+      const [ms,...snaps]=await Promise.all([tx.get(mr),...refs.map(r=>tx.get(r))]);
+      const meta=ms.data();v37CheckMeta(meta);checkDays(snaps);
+      if(v124View()||user!==v32User()||today()!==p.end||!v37Equal(snapshot(base),snapshot(meta))||!v37Equal(plan165(meta,p.end),p))throw Error('Ledger or session changed. Open a fresh preview.');
+      const lg=meta.lg.map(x=>{
+       const item=changes.get(x.ref);if(!item)return x;
+       const next={...x,fuelAdjustments:[...(x.fuelAdjustments||[]),item]};
+       v57Audit(tx,x.d,'customer fuel supply adjustment · '+batch,x,next);return next;
+      });
+      tx.update(mr,{lg});
+     });
+     committed=true;
+     const fresh=(await getDocFromServer(mr)).data();
+     if(!p.items.every(x=>fresh.lg.some(r=>r.ref===x.ref&&r.fuelAdjustments?.some(a=>a.ref===changes.get(x.ref).ref&&a.d===x.d&&a.a===x.a))))throw Error('Verification pending');
+     m=fresh;
+    }finally{bankBusy=v37Busy=false}
+    v57Refresh();v50Notice('WALEED SB · '+p.items.length+' adjustments verified · Rs. '+fmt(p.amount));
+   }catch(e){v50Notice(committed?'Saved. Refresh to verify before retrying.':e.message,true)}
+  };
+ }catch(e){if(dlg?.open)dlg.querySelector('[role=status]').textContent=e.message;else v50Notice(e.message,true)}
+}
+
 function v96Today(host,c=null,v='*'){
  const rows=(m.lg||[]).filter(x=>x.d===d.date&&(!c||x.c===c.n)&&(v==='*'||(x.v||'')===v)).sort((a,b)=>n(a.t)-n(b.t));
  const dr=rows.filter(x=>x.k==='credit').reduce((a,x)=>a+n(x.a),0),cr=rows.filter(x=>x.k==='pay').reduce((a,x)=>a+n(x.a),0),net=dr-cr;
- const caption=document.createElement('div');caption.className='v97today-summary';caption.innerHTML='<div class="v97totals"><div class="v97dr"><span>Total DR <small dir="rtl">کل ادھار</small></span><b data-v97-dr>'+fmt(dr)+'</b></div><div class="v97cr"><span>Total CR <small dir="rtl">کل وصولی</small></span><b data-v97-cr>'+fmt(cr)+'</b></div><div class="v97net"><span>Net DR / CR <small dir="rtl">خالص</small></span><b data-v97-net>'+fmt(net)+'</b></div></div>';if(!c&&v37Owner()){const bulk=document.createElement('button');bulk.type='button';bulk.className='alt v109bulk';bulk.textContent='Bulk Date Correction';bulk.onclick=()=>v108BulkDialog(d.date);caption.prepend(bulk);}host.append(caption);const t=document.createElement('table');t.className='v96today v128-today-ledger';t.innerHTML='<colgroup><col class="v128-col-date"><col class="v128-col-customer"><col class="v128-col-mode"><col class="v128-col-dr"><col class="v128-col-cr"><col class="v128-col-action"></colgroup><thead><tr><th><span>Date</span><small dir="rtl">تاریخ</small></th><th><span>Customer / Vehicle</span><small dir="rtl">کسٹمر / گاڑی</small></th><th class="v128-mode-column"><span>Transaction Mode</span><small dir="rtl">طریقہ</small></th><th><span>DR</span><small dir="rtl">ادھار</small></th><th><span>CR</span><small dir="rtl">وصولی</small></th><th><span>Action</span><small dir="rtl">کارروائی</small></th></tr></thead><tbody></tbody>';for(const x of rows){const r=t.tBodies[0].insertRow();for(const value of [x.d,x.c+(x.v?' / '+x.v:''),(x.v128RecoveryHead==='shop'&&x.k==='pay'?'Recovery Received at Shop · ':'')+v128TransactionMode(x),x.k==='credit'?fmt(n(x.a)):'',x.k==='pay'?fmt(n(x.a)):''])r.insertCell().textContent=value;r.cells[2].className='v128-mode-column';
+ const caption=document.createElement('div');caption.className='v97today-summary';caption.innerHTML='<div class="v97totals"><div class="v97dr"><span>Total DR <small dir="rtl">کل ادھار</small></span><b data-v97-dr>'+fmt(dr)+'</b></div><div class="v97cr"><span>Total CR <small dir="rtl">کل وصولی</small></span><b data-v97-cr>'+fmt(cr)+'</b></div><div class="v97net"><span>Net DR / CR <small dir="rtl">خالص</small></span><b data-v97-net>'+fmt(net)+'</b></div></div>';if(!c&&v37Owner()){const bulk=document.createElement('button');bulk.type='button';bulk.className='alt v109bulk';bulk.textContent='Bulk Date Correction';bulk.onclick=()=>v108BulkDialog(d.date);caption.prepend(bulk);
+ if(!v124View()){
+  const wa=document.createElement('button');wa.type='button';wa.className='alt v109bulk wa165';wa.textContent='Waleed Adjustment';
+  wa.onclick=async()=>{wa.disabled=true;try{await bulk165()}finally{wa.disabled=false}};bulk.after(wa);
+ }}host.append(caption);const t=document.createElement('table');t.className='v96today v128-today-ledger';t.innerHTML='<colgroup><col class="v128-col-date"><col class="v128-col-customer"><col class="v128-col-mode"><col class="v128-col-dr"><col class="v128-col-cr"><col class="v128-col-action"></colgroup><thead><tr><th><span>Date</span><small dir="rtl">تاریخ</small></th><th><span>Customer / Vehicle</span><small dir="rtl">کسٹمر / گاڑی</small></th><th class="v128-mode-column"><span>Transaction Mode</span><small dir="rtl">طریقہ</small></th><th><span>DR</span><small dir="rtl">ادھار</small></th><th><span>CR</span><small dir="rtl">وصولی</small></th><th><span>Action</span><small dir="rtl">کارروائی</small></th></tr></thead><tbody></tbody>';for(const x of rows){const r=t.tBodies[0].insertRow();for(const value of [x.d,x.c+(x.v?' / '+x.v:''),(x.v128RecoveryHead==='shop'&&x.k==='pay'?'Recovery Received at Shop · ':'')+v128TransactionMode(x),x.k==='credit'?fmt(n(x.a)):'',x.k==='pay'?fmt(n(x.a)):''])r.insertCell().textContent=value;r.cells[2].className='v128-mode-column';
  const dateCell=r.cells[0],fullDate=document.createElement('span'),shortDate=document.createElement('span');
  fullDate.className='v128-full-date';fullDate.textContent=x.d;
  shortDate.className='v128-short-date';shortDate.textContent=/^\d{4}-\d{2}-\d{2}$/.test(x.d)?x.d.slice(8,10)+'/'+x.d.slice(5,7):x.d;
@@ -6518,4 +6634,27 @@ html body #app #entryPage #v33Customers .v33-card>button.v33-summary[aria-expand
   #app .v128-today-desktop-actions button[data-act164]{width:64px!important;height:26px!important;min-width:0!important;min-height:0!important;font-size:11px!important;margin:0!important;padding:0!important;box-sizing:border-box!important}
  }
 }
-</style></body></html>
+</style>
+<style>
+@layer desktop164 {
+ #app .v128-today-ledger .v128-today-menu[open]>div{
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:5px!important;
+  width:min(164px,75vw)!important;box-sizing:border-box!important;white-space:normal!important;
+  padding:6px!important;max-height:calc(100dvh - 64px)!important;overflow:auto!important;
+ }
+ #app .v128-today-menu[open]>div[popover]{position:fixed!important;inset:auto!important;margin:0!important}
+ #app .v128-today-menu[open]>div[popover]:not(:popover-open){display:none!important}
+ #app .v128-today-menu[open]>div>button[data-act164]{width:100%!important;height:35px!important;min-width:0!important;margin:0!important;box-sizing:border-box!important}
+ #app .wa165{margin-inline-start:4px!important;background:#e1f5e9!important;color:#126437!important}
+ @media(max-width:410px){#app .v97today-summary .v109bulk{font-size:10px!important;padding-inline:4px!important;width:auto!important}}
+ #bulk165{width:min(92vw,500px);max-height:90dvh;box-sizing:border-box;background:var(--v6-surface,#fff);color:var(--v6-text,#112b45);border:1px solid #abbfd0;border-radius:14px;padding:16px;overflow:auto;font-size:14px}
+ #bulk165::backdrop{background:#10234588}
+ #bulk165 h3{margin:0;font-size:17px}
+ #bulk165 section{max-height:40dvh;overflow:auto;margin-bottom:12px}
+ #bulk165 section div{border-bottom:1px solid #b5c8d5;padding:7px 0;overflow-wrap:anywhere}
+ #bulk165 strong{display:block;color:#167148}
+ #bulk165 footer{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
+ #bulk165 footer button:last-child{background:#126437;color:white}
+}
+</style>
+</body></html>
