@@ -2242,8 +2242,8 @@ async function v37Recover(date,purge=false){
    if(!v37Equal(ds.data(),expected))throw Error('Deleted day has been modified; restore blocked');
    if((meta.lg||[]).some(x=>x.d===date)||(meta.rh||[]).some(x=>x.d===date))throw Error('New entries exist for this date; operation blocked');
    if(!purge){
-    for(const r of p.ledger)if(!meta.cu?.some(c=>c.n===r.c))throw Error('A customer no longer exists. Restore the customer first.');
-    nextMeta={...meta,lg:[...(meta.lg||[]),...p.ledger],rh:[...(meta.rh||[]),...(p.rates||[])]};
+    const restored177=restore177(meta,p);for(const r of restored177)if(!meta.cu?.some(c=>c.n===r.c))throw Error('A customer no longer exists. Restore the customer first.');
+    nextMeta={...meta,lg:[...(meta.lg||[]),...restored177],rh:[...(meta.rh||[]),...(p.rates||[])]};
     tx.set(mr,nextMeta);if(p.day)tx.set(dr,p.day);else tx.delete(dr);
    }
    tx.delete(ar);
@@ -3425,6 +3425,66 @@ function v127MergeDialog(refresh){try{v127MergeGuard();if(document.getElementByI
 function v62Check(){v37Ready();const own=work.get(activeWork),ownKey=own?.group==='customer'&&own.mode==='customerlist'?draftKey(own.group,own.date,own.mode):null;if([...work.values()].some(w=>w.dirty&&!(ownKey&&w===own))||[...groupDrafts.keys()].some(k=>k!==ownKey)||v102DraftMeaningful(v32Read(v33DraftId())?.form))throw Error('Save unfinished entries first');}
 function v62References(value,name){if(Array.isArray(value))return value.some(x=>v62References(x,name));if(value&&typeof value==='object')return Object.entries(value).some(([k,v])=>k===name||v62References(v,name));return typeof value==='string'&&value.trim().toLowerCase()===name.trim().toLowerCase();}
 function v62Protected(meta,days,name){return Object.entries(meta).some(([k,v])=>!['cu','v62DeletedCustomers','ow'].includes(k)&&v62References(v,name))||days.some(x=>!x.v37Deleted&&v62References(x,name));}
+function daily177(day,meta,next,oldName,name,from,to){
+ if(day.v37Deleted)return null;
+ const before={},after={},rows=(meta.lg||[]).filter(r=>r.d===day.date&&r.c===oldName);
+ const refs=new Map(rows.filter(r=>r.ref).map(r=>[r.ref,r]));
+ const rename=oldName!==name,plate=from&&from!==to;
+ for(const k of ['ud','ch','accountTransactions']){
+  if(!Array.isArray(day[k]))continue;
+  const changed=day[k].map(r=>{
+   if(!r||typeof r!=='object')return r;
+   const linked=refs.get(r.ref),fields=['customer','customerName','c'];
+   if(k==='ud')fields.push('n','name');
+   if(linked||r.k==='customer'||r.type==='customer')fields.push('w','name','party');
+   const matches=fields.filter(f=>r[f]===oldName);
+   if(!matches.length&&!linked)return r;
+   const copy={...r};
+   if(rename)for(const f of matches)copy[f]=name;
+   if(plate&&(!linked||linked.v===from))for(const f of ['vehicle','vehicleNumber','v'])if(r[f]===from)copy[f]=to;
+   return copy;
+  });
+  if(!v37Equal(day[k],changed)){before[k]=day[k];after[k]=changed}
+ }
+ if(v98CompletionState(day,meta)==='completed'){
+  const signature=v98WorkSignature({...day,...after},next);
+  if(signature!==day.v98WorkCompleted.signature){
+   before.v98WorkCompleted=day.v98WorkCompleted;
+   after.v98WorkCompleted={...day.v98WorkCompleted,signature};
+  }
+ }
+ return Object.keys(after).length?{date:day.date,before,after}:null;
+}
+function matches177(data,patch){
+ return !!data&&Object.keys(patch).every(k=>v37Equal(data[k],patch[k]));
+}
+// Keep the original archive unchanged. Only legacy restores reinsert ledger rows by name.
+function restore177(meta,archive){
+ const mapping=(meta.v177Restore||[]).find(x=>x.id===archive.id&&x.date===archive.date);
+ if(!mapping)return archive.ledger;
+ return archive.ledger.map((row,i)=>{
+  const link=mapping.rows.find(x=>x.i===i);
+  if(!link)return row;
+  if(!v37Equal(row,link.source))throw Error('Archived transaction changed. Review before restoring.');
+  return {...row,c:link.c,...(link.v!==undefined?{v:link.v}:{})};
+ });
+}
+function remap177(meta,archives,c,name,from,to){
+ const maps=plainCopy(meta.v177Restore||[]);
+ for(const a of archives){
+  if(a.v60||!Array.isArray(a.ledger)||!a.id)continue;
+  const rows=restore177(meta,a);
+  let map=maps.find(x=>x.id===a.id&&x.date===a.date);
+  rows.forEach((r,i)=>{
+   if(r.c!==c.n||(name===c.n&&(!from||r.v!==from)))return;
+   if(!map){map={id:a.id,date:a.date,rows:[]};maps.push(map)}
+   const rec={i,source:a.ledger[i],c:name};
+   if(r.v!==undefined)rec.v=from&&r.v===from?to:r.v;
+   map.rows=map.rows.filter(x=>x.i!==i);map.rows.push(rec);
+  });
+ }
+ return maps;
+}
 function plan176(meta,c,name,from,to,days=[],archives=[]){
  const ledger=meta.lg||[],cu=meta.cu,norm=v98Norm;
  const hits=cu.filter(x=>norm(x.n)===norm(c.n));
@@ -3438,10 +3498,7 @@ function plan176(meta,c,name,from,to,days=[],archives=[]){
  if(from&&!keys.includes(from))throw Error('Vehicle changed. Reload first.');
  if(plate&&(!valid(to,40)||to.includes(',')))throw Error('Enter a valid vehicle number.');
  if(plate&&keys.some(v=>v!==from&&v35Vehicle(v)===to))throw Error('Vehicle number already exists in this account.');
- const linked=[...(change?[c.n,name]:[]),...(plate?[from]:[])];
- for(const key of linked){
-  if(Object.entries(meta).some(([k,v])=>!['cu','lg','ow'].includes(k)&&v62References(v,key))||days.some(x=>v62References(x,key))||archives.some(x=>v62References(x,key)))throw Error('A separate daily or archived record references '+key+'. Review it before renaming.');
- }
+ if(change&&archives.some(a=>!a.v60&&Array.isArray(a.ledger)&&restore177(meta,a).some(r=>r.c!==c.n&&norm(r.c)===norm(name))))throw Error('The new name belongs to another archived account.');
  const target={...hits[0],n:name},map=v=>plate&&v===from?to:v;
  if(plate){
   for(const k of ['vehicles','inactiveVehicles'])if(target[k])target[k]=target[k].map(map);
@@ -3488,7 +3545,7 @@ function rename176(c,refresh){
    show('busy','Waiting for Owner PIN…');await v37Pin();guard();
    if(uid!==auth.currentUser?.uid||date!==d.date)throw Error('Session changed. Reopen this account.');
    show('busy','Checking linked transactions and balances…');
-   let plan,changes,backup;
+   let plan,changes,backup,links;
    const mr=doc(db,'meta','main'),br=doc(collection(db,'backups'));
    bankBusy=v37Busy=true;
    try{
@@ -3502,23 +3559,31 @@ function rename176(c,refresh){
      const meta=(await tx.get(mr)).data();v37CheckMeta(meta);
      if(uid!==auth.currentUser?.uid||date!==d.date||!v37Equal(meta.lg||[],snapshot))throw Error('Session or ledger changed. Reload first.');
      plan=plan176(meta,c,name,from,to,days,archives);
-     const next={...meta,cu:plan.cu,lg:plan.lg};
-     changes=v127CompletionChanges(meta,next,days);
+     links=remap177(meta,archives,c,name,from,to);
+     const next={...meta,cu:plan.cu,lg:plan.lg,...(links.length?{v177Restore:links}:{})};
+     changes=days.map(day=>daily177(day,meta,next,c.n,name,from,to)).filter(Boolean);
      if(changes.length>400)throw Error('Too many completed days for one rename.');
      const refs=changes.map(x=>doc(db,'days',x.date)),snaps=await Promise.all(refs.map(r=>tx.get(r)));
-     if(snaps.some((x,i)=>!x.exists()||!v37Equal(x.data().v98WorkCompleted,changes[i].before)))throw Error('Completed day changed. Reload first.');
-     backup={t:Date.now(),reason:'V176 customer rename',json:JSON.stringify({before:c,after:plan.target,moved:plan.moved,changes})};
+     if(snaps.some((x,i)=>!x.exists()||!matches177(x.data(),changes[i].before)))throw Error('Daily record changed. Reload first.');
+     backup={t:Date.now(),reason:'V177 customer rename',json:JSON.stringify({before:c,after:plan.target,moved:plan.moved,changes,priorLinks:meta.v177Restore||[]})};
      if([backup,next].some(x=>new TextEncoder().encode(JSON.stringify(x)).length>850000))throw Error('Register or backup exceeds safe size.');
-     tx.set(br,backup);tx.update(mr,{cu:plan.cu,lg:plan.lg});
-     refs.forEach((ref,i)=>tx.update(ref,{v98WorkCompleted:changes[i].after}));
+     tx.set(br,backup);tx.update(mr,{cu:plan.cu,lg:plan.lg,...(links.length?{v177Restore:links}:{})});
+     refs.forEach((ref,i)=>tx.update(ref,changes[i].after));
      v57Audit(tx,date,'Customer rename',{name:c.n,vehicle:from},{name,vehicle:to,backup:br.id,rows:plan.moved.length,totals:plan.totals});
     });
     committed=true;show('busy','Saved. Checking records and backup…');
     const [saved,bs,...ds]=await Promise.all([mr,br,...changes.map(x=>doc(db,'days',x.date))].map(r=>getDocFromServer(r)));
     const data=saved.data();
-    if([saved,bs,...ds].some(x=>x.metadata.fromCache||x.metadata.hasPendingWrites)||!v37Equal(data.cu,plan.cu)||!v37Equal(data.lg,plan.lg)||!v37Equal(bs.data(),backup)||ds.some((x,i)=>!v37Equal(x.data()?.v98WorkCompleted,changes[i].after)))throw Error('Verification pending');
+    if([saved,bs,...ds].some(x=>x.metadata.fromCache||x.metadata.hasPendingWrites)||!v37Equal(data.v177Restore||[],links)||!v37Equal(data.cu,plan.cu)||!v37Equal(data.lg,plan.lg)||!v37Equal(bs.data(),backup)||ds.some((x,i)=>!matches177(x.data(),changes[i].after)))throw Error('Verification pending');
     m=data;v85Bases.set(v85Key('meta','main'),plainCopy(m));
-    const current=changes.find(x=>x.date===date);if(current)d.v98WorkCompleted=current.after;
+    for(const change of changes){
+     if(d.date===change.date){
+      Object.assign(d,plainCopy(change.after));
+      const key=v85Key('day',d.date),base=v85Bases.get(key);
+      if(base)v85Bases.set(key,{...base,...plainCopy(change.after)});
+     }
+     v45History=v45History.map(day=>day.date===change.date?{...day,...plainCopy(change.after)}:day);
+    }
    }finally{bankBusy=v37Busy=false}
    v102ResetFocus();refresh(name);cuDraw();alDraw();calc();
    show('ok','✓ Saved and verified · '+name+(from&&to!==from?' · '+from+' → '+to:'')+' · '+plan.moved.length+' linked entries updated. Balances unchanged.');
