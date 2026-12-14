@@ -1953,6 +1953,13 @@ function render(){if(!root.isConnected)return;const pending=v33PendingRows(),q=s
  const dailyTotals=m.cu.reduce((a,c)=>{const t=v74Totals(c,'*',d.date);return {dr:a.dr+t.dr,cr:a.cr+t.cr,b:a.b+t.b}}, {dr:0,cr:0,b:0});let top=root.querySelector('.v102daily');if(!top){top=document.createElement('div');top.className='v97totals v102daily';root.querySelector('.v33-toolbar').after(top);}top.hidden=true;top.innerHTML='<div class="v97dr">Today DR<b>'+fmt(dailyTotals.dr)+'</b></div><div class="v97cr">Today CR<b>'+fmt(dailyTotals.cr)+'</b></div><div class="v97net">Balance<b>'+fmt(dailyTotals.b)+'</b></div>';
  list.innerHTML='';const visibleTotals={dr:0,cr:0,b:0};let serial=0;
  for(const c of v102ActiveSort(m.cu,x=>v74Totals(x,'*',d.date))){if(!!c.archived!==!!archiveToggle.querySelector('input').checked)continue;const vehicles=v33Vehicles(c);if(![c.n,c.mo,...vehicles].join(' ').toLowerCase().includes(q))continue;const z=v74Totals(c,'*',d.date);for(const k of Object.keys(visibleTotals))visibleTotals[k]+=z[k];const el=document.createElement('div');el.className='v33-card';el.dataset.customer=c.n;el.dataset.serial=String(++serial);el.innerHTML='<button class="v33-summary" type="button" aria-expanded="'+expanded.has(c.n)+'"><span class="v35-name"><small class="v96serial">'+serial+'. </small><b>'+(expanded.has(c.n)?'▾ ':'▸ ')+escV(c.n)+'</b></span><span>'+fmt(z.dr)+'</span><span>'+fmt(z.cr)+'</span><span class="v33-balance">'+fmt(z.b)+'</span></button>';list.append(el);
+ if(v37Owner()&&!c.archived&&!v124View()){
+  const btn=document.createElement('button');btn.type='button';btn.className='rename176';btn.title='Rename customer or vehicle';btn.setAttribute('aria-label','Rename '+c.n);
+  btn.innerHTML='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 16 16 4a3 3 0 0 1 4 4L8 20l-5 1zM14 6l4 4"/></svg>';
+  btn.onclick=()=>{if(canLeave()&&!v33PendingRows().length)rename176(c,name=>{expanded.delete(c.n);expanded.add(name);search.value=name;render()});else v50Notice('Finish pending entries before renaming.',true)};
+  el.classList.add('editable176');el.append(btn);
+ }
+
  el.firstElementChild.onclick=()=>{if(!canLeave())return;clearForm();if(expanded.has(c.n))expanded.delete(c.n);else{expanded.clear();expanded.add(c.n);const av=v102Accounts(c,vehicles,!!(v71Opening(c,'')||vehicleRows(c,'').length||pending.some(x=>x.c===c.n&&!x.v)));if(av.length===1)v133MenuRequest={customer:c.n,vehicle:av[0]};}render();};if(!expanded.has(c.n))continue;
   const body=document.createElement('div');body.className='v33-body';el.append(body);account166(body,c,v133OpenStatementDialog);const accounts=v102Accounts(c,vehicles,!!(v71Opening(c,'')||vehicleRows(c,'').length||pending.some(x=>x.c===c.n&&!x.v)));const focusState=v102Focus.get(key),selected=focusState?.customer===c.n&&accounts.includes(focusState.vehicle)?focusState.vehicle:(accounts.length===1&&!v133VehiclePickerAfterSave.has(c.n)?accounts[0]:null);
  const actions=document.createElement('div');actions.className='v33-actions v102actions';actions.dataset.customerRef=c.ref||'';actions.dataset.vehicle=selected||'';actions.innerHTML='<button class="alt">Add Vehicle / گاڑی شامل کریں</button><button class="v33-credit">Credit Sale / ادھار</button><button class="v33-pay">Recovery / وصولی</button><button class="alt">Edit / ترمیم</button><button class="alt">Statement / کھاتہ</button><button class="alt v37-danger">Delete / حذف کریں</button>';
@@ -3418,6 +3425,107 @@ function v127MergeDialog(refresh){try{v127MergeGuard();if(document.getElementByI
 function v62Check(){v37Ready();const own=work.get(activeWork),ownKey=own?.group==='customer'&&own.mode==='customerlist'?draftKey(own.group,own.date,own.mode):null;if([...work.values()].some(w=>w.dirty&&!(ownKey&&w===own))||[...groupDrafts.keys()].some(k=>k!==ownKey)||v102DraftMeaningful(v32Read(v33DraftId())?.form))throw Error('Save unfinished entries first');}
 function v62References(value,name){if(Array.isArray(value))return value.some(x=>v62References(x,name));if(value&&typeof value==='object')return Object.entries(value).some(([k,v])=>k===name||v62References(v,name));return typeof value==='string'&&value.trim().toLowerCase()===name.trim().toLowerCase();}
 function v62Protected(meta,days,name){return Object.entries(meta).some(([k,v])=>!['cu','v62DeletedCustomers','ow'].includes(k)&&v62References(v,name))||days.some(x=>!x.v37Deleted&&v62References(x,name));}
+function plan176(meta,c,name,from,to,days=[],archives=[]){
+ const ledger=meta.lg||[],cu=meta.cu,norm=v98Norm;
+ const hits=cu.filter(x=>norm(x.n)===norm(c.n));
+ if(hits.length!==1||!v37Equal(hits[0],c)||c.archived)throw Error('Customer changed or ambiguous. Reload first.');
+ const valid=(s,max)=>s&&s.length<=max&&!/[<>\u0000-\u001f\u007f]/.test(s)&&s!=='*';
+ if(!valid(name,100))throw Error('Enter a valid customer name.');
+ const change=name!==c.n,plate=from&&from!==to;
+ if(!change&&!plate)throw Error('Enter a new name or vehicle number.');
+ if(change&&v98CustomerChoice({...meta,cu:cu.filter(x=>x.n!==c.n),lg:ledger.filter(x=>x.c!==c.n)},name).duplicate)throw Error('Customer name already exists. Choose a different name.');
+ const keys=v127VehicleKeys(c,ledger);
+ if(from&&!keys.includes(from))throw Error('Vehicle changed. Reload first.');
+ if(plate&&(!valid(to,40)||to.includes(',')))throw Error('Enter a valid vehicle number.');
+ if(plate&&keys.some(v=>v!==from&&v35Vehicle(v)===to))throw Error('Vehicle number already exists in this account.');
+ const linked=[...(change?[c.n,name]:[]),...(plate?[from]:[])];
+ for(const key of linked){
+  if(Object.entries(meta).some(([k,v])=>!['cu','lg','ow'].includes(k)&&v62References(v,key))||days.some(x=>v62References(x,key))||archives.some(x=>v62References(x,key)))throw Error('A separate daily or archived record references '+key+'. Review it before renaming.');
+ }
+ const target={...hits[0],n:name},map=v=>plate&&v===from?to:v;
+ if(plate){
+  for(const k of ['vehicles','inactiveVehicles'])if(target[k])target[k]=target[k].map(map);
+  for(const k of ['vehicleOpening','v127OpeningDates','v98VehicleAliases'])if(target[k])target[k]=target[k].map(x=>x.v===from?{...x,v:to}:x);
+ }
+ const moved=[];
+ const lg=ledger.map((r,i)=>{
+  if(r.c!==c.n||(!change&&r.v!==from))return r;
+  moved.push({index:i,before:r});
+  return {...r,c:name,...(plate&&r.v===from?{v:to}:{})};
+ });
+ if(days.some(day=>day.v37Deleted&&moved.some(x=>x.before.d===day.date)))throw Error('Restore the deleted business date before renaming.');
+ const totals=v127Totals(c,ledger);
+ if(!v37Equal(totals,v127Totals(target,lg)))throw Error('Balance check failed.');
+ for(const v of ['',...keys]){
+  if(v71Opening(c,v)!==v71Opening(target,map(v))||v127OpeningDate(c,v)!==v127OpeningDate(target,map(v)))throw Error('Vehicle opening check failed.');
+ }
+ return {cu:cu.map(x=>x.n===c.n?target:x),lg,target,totals,moved};
+}
+function rename176(c,refresh){
+ if(!v37Owner()||v124View()||document.querySelector('#rename176'))return;
+ const dialog=document.createElement('dialog');dialog.id='rename176';dialog.className='v133-customer-edit-dialog';
+ dialog.setAttribute('aria-label','Rename customer or vehicle');
+ dialog.style.width='min(94vw,480px)';
+ const box=document.createElement('div');
+ box.innerHTML='<h3 style="margin:0 0 10px">Rename customer or vehicle</h3><b></b><label>Customer name<input maxlength="100"></label><label>Vehicle (optional)<select><option value="">Keep all vehicle numbers</option></select></label><label hidden>New vehicle number<input maxlength="40"></label><p>Only names and linked records will change. Opening balances, amounts and dates stay the same.</p><div class="row"><button type="button" class="alt">Cancel</button><button type="button" class="gold">Save Rename</button></div>';
+ box.querySelector('b').textContent=c.n;
+ const [nameInput,number]=box.querySelectorAll('input'),select=box.querySelector('select'),[cancel,save]=box.querySelectorAll('button');
+ nameInput.value=c.n;
+ for(const v of v127VehicleKeys(c,m.lg||[]))select.add(new Option(v,v));
+ select.onchange=()=>{number.parentElement.hidden=!select.value;number.value=select.value;if(select.value)number.focus()};
+ dialog.append(box);document.body.append(dialog);dialog.onclose=()=>dialog.remove();
+ const show=editFeedback175(dialog,box);
+ cancel.onclick=()=>dialog.close();
+ save.onclick=async()=>{
+  if(save.disabled)return;
+  let committed=false;
+  try{
+   const name=v49Plate(nameInput.value.trim()),from=select.value,to=from?v35Vehicle(number.value):'';
+   const guard=()=>{v62Check();if(v85Busy||v98DayBusy||v37Busy||v21DayReady!==d.date)throw Error('Wait for sync to finish.');};
+   guard();
+   const snapshot=plainCopy(m.lg||[]),uid=auth.currentUser?.uid,date=d.date;
+   plan176({cu:m.cu,lg:snapshot},c,name,from,to);
+   show('busy','Waiting for Owner PIN…');await v37Pin();guard();
+   if(uid!==auth.currentUser?.uid||date!==d.date)throw Error('Session changed. Reopen this account.');
+   show('busy','Checking linked transactions and balances…');
+   let plan,changes,backup;
+   const mr=doc(db,'meta','main'),br=doc(collection(db,'backups'));
+   bankBusy=v37Busy=true;
+   try{
+    const revision=await v108ReadRevision();
+    const [daily,recycled,staff]=await Promise.all(['days','recycleBin','pending'].map(k=>getDocsFromServer(collection(db,k))));
+    if(staff.docs.some(x=>x.data().st==='pending'))throw Error('Resolve pending approvals first.');
+    const days=daily.docs.map(x=>({...x.data(),date:x.id})),archives=recycled.docs.map(x=>x.data());
+    show('busy','Saving rename and backup…');
+    await runTransaction(db,async tx=>{
+     v108AssertRevision(tx,revision);
+     const meta=(await tx.get(mr)).data();v37CheckMeta(meta);
+     if(uid!==auth.currentUser?.uid||date!==d.date||!v37Equal(meta.lg||[],snapshot))throw Error('Session or ledger changed. Reload first.');
+     plan=plan176(meta,c,name,from,to,days,archives);
+     const next={...meta,cu:plan.cu,lg:plan.lg};
+     changes=v127CompletionChanges(meta,next,days);
+     if(changes.length>400)throw Error('Too many completed days for one rename.');
+     const refs=changes.map(x=>doc(db,'days',x.date)),snaps=await Promise.all(refs.map(r=>tx.get(r)));
+     if(snaps.some((x,i)=>!x.exists()||!v37Equal(x.data().v98WorkCompleted,changes[i].before)))throw Error('Completed day changed. Reload first.');
+     backup={t:Date.now(),reason:'V176 customer rename',json:JSON.stringify({before:c,after:plan.target,moved:plan.moved,changes})};
+     if([backup,next].some(x=>new TextEncoder().encode(JSON.stringify(x)).length>850000))throw Error('Register or backup exceeds safe size.');
+     tx.set(br,backup);tx.update(mr,{cu:plan.cu,lg:plan.lg});
+     refs.forEach((ref,i)=>tx.update(ref,{v98WorkCompleted:changes[i].after}));
+     v57Audit(tx,date,'Customer rename',{name:c.n,vehicle:from},{name,vehicle:to,backup:br.id,rows:plan.moved.length,totals:plan.totals});
+    });
+    committed=true;show('busy','Saved. Checking records and backup…');
+    const [saved,bs,...ds]=await Promise.all([mr,br,...changes.map(x=>doc(db,'days',x.date))].map(r=>getDocFromServer(r)));
+    const data=saved.data();
+    if([saved,bs,...ds].some(x=>x.metadata.fromCache||x.metadata.hasPendingWrites)||!v37Equal(data.cu,plan.cu)||!v37Equal(data.lg,plan.lg)||!v37Equal(bs.data(),backup)||ds.some((x,i)=>!v37Equal(x.data()?.v98WorkCompleted,changes[i].after)))throw Error('Verification pending');
+    m=data;v85Bases.set(v85Key('meta','main'),plainCopy(m));
+    const current=changes.find(x=>x.date===date);if(current)d.v98WorkCompleted=current.after;
+   }finally{bankBusy=v37Busy=false}
+   v102ResetFocus();refresh(name);cuDraw();alDraw();calc();
+   show('ok','✓ Saved and verified · '+name+(from&&to!==from?' · '+from+' → '+to:'')+' · '+plan.moved.length+' linked entries updated. Balances unchanged.');
+  }catch(e){if(committed)show('review','Saved. Reload and check the account before another edit.');else show('error','Not saved · '+e.message)}
+ };
+ popup170(dialog);nameInput.focus();
+}
 function editFeedback175(dialog,box){
  const menu=document.querySelector('dialog.v133-customer-action-dialog[open]');
  const row=box.querySelector('.row'),[cancel,save]=row.querySelectorAll('button');
@@ -3458,7 +3566,7 @@ async function checkEdit175(ref,expected){
 }
 function v62Edit(el,c,refresh){if(!v37Owner()){const body=el.querySelector('.v33-body');if(body)v35Inline(body,c,'edit');return;}el.querySelector('.v62-edit')?.remove();const box=document.createElement('div');box.className='card v62-edit';box.innerHTML='<b>Edit '+escV(c.n)+'</b><div class="v62-fields">'+[['Name','n',c.n],['Mobile','mo',c.mo||''],['Address','ad',c.ad||''],['Vehicle numbers (comma separated)','vehicles',(c.vehicles||[]).join(', ')],['Opening date','date',c.openingDate||d.date],['Total opening balance (includes vehicle allocations)','balance',n(c.b)]].map(([label,k,val])=>'<label>'+label+'<input data-field="'+k+'" type="'+(k==='date'?'date':'text')+'" value="'+escV(String(val))+'"></label>').join('')+'</div><div class="row"><button class="alt">Cancel</button><button class="gold">Save Changes</button></div><small role="status"></small>';const dialog=document.createElement('dialog');dialog.className='v133-customer-edit-dialog';dialog.setAttribute('aria-label','Edit customer');dialog.append(box);document.body.append(dialog);dialog.addEventListener('close',()=>dialog.remove(),{once:true});popup170(dialog);v91SignControl(box.querySelector('[data-field=balance]'));const [cancel,save]=box.querySelectorAll('button'),show=editFeedback175(dialog,box),get=k=>box.querySelector('[data-field="'+k+'"]').value.trim();cancel.onclick=()=>dialog.close();save.onclick=async()=>{if(save.disabled)return;
  let committed=false;
- try{show('busy','Checking customer details…');v62Check();const name=v49Plate(get('n')),date=get('date'),raw=get('balance'),amount=v71Signed(raw),vehicles=[...new Set(get('vehicles').split(',').map(x=>v35Vehicle(x.trim())).filter(Boolean))];if(!name||!/^\d{4}-\d{2}-\d{2}$/.test(date)||date>today())throw Error('Valid name and opening date required');show('busy','Waiting for Owner PIN…');await v37Pin();show('busy','PIN accepted. Checking linked records…');v62Check();bankBusy=v37Busy=true;try{const mr=doc(db,'meta','main'),q=await getDocsFromServer(collection(db,'days')),days=q.docs.map(x=>x.data());show('busy','Checking and saving customer details…');let next;await runTransaction(db,async tx=>{const snap=await tx.get(mr),meta=snap.data();v37CheckMeta(meta);const target=meta.cu.find(x=>x.n===c.n);if(!target||!v37Equal(target,c))throw Error('Customer changed; reload');if(meta.cu.some(x=>x!==target&&x.n.toLowerCase()===name.toLowerCase()))throw Error('Customer already exists');if(name!==c.n&&v62Protected(meta,days,c.n))throw Error('This customer has linked transactions. The name cannot be changed here. No changes were applied.');if(target.v127OpeningDates?.length&&date!==(target.openingDate||''))throw Error('Merged customer has separate vehicle opening dates. Edit the individual opening balance instead.');if((meta.lg||[]).some(x=>x.c===c.n&&x.d<(target.v127OpeningDates?.length?v127OpeningDate(target,x.v||''):date)))throw Error('Opening date must precede first transaction');if((target.vehicles||[]).some(v=>!vehicles.includes(v))&&(v71Alloc(target).length||target.v127OpeningDates?.length||v62Protected(meta,days,c.n)))throw Error('To rename a linked vehicle, select its card and choose Edit. No changes were applied.');const before={...target};Object.assign(target,{n:name,mo:get('mo'),ad:get('ad'),vehicles,b:amount,openingDate:date});tx.update(mr,{cu:meta.cu});v57Audit(tx,date,'customer edit '+c.n,before,target);next=meta;});committed=true;
+ try{show('busy','Checking customer details…');v62Check();const name=v49Plate(get('n')),date=get('date'),raw=get('balance'),amount=v71Signed(raw),vehicles=[...new Set(get('vehicles').split(',').map(x=>v35Vehicle(x.trim())).filter(Boolean))];if(!name||!/^\d{4}-\d{2}-\d{2}$/.test(date)||date>today())throw Error('Valid name and opening date required');show('busy','Waiting for Owner PIN…');await v37Pin();show('busy','PIN accepted. Checking linked records…');v62Check();bankBusy=v37Busy=true;try{const mr=doc(db,'meta','main'),q=await getDocsFromServer(collection(db,'days')),days=q.docs.map(x=>x.data());show('busy','Checking and saving customer details…');let next;await runTransaction(db,async tx=>{const snap=await tx.get(mr),meta=snap.data();v37CheckMeta(meta);const target=meta.cu.find(x=>x.n===c.n);if(!target||!v37Equal(target,c))throw Error('Customer changed; reload');if(meta.cu.some(x=>x!==target&&x.n.toLowerCase()===name.toLowerCase()))throw Error('Customer already exists');if(name!==c.n&&v62Protected(meta,days,c.n))throw Error('This customer has linked transactions. Use the pencil next to the customer name to rename. No changes were applied.');if(target.v127OpeningDates?.length&&date!==(target.openingDate||''))throw Error('Merged customer has separate vehicle opening dates. Edit the individual opening balance instead.');if((meta.lg||[]).some(x=>x.c===c.n&&x.d<(target.v127OpeningDates?.length?v127OpeningDate(target,x.v||''):date)))throw Error('Opening date must precede first transaction');if((target.vehicles||[]).some(v=>!vehicles.includes(v))&&(v71Alloc(target).length||target.v127OpeningDates?.length||v62Protected(meta,days,c.n)))throw Error('To rename a linked vehicle, select its card and choose Edit. No changes were applied.');const before={...target};Object.assign(target,{n:name,mo:get('mo'),ad:get('ad'),vehicles,b:amount,openingDate:date});tx.update(mr,{cu:meta.cu});v57Audit(tx,date,'customer edit '+c.n,before,target);next=meta;});committed=true;
  show('busy','Saved. Verifying customer details…');
  m=await checkEdit175(mr,next.cu.find(x=>x.n===name));
  }finally{bankBusy=v37Busy=false;}
@@ -6877,4 +6985,13 @@ html body #app #entryPage #v33Customers .v33-card>button.v33-summary[aria-expand
 
 }
 </style>
-<style>#v136StatementDialog .v137-statement-opening{flex-wrap:wrap;gap:5px}#v136StatementDialog .v137-statement-table tfoot td{font-weight:bold;background:var(--v6-soft,#e6f2ec)}</style><style>#v136StatementDialog#v136StatementDialog .v137-statement-table tbody td:nth-child(2),#v136StatementDialog#v136StatementDialog .v137-statement-card-title span{white-space:pre-line!important;overflow-wrap:anywhere!important}</style></body></html>
+<style>#v136StatementDialog .v137-statement-opening{flex-wrap:wrap;gap:5px}#v136StatementDialog .v137-statement-table tfoot td{font-weight:bold;background:var(--v6-soft,#e6f2ec)}</style><style>#v136StatementDialog#v136StatementDialog .v137-statement-table tbody td:nth-child(2),#v136StatementDialog#v136StatementDialog .v137-statement-card-title span{white-space:pre-line!important;overflow-wrap:anywhere!important}</style><style>
+html body #app #v33Customers .editable176{position:relative!important}
+html body #app #v33Customers .editable176>.v33-summary>.v35-name{padding-left:27px!important}
+html body #app #v33Customers .editable176>button.rename176{position:absolute!important;left:3px!important;top:3px!important;display:grid!important;place-items:center!important;min-width:0!important;min-height:0!important;width:25px!important;height:26px!important;margin:0!important;padding:0!important;border:1px solid #b4d0ec!important;border-radius:7px!important;background:#e9f4ff!important;color:#155c97!important;z-index:1}
+#rename176 label{display:block;margin:12px 0;font-weight:600}
+#rename176 label[hidden]{display:none!important}
+#rename176 input,#rename176 select{box-sizing:border-box;width:100%;min-width:0;margin-top:4px}
+#rename176{overflow-wrap:anywhere}
+@media print{html body #app #v33Customers .editable176>button.rename176{display:none!important}}
+</style></body></html>
