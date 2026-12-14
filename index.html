@@ -1758,7 +1758,7 @@ function v133OpenActionDialog(actions,name,vehicle){if(!actions)return;v133Actio
 function v133OpenStatementDialog(customer,vehicle){
  const prior=document.getElementById('v136StatementDialog');prior?.remove();
  const dialog=document.createElement('dialog');dialog.id='v136StatementDialog';dialog.setAttribute('aria-label','Vehicle account statement');
- const heading=document.createElement('div');heading.className='v133-dialog-heading';heading.append(document.createTextNode(customer.n+' · '+(vehicle||'Customer Account')));heading.append(v133CloseButton(dialog));dialog.append(heading);
+ const heading=document.createElement('div');heading.className='v133-dialog-heading';heading.append(document.createTextNode(customer.n+' · '+(vehicle==='*'?'All Vehicles':vehicle||'Customer Account')));heading.append(v133CloseButton(dialog));dialog.append(heading);
  const filters=document.createElement('div');filters.className='v136-statement-filters';
  const fromLabel=document.createElement('label');fromLabel.textContent='From';const from=document.createElement('input');from.type='date';fromLabel.append(from);
  const toLabel=document.createElement('label');toLabel.textContent='To';const to=document.createElement('input');to.type='date';toLabel.append(to);filters.append(fromLabel,toLabel);dialog.append(filters);
@@ -1766,17 +1766,18 @@ function v133OpenStatementDialog(customer,vehicle){
  const output=document.createElement('div');output.className='v136-statement-output';dialog.append(output);
  const actions=document.createElement('div');actions.className='v136-statement-actions';const print=document.createElement('button');print.type='button';print.className='gold';print.textContent='Print Statement';const close=v133CloseButton(dialog);actions.append(print,close);dialog.append(actions);
  const shift=(date,days)=>{const d0=new Date(date+'T00:00:00Z');d0.setUTCDate(d0.getUTCDate()+days);return d0.toISOString().slice(0,10)};
- to.value=d.date;from.value=shift(d.date,-9);from.max=d.date;to.max=d.date;
+ const all=vehicle==='*',waleed=/^WALEED\s+SB$/i.test(customer.n.trim());
+ to.value=waleed?today():d.date;from.value=waleed?'2026-11-24':shift(d.date,-9);from.max=to.max=to.value;
  const render=()=>{
   output.replaceChildren();const mobile=document.createElement('div');mobile.className='v137-statement-mobile';if(!from.value||!to.value||from.value>to.value){status.textContent='Choose a valid date range.';print.disabled=true;return}
-  const rows=adjEvents(vehicleRows(customer,vehicle)).filter(x=>x.d>=from.value&&x.d<=to.value),priorBalance=v74Totals(customer,vehicle,shift(from.value,-1)).b;let balance=priorBalance;const table=document.createElement('table');table.className='v137-statement-table';const cols=document.createElement('colgroup');for(const width of ['15%','31%','18%','18%','18%']){const col=document.createElement('col');col.style.width=width;cols.append(col)}table.append(cols);const head=table.createTHead().insertRow();for(const [i,label] of ['Date','Particulars','DR · Credit Sale','CR · Recovery','Balance'].entries()){const th=document.createElement('th');th.textContent=label;th.scope='col';if(i>=2)th.className='v137-number';head.append(th)}
-  const body=table.createTBody();for(const x of rows){const credit=x.k==='credit';balance=f(balance+(credit?n(x.a):-n(x.a)));const tr=body.insertRow();const values=[dfmt(x.d),credit?'Credit Sale':x.details||'Recovery',credit?fmt(x.a):'—',credit||x.k==='adjustment'?'—':fmt(x.a),fmt(balance)];for(const [i,value] of values.entries()){const td=tr.insertCell();td.textContent=value;if(i>=2)td.className='v137-number'}const card=document.createElement('article');card.className='v137-statement-card';card.innerHTML='<div class="v137-statement-card-title"><b>'+escV(values[0])+'</b><span>'+escV(values[1])+'</span></div><div class="v137-statement-card-values"><span><small>DR · Credit Sale</small><b>'+escV(values[2])+'</b></span><span><small>CR · Recovery</small><b>'+escV(values[3])+'</b></span><span><small>Balance</small><b>'+escV(values[4])+'</b></span></div>';adjStatementActions(tr.cells[1],x,customer);adjStatementActions(card,x,customer);mobile.append(card)}
+  const st=statement166(customer,vehicle,from.value,to.value),rows=st.rows,priorBalance=st.opening;const table=document.createElement('table');table.className='v137-statement-table';const cols=document.createElement('colgroup');for(const width of ['15%','31%','18%','18%','18%']){const col=document.createElement('col');col.style.width=width;cols.append(col)}table.append(cols);const head=table.createTHead().insertRow();for(const [i,label] of ['Date','Particulars','DR · Credit Sale','CR · Recovery','Balance'].entries()){const th=document.createElement('th');th.textContent=label;th.scope='col';if(i>=2)th.className='v137-number';head.append(th)}
+  const body=table.createTBody();for(const [idx,x] of rows.entries()){const tr=body.insertRow(),values=st.data[idx];for(const [i,value] of values.entries()){const td=tr.insertCell();td.textContent=value;if(i>=2)td.className='v137-number'}const card=document.createElement('article');card.className='v137-statement-card';card.innerHTML='<div class="v137-statement-card-title"><b>'+escV(values[0])+'</b><span>'+escV(values[1])+'</span></div><div class="v137-statement-card-values"><span><small>DR · Credit Sale</small><b>'+escV(values[2])+'</b></span><span><small>CR · Recovery</small><b>'+escV(values[3])+'</b></span><span><small>Balance</small><b>'+escV(values[4])+'</b></span></div>';adjStatementActions(tr.cells[1],x,customer);adjStatementActions(card,x,customer);mobile.append(card)}
   if(!rows.length){const tr=body.insertRow(),td=tr.insertCell();td.colSpan=5;td.textContent='No transactions in this date range.';const empty=document.createElement('p');empty.className='v137-statement-empty';empty.textContent='No transactions in this date range.';mobile.append(empty)}
   const foot=table.createTFoot().insertRow();const title=foot.insertCell();title.colSpan=2;title.textContent='Opening balance before '+dfmt(from.value);for(const value of ['—','—',fmt(priorBalance)]){const td=foot.insertCell();td.textContent=value;td.className='v137-number'}const opening=document.createElement('div');opening.className='v137-statement-opening';opening.innerHTML='<b>Opening balance before '+escV(dfmt(from.value))+'</b><strong>Rs. '+escV(fmt(priorBalance))+'</strong>';mobile.append(opening);
-  const end=document.createElement('p');end.className='v136-statement-ending';end.textContent='Balance at '+dfmt(to.value)+': Rs. '+fmt(v74Totals(customer,vehicle,to.value).b);
-  output.append(table,mobile,end);status.textContent='Statement period: '+dfmt(from.value)+' to '+dfmt(to.value)+' · '+rows.length+' transaction(s).';print.disabled=false;
+  const end=document.createElement('p');end.className='v136-statement-ending';end.textContent=st.ok?st.summary:'Balance mismatch. Refresh before printing.';
+  output.append(table,mobile,end);status.textContent='Statement period: '+dfmt(from.value)+' to '+dfmt(to.value)+' · '+rows.length+' transaction(s).';print.disabled=!st.ok;
  };
- from.onchange=render;to.onchange=render;print.onclick=()=>{const rows=adjEvents(vehicleRows(customer,vehicle)).filter(x=>x.d>=from.value&&x.d<=to.value);let balance=v74Totals(customer,vehicle,shift(from.value,-1)).b;const data=rows.map(x=>{const credit=x.k==='credit';balance=f(balance+(credit?n(x.a):-n(x.a)));return [dfmt(x.d),credit?'Credit Sale':x.details||'Recovery',credit?fmt(x.a):'—',credit||x.k==='adjustment'?'—':fmt(x.a),fmt(balance)]});const total=v74Totals(customer,vehicle,to.value).b;const html='<style>.v137-statement-print{width:100%;table-layout:fixed;border-collapse:collapse;font-variant-numeric:tabular-nums}.v137-statement-print th:nth-child(1),.v137-statement-print td:nth-child(1){width:15%}.v137-statement-print th:nth-child(2),.v137-statement-print td:nth-child(2){width:31%}.v137-statement-print th:nth-child(n+3),.v137-statement-print td:nth-child(n+3){width:18%;text-align:right;white-space:nowrap}</style>'+rTbl(['Date','Particulars','DR · Credit Sale','CR · Recovery','Balance'],data,['Closing balance','','','','Rs. '+fmt(total)]).replace('<table','<table class="v137-statement-print"');dpPrint(open('','_blank'),rBase('Vehicle Statement · '+customer.n+' · '+(vehicle||'Customer Account'),dfmt(from.value)+' to '+dfmt(to.value),html));};
+ from.onchange=render;to.onchange=render;print.onclick=()=>{const st=statement166(customer,vehicle,from.value,to.value);if(!st.ok)return;const data=st.data.map(r=>r.map(x=>escV(x)));const total=v74Totals(customer,vehicle,to.value).b;const html='<style>.v137-statement-print{overflow-wrap:anywhere;width:100%;table-layout:fixed;border-collapse:collapse;font-variant-numeric:tabular-nums}.v137-statement-print th:nth-child(1),.v137-statement-print td:nth-child(1){width:15%}.v137-statement-print th:nth-child(2),.v137-statement-print td:nth-child(2){width:31%}.v137-statement-print th:nth-child(n+3),.v137-statement-print td:nth-child(n+3){width:18%;text-align:right;white-space:nowrap}</style>'+'<p>'+escV(st.summary)+'</p>'+rTbl(['Date','Particulars','DR · Credit Sale','CR · Recovery','Balance'],data,['Closing balance','','','','Rs. '+fmt(total)]).replace('<table','<table class="v137-statement-print"');dpPrint(open('','_blank'),rBase('Vehicle Statement · '+customer.n+' · '+(vehicle==='*'?'All Vehicles':vehicle||'Customer Account'),dfmt(from.value)+' to '+dfmt(to.value),html));};
  const style=document.createElement('style');style.textContent='#v136StatementDialog{box-sizing:border-box;width:min(94vw,900px);max-height:calc(100dvh - 24px);overflow:auto;padding:18px;border:1px solid #cfdae7;border-radius:14px;background:var(--v6-surface,#fff);color:var(--v6-text,#172840);box-shadow:0 18px 50px #09172f55}#v136StatementDialog::backdrop{background:#10234588;backdrop-filter:blur(2px)}#v136StatementDialog .v136-statement-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0}#v136StatementDialog .v136-statement-filters label{display:grid;gap:4px;font-weight:650}#v136StatementDialog .v136-statement-filters input{width:100%;box-sizing:border-box}#v136StatementDialog .v136-statement-output{overflow:visible}#v136StatementDialog .v137-statement-table{width:100%;min-width:0;table-layout:fixed;border-collapse:collapse;font-variant-numeric:tabular-nums}#v136StatementDialog .v137-statement-table :is(th,td){padding:8px 10px;border-bottom:1px solid var(--v6-line,#dce3e9);text-align:left;vertical-align:middle}#v136StatementDialog .v137-statement-table th{background:var(--v6-navy,#102345);color:#fff}#v136StatementDialog .v137-statement-table :is(.v137-number){text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}#v136StatementDialog .v137-statement-table tfoot{font-weight:750;background:#f5edd4}#v136StatementDialog .v136-statement-ending{font-weight:750;text-align:right;padding:8px;background:var(--v6-active,#e4f3e9)}#v136StatementDialog .v136-statement-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}#v136StatementDialog .v137-statement-mobile{display:none}@media(max-width:600px){#v136StatementDialog{width:calc(100vw - 16px);max-height:calc(100dvh - 16px);padding:10px;margin:auto;border-radius:12px}#v136StatementDialog .v133-dialog-heading{font-size:16px;margin-bottom:6px}#v136StatementDialog .v136-statement-filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:5px 0}#v136StatementDialog .v136-statement-filters label{font-size:12px}#v136StatementDialog .v136-statement-filters input{min-height:36px!important;padding:5px!important;font-size:13px!important}#v136StatementDialog>p[role=status]{font-size:12px;line-height:1.25;margin:5px 0 7px}#v136StatementDialog .v137-statement-table{display:none}#v136StatementDialog .v137-statement-mobile{display:grid;gap:5px}.v137-statement-card,.v137-statement-opening{border:1px solid var(--v6-line,#dce3e9);border-radius:7px;padding:6px 8px;background:var(--v6-surface,#fff)}.v137-statement-card-title{display:flex;justify-content:space-between;gap:8px;font-size:12px;line-height:1.2}.v137-statement-card-title span{font-weight:650;text-align:right}.v137-statement-card-values{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;margin-top:4px}.v137-statement-card-values span{min-width:0;display:grid;gap:1px}.v137-statement-card-values small{font-size:9px;color:var(--v6-muted,#60718a);white-space:nowrap}.v137-statement-card-values b{font-size:11px;white-space:nowrap;font-variant-numeric:tabular-nums}.v137-statement-opening{display:flex;justify-content:space-between;gap:6px;background:#f5edd4;font-size:11px}.v137-statement-empty{margin:0;padding:8px;font-size:12px}#v136StatementDialog .v136-statement-ending{font-size:12px;padding:7px;margin:5px 0}#v136StatementDialog .v136-statement-actions{margin-top:7px;gap:6px}#v136StatementDialog .v136-statement-actions button{min-height:36px!important;padding:6px 10px!important;font-size:13px!important}}';document.head.append(style);dialog.addEventListener('close',()=>{style.remove();dialog.remove()},{once:true});document.body.append(dialog);dialog.showModal();render();
 }
 function v133SyncEntryDialog(){const box=root.querySelector('.v33-form');if(!form||!box){if(v133EntryDialog.open)v133EntryDialog.close();return}v133EntryDialog.replaceChildren();const h=document.createElement('div');h.className='v133-dialog-heading';h.append(document.createTextNode(form.kind==='credit'?'Credit Sale / ادھار':'Recovery / وصولی'));const close=v133CloseButton(v133EntryDialog);close.onclick=()=>{if(!saving&&!form?.queued){clearForm();render()}};h.append(close);v133EntryDialog.append(h,box);if(!v133EntryDialog.open)v133EntryDialog.showModal();}
@@ -1804,11 +1805,11 @@ function render(){if(!root.isConnected)return;const pending=v33PendingRows(),q=s
  list.innerHTML='';const visibleTotals={dr:0,cr:0,b:0};let serial=0;
  for(const c of v102ActiveSort(m.cu,x=>v74Totals(x,'*',d.date))){if(!!c.archived!==!!archiveToggle.querySelector('input').checked)continue;const vehicles=v33Vehicles(c);if(![c.n,c.mo,...vehicles].join(' ').toLowerCase().includes(q))continue;const z=v74Totals(c,'*',d.date);for(const k of Object.keys(visibleTotals))visibleTotals[k]+=z[k];const el=document.createElement('div');el.className='v33-card';el.dataset.customer=c.n;el.dataset.serial=String(++serial);el.innerHTML='<button class="v33-summary" type="button" aria-expanded="'+expanded.has(c.n)+'"><span class="v35-name"><small class="v96serial">'+serial+'. </small><b>'+(expanded.has(c.n)?'▾ ':'▸ ')+escV(c.n)+'</b></span><span>'+fmt(z.dr)+'</span><span>'+fmt(z.cr)+'</span><span class="v33-balance">'+fmt(z.b)+'</span></button>';list.append(el);
  el.firstElementChild.onclick=()=>{if(!canLeave())return;clearForm();if(expanded.has(c.n))expanded.delete(c.n);else{expanded.clear();expanded.add(c.n);const av=v102Accounts(c,vehicles,!!(v71Opening(c,'')||vehicleRows(c,'').length||pending.some(x=>x.c===c.n&&!x.v)));if(av.length===1)v133MenuRequest={customer:c.n,vehicle:av[0]};}render();};if(!expanded.has(c.n))continue;
-  const body=document.createElement('div');body.className='v33-body';el.append(body);const accounts=v102Accounts(c,vehicles,!!(v71Opening(c,'')||vehicleRows(c,'').length||pending.some(x=>x.c===c.n&&!x.v)));const focusState=v102Focus.get(key),selected=focusState?.customer===c.n&&accounts.includes(focusState.vehicle)?focusState.vehicle:(accounts.length===1&&!v133VehiclePickerAfterSave.has(c.n)?accounts[0]:null);
+  const body=document.createElement('div');body.className='v33-body';el.append(body);account166(body,c,canLeave,!!form||pending.some(x=>x.c===c.n),v133OpenStatementDialog);const accounts=v102Accounts(c,vehicles,!!(v71Opening(c,'')||vehicleRows(c,'').length||pending.some(x=>x.c===c.n&&!x.v)));const focusState=v102Focus.get(key),selected=focusState?.customer===c.n&&accounts.includes(focusState.vehicle)?focusState.vehicle:(accounts.length===1&&!v133VehiclePickerAfterSave.has(c.n)?accounts[0]:null);
  const actions=document.createElement('div');actions.className='v33-actions v102actions';actions.dataset.customerRef=c.ref||'';actions.dataset.vehicle=selected||'';actions.innerHTML='<button class="alt">Add Vehicle / گاڑی شامل کریں</button><button class="v33-credit">Credit Sale / ادھار</button><button class="v33-pay">Recovery / وصولی</button><button class="alt">Edit / ترمیم</button><button class="alt">Statement / کھاتہ</button><button class="alt v37-danger">Delete / حذف کریں</button>';
  if(selected!==null&&v133ActionDialog.open&&v133ActionDialog.dataset.customerRef===(c.ref||'')&&v133ActionDialog.dataset.vehicle===selected)v133OpenActionDialog(actions,c.n,selected);const [av,ac,ap,ae,ast,adel]=actions.children;const inactive=selected!==null&&(c.inactiveVehicles||[]).includes(selected);av.disabled=!!c.archived||d.closed||d.v37Deleted;ac.disabled=!!c.archived||inactive||d.closed||selected===null;ap.disabled=!!c.archived||d.closed||selected===null;ac.onclick=()=>openEntry(c,selected,'credit');ap.onclick=()=>openEntry(c,selected,'pay');av.onclick=()=>{if(!canLeave())return;discardInline();v95AddVehicle(body,c,done);const box=body.querySelector('.v95-add');if(box){v102CaptureInline(box);box.querySelector('#v35VehicleNumber')?.focus({preventScroll:true});box.scrollIntoView({block:'nearest'});}};
  ae.onclick=()=>{if(!canLeave())return;discardInline();if(selected===null||selected===''){v62Edit(el,c,done);const box=el.querySelector('.v62-edit,.v35-inline');if(box)v102CaptureInline(box);}else void v71EditVehicle(c,selected);};ast.onclick=()=>requestAnimationFrame(()=>v133OpenStatementDialog(c,selected===null?'*':selected));adel.disabled=!v37Owner();adel.textContent=selected!==null&&selected!==''?'Delete Vehicle / حذف گاڑی':'Delete Customer / حذف گاہک';adel.onclick=()=>{if(!canLeave())return;discardInline();if(selected===null||selected==='')v62Delete(el,c,done);else void v129DeleteOpeningOnlyVehicle(body,c,selected,done);};if(v37Owner()){const ar=document.createElement('button');ar.className='alt v102archive';ar.textContent=c.archived?'Reactivate':'Archive';ar.onclick=()=>{if(canLeave())v48Archive(c,done)};actions.append(ar);}
- if(v133MenuRequest?.customer===c.n&&v133MenuRequest.vehicle===selected&&selected!==null){const request=v133MenuRequest;v133MenuRequest=null;try{v133OpenActionDialog(actions,request.customer,request.vehicle)}catch(e){v50Notice('Could not open vehicle actions. '+e.message,true)}}if(selected===null){const grid=document.createElement('div');grid.className='v102vehicles v95-vehicle-grid';grid.setAttribute('role','group');grid.setAttribute('aria-label','Select vehicle');for(const v of accounts){const b=document.createElement('button'),t=v74Totals(c,v,d.date);b.type='button';b.className='v95-vehicle-choice';b.dataset.vehicle=v;const openingDate=v127OpeningDate(c,v),openingAmount=v71Opening(c,v);b.innerHTML='<b>'+escV(v||'Customer Account')+'</b><small>Opening '+fmt(openingAmount)+(openingDate?' · '+dfmt(openingDate):' · date not recorded')+'</small><small>DR '+fmt(t.dr)+' · CR '+fmt(t.cr)+'</small><strong>'+fmt(t.b)+'</strong>';b.onclick=()=>focus(c,v);grid.append(b);}const tools=document.createElement('div');tools.className='v131-account-tools';const move=document.createElement('button');move.type='button';move.className='alt';move.textContent='Move Account Balance / بیلنس گاڑی میں منتقل کریں';move.disabled=!v37Owner()||accounts.length<2;move.title=!v37Owner()?'Owner access required':'Move an account’s saved opening and transactions to another vehicle without changing the total';move.onclick=()=>{if(canLeave())void v131OpenMoveDialog(c,accounts,done)};tools.append(move);for(const v of accounts.filter(x=>x&&v127Cents(v71Opening(c,x))===0&&vehicleTotals(c,x).dr===0&&vehicleTotals(c,x).cr===0&&vehicleRows(c,x).length===0&&!pending.some(q=>q.c===c.n&&q.v===x))){const del=document.createElement('button');del.type='button';del.className='alt v132-empty-vehicle-delete';del.textContent='Delete zero-balance duplicate · '+v;del.title='Opening, DR and CR are zero; no credit/recovery history is attached.';del.disabled=!v37Owner();del.onclick=()=>{if(canLeave())void v129DeleteOpeningOnlyVehicle(body,c,v,done)};tools.append(del)}const sum=document.createElement('div');sum.className='v33-total';sum.innerHTML='<b>Total All Vehicles</b><b>'+fmt(vehicles.reduce((a,v)=>a+v74Totals(c,v,d.date).b,0))+'</b>';body.append(grid,tools,sum);continue;}
+ if(v133MenuRequest?.customer===c.n&&v133MenuRequest.vehicle===selected&&selected!==null){const request=v133MenuRequest;v133MenuRequest=null;try{v133OpenActionDialog(actions,request.customer,request.vehicle)}catch(e){v50Notice('Could not open vehicle actions. '+e.message,true)}}if(selected===null){const grid=document.createElement('div');grid.className='v102vehicles v95-vehicle-grid';grid.setAttribute('role','group');grid.setAttribute('aria-label','Select vehicle');for(const v of accounts){const b=document.createElement('button'),t=v74Totals(c,v,d.date);b.type='button';b.className='v95-vehicle-choice';b.dataset.vehicle=v;const openingDate=v127OpeningDate(c,v),openingAmount=v71Opening(c,v);b.innerHTML='<b>'+escV(v||'Customer Account')+'</b><small>Opening '+fmt(openingAmount)+(openingDate?' · '+dfmt(openingDate):' · date not recorded')+'</small><small>DR '+fmt(t.dr)+' · CR '+fmt(t.cr)+'</small><strong>'+fmt(t.b)+'</strong>';b.onclick=()=>focus(c,v);grid.append(b);}const tools=document.createElement('div');tools.className='v131-account-tools';const move=document.createElement('button');move.type='button';move.className='alt';move.textContent='Move Account Balance / بیلنس گاڑی میں منتقل کریں';move.disabled=!v37Owner()||accounts.length<2;move.title=!v37Owner()?'Owner access required':'Move an account’s saved opening and transactions to another vehicle without changing the total';move.onclick=()=>{if(canLeave())void v131OpenMoveDialog(c,accounts,done)};tools.append(move);for(const v of accounts.filter(x=>x&&v127Cents(v71Opening(c,x))===0&&vehicleTotals(c,x).dr===0&&vehicleTotals(c,x).cr===0&&vehicleRows(c,x).length===0&&!pending.some(q=>q.c===c.n&&q.v===x))){const del=document.createElement('button');del.type='button';del.className='alt v132-empty-vehicle-delete';del.textContent='Delete zero-balance duplicate · '+v;del.title='Opening, DR and CR are zero; no credit/recovery history is attached.';del.disabled=!v37Owner();del.onclick=()=>{if(canLeave())void v129DeleteOpeningOnlyVehicle(body,c,v,done)};tools.append(del)}const sum=document.createElement('div');sum.className='v33-total';sum.innerHTML='<b>Total All Vehicles</b><b>'+fmt(v74Totals(c,'*',d.date).b)+'</b>';body.append(grid,tools,sum);continue;}
  const v=selected,t=vehicleTotals(c,v),daily=v74Totals(c,v,d.date),p=pending.filter(x=>x.c===c.n&&(x.v||'')===v&&!m.lg.some(y=>y.ref===x.ref));const actionLauncher=document.createElement('button');actionLauncher.type='button';actionLauncher.className='alt v133-action-launcher';actionLauncher.textContent='Customer / Vehicle Actions';actionLauncher.onclick=()=>v133OpenActionDialog(actions,c.n,v);body.append(actionLauncher);const row=document.createElement('div');row.className='v33-row v102selected';row.innerHTML='<div class="v74-vehicle v102vehicle-head"><span>'+escV(v||'Customer Account')+'</span><span>'+fmt(daily.dr)+'</span><span>'+fmt(daily.cr)+'</span><span>'+fmt(daily.b)+'</span></div>';body.append(row);if(accounts.length>1){const back=document.createElement('button');back.type='button';back.className='alt v102back';back.textContent='← All Vehicles';back.onclick=allVehicles;body.append(back);}
  const panel=document.createElement('div');panel.className='v74-panel';if(p.length){body.append(panel);const status=document.createElement('div');status.className='v33-pending';status.textContent=p.length+' pending verification';const retry=document.createElement('button');retry.className='alt';retry.textContent='Retry Sync';retry.onclick=()=>void v32FlushEntries();status.append(retry);panel.append(status);}
  const editing=form?.customer===c.n&&form.vehicle===v;if(!editing)continue;body.append(panel);
@@ -2343,7 +2344,7 @@ function adjSum(x,date='9999-12-31'){
  return f((x.fuelAdjustments||[]).reduce((s,r)=>s+(r.d<=date?n(r.a):0),0));
 }
 function adjEvents(rows){
- return rows.flatMap(x=>[x,...(x.fuelAdjustments||[]).map(r=>({...r,k:'adjustment',c:x.c,v:x.v||'',details:adjTitle+' · '+fmt(r.a)+(r.note?' · '+r.note:''),source:x.ref}))]).sort((a,b)=>a.d.localeCompare(b.d)||n(a.t)-n(b.t));
+ return rows.flatMap(x=>[x,...(x.fuelAdjustments||[]).map(r=>({...r,k:'adjustment',c:x.c,v:x.v||'',details:adjTitle+' · '+fmt(r.a)+(r.note&&r.note!==adjTitle?' · '+r.note:''),source:x.ref}))]).sort((a,b)=>a.d.localeCompare(b.d)||n(a.t)-n(b.t));
 }
 function adjFields(){
  return v37Owner()?'<div class="adj158"><label><input type="checkbox" id="adjOn"> '+adjTitle+'</label><div hidden id="adjOptions"><select aria-label="Adjustment type" id="adjKind"><option value="full">Full Adjustment</option><option value="partial">Partial Adjustment</option></select><label>Adjustment Amount<input id="adjValue" type="number" min="0.01" step="0.01" inputmode="decimal"></label><output aria-live="polite"></output></div></div>':'';
@@ -4060,9 +4061,54 @@ function plan165(meta,end){
  const amount=f(items.reduce((s,x)=>s+x.a,0));
  return {name:c.n,start,end,before,amount,after:f(before-amount),items:items.reverse()};
 }
-async function bulk165(){
- let dlg;
+function account166(body,c,canLeave,hasDraft,showStatement){
+ if(!/^WALEED\s+SB$/i.test(c.n.trim())||c.archived||!v37Owner())return;
+ const box=document.createElement('section');box.className='wa166';
+ box.innerHTML='<strong>Adjustment Against Fuel Supply</strong><button class="alt" type="button">All Vehicles Statement</button><div></div><button type="button">Mark &amp; Process</button><small role="status"></small>';
+ body.append(box);
+ const [stmt,go]=box.querySelectorAll('button'),status=box.querySelector('small'),info=box.querySelector('div');
+ stmt.onclick=()=>showStatement(c,'*');
+ if(v124View()){go.remove();return}
  try{
+  const p=plan165(m,today());
+  if(p.before!==v74Totals(c,'*',p.end).b)throw Error('Balances differ. Review opening dates.');
+  const original=JSON.stringify([c,m.lg.filter(x=>x.c===c.n)]);
+  info.textContent=dfmt(p.start)+' – '+dfmt(p.end)+' · All vehicles & cash khata · Outstanding Rs. '+fmt(p.before)+' · '+p.items.length+' sales · Remaining Rs. '+fmt(p.after);
+  go.textContent='Mark & Process · Rs. '+fmt(p.amount);
+  go.disabled=!p.items.length||hasDraft;
+  status.textContent=hasDraft?'Save or cancel pending entries first.':!p.items.length?'No eligible sales.':p.after?'Only eligible credit sales will be adjusted. Opening balance is not posted.':'Original sale dates · Owner PIN required';
+  go.onclick=async()=>{
+   if(go.disabled||!canLeave())return;
+   go.disabled=true;status.textContent='Verifying account…';
+   try{await bulk165(p,JSON.parse(original),status)}
+   catch(e){status.textContent=e.message;v50Notice(e.message,true)}
+   finally{go.disabled=false}
+  };
+ }catch(e){go.disabled=true;status.textContent=e.message}
+}
+function statement166(c,v,from,to){
+ const prev=new Date(from+'T00:00:00Z');prev.setUTCDate(prev.getUTCDate()-1);
+ const opening=v74Totals(c,v,prev.toISOString().slice(0,10)).b;
+ const rows=adjEvents(vehicleRows(c,v)).filter(x=>x.d>=from&&x.d<=to);
+ for(const key of v==='*'?[...new Set(['',...v71Alloc(c).map(x=>x.v)])]:[v]){
+  const day=c.v127OpeningDates?.length?v127OpeningDate(c,key):c.openingDate;
+  const amount=v71Opening(c,key);
+  if(day&&day>=from&&day<=to&&amount)rows.push({d:day,v:key,k:'opening',a:amount,t:-1});
+ }
+ rows.sort((a,b)=>a.d.localeCompare(b.d)||n(a.t)-n(b.t));
+ let balance=opening,dr=0,cr=0,adj=0,initial=0;
+ const data=rows.map(x=>{
+  const credit=x.k==='credit',start=x.k==='opening',a=n(x.a);
+  if(start)initial+=a;else if(credit)dr+=a;else if(x.k==='adjustment')adj+=a;else cr+=a;
+  balance=f(balance+(credit||start?a:-a));
+  const label=(v==='*'?(x.v||'Customer Account')+' · ':'')+(start?'Opening Balance · '+fmt(a):credit?'Credit Sale':x.k==='adjustment'?adjTitle+' · Rs. '+fmt(a):x.details||'Recovery')+(x.source||x.ref?' · Ref '+(x.source||x.ref):'');
+  return [dfmt(x.d),label,credit?fmt(a):'—',x.k==='pay'?fmt(a):'—',fmt(balance)];
+ });
+ const summary='Opening '+fmt(opening)+' · Opening added '+fmt(f(initial))+' · Sales '+fmt(f(dr))+' − Recovery '+fmt(f(cr))+' − Supply adjustment '+fmt(f(adj))+' = Closing '+fmt(balance);
+ return {rows,data,opening,summary,ok:balance===v74Totals(c,v,to).b};
+}
+
+async function bulk165(expected,original,status){
   v62Check();
   const mr=doc(db,'meta','main'),base=(await getDocFromServer(mr)).data();
   v37CheckMeta(base);v62Check();
@@ -4070,37 +4116,22 @@ async function bulk165(){
   const snapshot=data=>[data.cu.filter(x=>x.n===p.name),data.lg.filter(x=>x.c===p.name)];
   const days=[...new Set(p.items.map(x=>x.d))];
   const checkDays=snaps=>{const bad=snaps.filter(s=>!s.exists()||s.data().closed||s.data().v37Deleted).map(s=>s.id);if(bad.length)throw Error('Closed, missing or deleted dates: '+bad.join(', ')+'. No changes made.')};
-  dlg=document.createElement('dialog');dlg.id='bulk165';
-  dlg.innerHTML='<h3>WALEED SB · Adjustment Against Fuel Supply</h3><p></p><section></section><b></b><p>All vehicles including cash khata and unassigned sales. Existing recoveries reduce the amount. No cash, daily recovery or supply posting.</p><div role="status"></div><footer><button type="button" class="alt">Cancel</button><button type="button" disabled>Confirm adjustment</button></footer>';
-  dlg.querySelector('p').textContent=p.start+' — '+p.end+' · '+p.items.length+' sales';
-  const list=dlg.querySelector('section');
-  for(const x of p.items){
-   const row=document.createElement('div');row.textContent=x.d+' · '+(x.v||'No vehicle')+' · '+x.ref;
-   const line=document.createElement('strong');line.textContent='Sale '+fmt(x.sale)+'  ·  Adjust Rs. '+fmt(x.a);row.append(line);list.append(row);
-  }
-  dlg.querySelector('b').textContent='Outstanding '+fmt(p.before)+' − '+fmt(p.amount)+' = '+fmt(p.after);
-  const [cancel,save]=dlg.querySelectorAll('button'),msg=dlg.querySelector('[role=status]');
-  cancel.onclick=()=>dlg.close();dlg.onclose=()=>dlg.remove();
-  document.body.append(dlg);dlg.showModal();
-  if(!p.items.length){msg.textContent='No outstanding sales to adjust.';return}
-  if(p.items.length>490)throw Error('Too many sales for one transaction.');
+  if(!v37Equal(expected,p)||!v37Equal(original,[base.cu.find(x=>x.n===p.name),base.lg.filter(x=>x.c===p.name)]))throw Error('Ledger changed. Refresh the account.');
+  if(!p.items.length||p.items.length>490)throw Error('Check eligible sale count (1–490).');
   const refs=days.map(day=>doc(db,'days',day));
-  msg.textContent='Checking dates…';checkDays(await Promise.all(refs.map(r=>getDocFromServer(r))));
-  msg.textContent='Total adjustment Rs. '+fmt(p.amount);save.disabled=false;
-  save.onclick=async()=>{
-   if(save.disabled)return;
-   save.disabled=cancel.disabled=true;dlg.oncancel=e=>e.preventDefault();
-   let committed=false;
-   try{
-    v62Check();dlg.close();await v37Pin();v62Check();
+  checkDays(await Promise.all(refs.map(r=>getDocFromServer(r))));
+  let committed=false;
+  try{
+    v62Check();status.textContent='Owner PIN required';
+await v37Pin();v62Check();
     const batch=crypto.randomUUID(),user=v32User(),stamp=Date.now();
-    const changes=new Map(p.items.map(x=>[x.ref,{a:x.a,d:x.d,t:stamp,by:user,ref:'DP-'+x.d.replaceAll('-','')+'-'+crypto.randomUUID(),note:'WALEED SB',batchId:batch}]));
+    const changes=new Map(p.items.map(x=>[x.ref,{a:x.a,d:x.d,t:stamp,by:user,ref:'DP-'+x.d.replaceAll('-','')+'-'+crypto.randomUUID(),note:adjTitle,batchId:batch}]));
     bankBusy=v37Busy=true;
     try{
      await runTransaction(db,async tx=>{
       const [ms,...snaps]=await Promise.all([tx.get(mr),...refs.map(r=>tx.get(r))]);
       const meta=ms.data();v37CheckMeta(meta);checkDays(snaps);
-      if(v124View()||user!==v32User()||today()!==p.end||!v37Equal(snapshot(base),snapshot(meta))||!v37Equal(plan165(meta,p.end),p))throw Error('Ledger or session changed. Open a fresh preview.');
+      if(v124View()||user!==v32User()||today()!==p.end||!v37Equal(snapshot(base),snapshot(meta))||!v37Equal(plan165(meta,p.end),p))throw Error('Ledger or session changed. Refresh the account.');
       const lg=meta.lg.map(x=>{
        const item=changes.get(x.ref);if(!item)return x;
        const next={...x,fuelAdjustments:[...(x.fuelAdjustments||[]),item]};
@@ -4112,21 +4143,16 @@ async function bulk165(){
      const fresh=(await getDocFromServer(mr)).data();
      if(!p.items.every(x=>fresh.lg.some(r=>r.ref===x.ref&&r.fuelAdjustments?.some(a=>a.ref===changes.get(x.ref).ref&&a.d===x.d&&a.a===x.a))))throw Error('Verification pending');
      m=fresh;
+     if(v74Totals(fresh.cu.find(c=>c.n===p.name),'*',p.end).b!==p.after)throw Error('Balance changed');
     }finally{bankBusy=v37Busy=false}
-    v57Refresh();v50Notice('WALEED SB · '+p.items.length+' adjustments verified · Rs. '+fmt(p.amount));
-   }catch(e){v50Notice(committed?'Saved. Refresh to verify before retrying.':e.message,true)}
-  };
- }catch(e){if(dlg?.open)dlg.querySelector('[role=status]').textContent=e.message;else v50Notice(e.message,true)}
+    v57Refresh();v50Notice('WALEED SB · '+p.items.length+' adjustments verified · Rs. '+fmt(p.amount)+' · Closing Rs. '+fmt(p.after));
+   }catch(e){throw committed?Error('Saved. Refresh to verify before retrying.'):e}
 }
-
 function v96Today(host,c=null,v='*'){
  const rows=(m.lg||[]).filter(x=>x.d===d.date&&(!c||x.c===c.n)&&(v==='*'||(x.v||'')===v)).sort((a,b)=>n(a.t)-n(b.t));
  const dr=rows.filter(x=>x.k==='credit').reduce((a,x)=>a+n(x.a),0),cr=rows.filter(x=>x.k==='pay').reduce((a,x)=>a+n(x.a),0),net=dr-cr;
  const caption=document.createElement('div');caption.className='v97today-summary';caption.innerHTML='<div class="v97totals"><div class="v97dr"><span>Total DR <small dir="rtl">کل ادھار</small></span><b data-v97-dr>'+fmt(dr)+'</b></div><div class="v97cr"><span>Total CR <small dir="rtl">کل وصولی</small></span><b data-v97-cr>'+fmt(cr)+'</b></div><div class="v97net"><span>Net DR / CR <small dir="rtl">خالص</small></span><b data-v97-net>'+fmt(net)+'</b></div></div>';if(!c&&v37Owner()){const bulk=document.createElement('button');bulk.type='button';bulk.className='alt v109bulk';bulk.textContent='Bulk Date Correction';bulk.onclick=()=>v108BulkDialog(d.date);caption.prepend(bulk);
- if(!v124View()){
-  const wa=document.createElement('button');wa.type='button';wa.className='alt v109bulk wa165';wa.textContent='Waleed Adjustment';
-  wa.onclick=async()=>{wa.disabled=true;try{await bulk165()}finally{wa.disabled=false}};bulk.after(wa);
- }}host.append(caption);const t=document.createElement('table');t.className='v96today v128-today-ledger';t.innerHTML='<colgroup><col class="v128-col-date"><col class="v128-col-customer"><col class="v128-col-mode"><col class="v128-col-dr"><col class="v128-col-cr"><col class="v128-col-action"></colgroup><thead><tr><th><span>Date</span><small dir="rtl">تاریخ</small></th><th><span>Customer / Vehicle</span><small dir="rtl">کسٹمر / گاڑی</small></th><th class="v128-mode-column"><span>Transaction Mode</span><small dir="rtl">طریقہ</small></th><th><span>DR</span><small dir="rtl">ادھار</small></th><th><span>CR</span><small dir="rtl">وصولی</small></th><th><span>Action</span><small dir="rtl">کارروائی</small></th></tr></thead><tbody></tbody>';for(const x of rows){const r=t.tBodies[0].insertRow();for(const value of [x.d,x.c+(x.v?' / '+x.v:''),(x.v128RecoveryHead==='shop'&&x.k==='pay'?'Recovery Received at Shop · ':'')+v128TransactionMode(x),x.k==='credit'?fmt(n(x.a)):'',x.k==='pay'?fmt(n(x.a)):''])r.insertCell().textContent=value;r.cells[2].className='v128-mode-column';
+}host.append(caption);const t=document.createElement('table');t.className='v96today v128-today-ledger';t.innerHTML='<colgroup><col class="v128-col-date"><col class="v128-col-customer"><col class="v128-col-mode"><col class="v128-col-dr"><col class="v128-col-cr"><col class="v128-col-action"></colgroup><thead><tr><th><span>Date</span><small dir="rtl">تاریخ</small></th><th><span>Customer / Vehicle</span><small dir="rtl">کسٹمر / گاڑی</small></th><th class="v128-mode-column"><span>Transaction Mode</span><small dir="rtl">طریقہ</small></th><th><span>DR</span><small dir="rtl">ادھار</small></th><th><span>CR</span><small dir="rtl">وصولی</small></th><th><span>Action</span><small dir="rtl">کارروائی</small></th></tr></thead><tbody></tbody>';for(const x of rows){const r=t.tBodies[0].insertRow();for(const value of [x.d,x.c+(x.v?' / '+x.v:''),(x.v128RecoveryHead==='shop'&&x.k==='pay'?'Recovery Received at Shop · ':'')+v128TransactionMode(x),x.k==='credit'?fmt(n(x.a)):'',x.k==='pay'?fmt(n(x.a)):''])r.insertCell().textContent=value;r.cells[2].className='v128-mode-column';
  const dateCell=r.cells[0],fullDate=document.createElement('span'),shortDate=document.createElement('span');
  fullDate.className='v128-full-date';fullDate.textContent=x.d;
  shortDate.className='v128-short-date';shortDate.textContent=/^\d{4}-\d{2}-\d{2}$/.test(x.d)?x.d.slice(8,10)+'/'+x.d.slice(5,7):x.d;
@@ -6645,7 +6671,11 @@ html body #app #entryPage #v33Customers .v33-card>button.v33-summary[aria-expand
  #app .v128-today-menu[open]>div[popover]{position:fixed!important;inset:auto!important;margin:0!important}
  #app .v128-today-menu[open]>div[popover]:not(:popover-open){display:none!important}
  #app .v128-today-menu[open]>div>button[data-act164]{width:100%!important;height:35px!important;min-width:0!important;margin:0!important;box-sizing:border-box!important}
- #app .wa165{margin-inline-start:4px!important;background:#e1f5e9!important;color:#126437!important}
+ #app .wa166{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--v6-soft,#edf4fa);border:1px solid #aabfd0;border-radius:8px;padding:8px;margin-bottom:7px;font-size:12px}
+ #app .wa166 div{flex-basis:100%}
+ #app .wa166 button{width:auto!important;max-width:100%;white-space:normal!important;height:auto!important;min-height:34px!important;font-size:12px!important}
+ #app .wa166 button:last-of-type{background:#166439!important;color:white!important}
+ #v136StatementDialog :is(td,.v137-statement-card-title span,.v136-statement-ending){overflow-wrap:anywhere!important;white-space:normal!important;min-width:0}
  @media(max-width:410px){#app .v97today-summary .v109bulk{font-size:10px!important;padding-inline:4px!important;width:auto!important}}
  #bulk165{width:min(92vw,500px);max-height:90dvh;box-sizing:border-box;background:var(--v6-surface,#fff);color:var(--v6-text,#112b45);border:1px solid #abbfd0;border-radius:14px;padding:16px;overflow:auto;font-size:14px}
  #bulk165::backdrop{background:#10234588}
