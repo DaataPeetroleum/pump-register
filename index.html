@@ -3569,7 +3569,40 @@ async function v129DeleteOpeningOnlyVehicle(menu,c,vehicle,refresh){
  const [cancel,confirm]=box.querySelectorAll('button'),msg=box.querySelector('small');cancel.autofocus=true;
  cancel.onclick=()=>dlg.close();
  popup170(dlg);
- confirm.onclick=async()=>{if(confirm.disabled)return;saving=cancel.disabled=confirm.disabled=true;msg.textContent="Checking vehicle…";try{v37Ready();await v37Pin();v37Ready();bankBusy=v37Busy=true;let next,changes=[],backup,refs=[];const mr=doc(db,'meta','main'),br=doc(collection(db,'backups')),revision=await v108ReadRevision(),[daily,recycled]=await Promise.all([getDocsFromServer(collection(db,'days')),getDocsFromServer(collection(db,'recycleBin'))]),days=daily.docs.map(x=>({...x.data(),date:x.id})),archives=recycled.docs.map(x=>x.data());await runTransaction(db,async tx=>{v108AssertRevision(tx,revision);const ms=await tx.get(mr),meta=ms.data();v37CheckMeta(meta);const plan=v129PlanVehicleDelete(meta,days,archives,c,vehicle);if(plan.opening!==v127Cents(opening))throw Error('Vehicle opening balance changed; reload and review.');next=plan.nextMeta;changes=v127CompletionChanges(meta,next,days);if(changes.length>400)throw Error('Too many completed dates to update safely; no changes made.');refs=changes.map(x=>doc(db,'days',x.date));const snaps=await Promise.all(refs.map(r=>tx.get(r)));if(snaps.some((x,i)=>!x.exists()||!v37Equal(x.data().v98WorkCompleted,changes[i].before)))throw Error('A completed date changed; reload and try again.');backup={t:Date.now(),reason:'V129 opening-only vehicle deletion backup',json:JSON.stringify({schema:'V129-vehicle-delete',customer:c.n,vehicle,opening:plan.opening,before:plan.before,after:plan.target,completion:changes})};if(new TextEncoder().encode(JSON.stringify(backup)).length>850000)throw Error('Vehicle recovery backup is too large; no changes made.');tx.set(br,backup);tx.update(mr,{cu:next.cu});for(let i=0;i<refs.length;i++)tx.update(refs[i],{v98WorkCompleted:changes[i].after});v57Audit(tx,d.date,'V129 opening-only vehicle delete '+c.n+'/'+vehicle,{opening:plan.opening,customer:plan.before},{customer:plan.target,backup:br.id});});const [saved,bs,...ds]=await Promise.all([getDocFromServer(mr),getDocFromServer(br),...changes.map(x=>getDocFromServer(doc(db,'days',x.date)))]);const updated=saved.data()?.cu?.find(x=>x.n===c.n);if([saved,bs,...ds].some(x=>x.metadata.fromCache||x.metadata.hasPendingWrites)||!updated||!v37Equal(updated,next.cu.find(x=>x.n===c.n))||!v37Equal(bs.data(),backup)||ds.some((x,i)=>!v37Equal(x.data().v98WorkCompleted,changes[i].after))){const e=new Error('Vehicle deletion was saved, but confirmation did not match. Reload and check the customer balance before making another change.');e.committed=true;throw e;}m=saved.data();const current=changes.find(x=>x.date===d.date);if(current)d.v98WorkCompleted=current.after;v85Bases.set(v85Key('meta','main'),plainCopy(m));dlg.close();if(menu?.open)menu.close();else refresh?.();cuDraw();alDraw();calc();v50Notice('Vehicle deleted. Opening balance Rs. '+fmt(opening)+' removed; customer total recalculated.');}catch(e){msg.textContent=e.message;v50Notice(e.message,true);if(e.committed){cancel.textContent='Reload & verify';cancel.onclick=()=>location.reload();confirm.disabled=true;}else confirm.disabled=false;}finally{saving=cancel.disabled=false;bankBusy=v37Busy=false;}};
+ confirm.onclick=async()=>{if(confirm.disabled)return;saving=cancel.disabled=confirm.disabled=true;msg.textContent="Checking vehicle…";let committed=false;try{v37Ready();await v37Pin();v37Ready();bankBusy=v37Busy=true;let next,changes=[],backup,refs=[];const mr=doc(db,'meta','main'),br=doc(collection(db,'backups')),revision=await v108ReadRevision(),[daily,recycled]=await Promise.all([getDocsFromServer(collection(db,'days')),getDocsFromServer(collection(db,'recycleBin'))]),days=daily.docs.map(x=>({...x.data(),date:x.id})),archives=recycled.docs.map(x=>x.data());await runTransaction(db,async tx=>{v108AssertRevision(tx,revision);const ms=await tx.get(mr),meta=ms.data();v37CheckMeta(meta);const plan=v129PlanVehicleDelete(meta,days,archives,c,vehicle);if(plan.opening!==v127Cents(opening))throw Error('Vehicle opening balance changed; reload and review.');next=plan.nextMeta;changes=v127CompletionChanges(meta,next,days);if(changes.length>400)throw Error('Too many completed dates to update safely; no changes made.');refs=changes.map(x=>doc(db,'days',x.date));const snaps=await Promise.all(refs.map(r=>tx.get(r)));if(snaps.some((x,i)=>!x.exists()||!v37Equal(x.data().v98WorkCompleted,changes[i].before)))throw Error('A completed date changed; reload and try again.');backup={t:Date.now(),reason:'V129 opening-only vehicle deletion backup',json:JSON.stringify({schema:'V129-vehicle-delete',customer:c.n,vehicle,opening:plan.opening,before:plan.before,after:plan.target,completion:changes})};if(new TextEncoder().encode(JSON.stringify(backup)).length>850000)throw Error('Vehicle recovery backup is too large; no changes made.');tx.set(br,backup);tx.update(mr,{cu:next.cu});for(let i=0;i<refs.length;i++)tx.update(refs[i],{v98WorkCompleted:changes[i].after});v57Audit(tx,d.date,'V129 opening-only vehicle delete '+c.n+'/'+vehicle,{opening:plan.opening,customer:plan.before},{customer:plan.target,backup:br.id});});
+ committed=true;
+ msg.textContent='Saved. Checking server records…';
+ const expected=next.cu.find(x=>x.n===c.n);
+ let issue='Server check unavailable.';
+ for(let attempt=0;attempt<3;attempt++){
+  if(attempt)await new Promise(resolve=>setTimeout(resolve,attempt*450));
+  let records;
+  try{records=await Promise.all([mr,br,...refs].map(ref=>getDocFromServer(ref)))}
+  catch(error){issue='Server check unavailable.';continue}
+  const [saved,bs,...ds]=records;
+  const updated=saved.data()?.cu?.find(x=>x.n===c.n);
+  if(records.some(x=>x.metadata.fromCache||x.metadata.hasPendingWrites))issue='Sync is still pending.';
+  else if(!updated||!v37Equal(updated,expected))issue='Customer record differs.';
+  else if(!v37Equal(bs.data(),backup))issue='Backup could not be verified.';
+  else if(ds.some((x,i)=>!v37Equal(x.data()?.v98WorkCompleted,changes[i].after)))issue='Day completion record differs.';
+  else {
+   m=saved.data();const current=changes.find(x=>x.date===d.date);if(current)d.v98WorkCompleted=current.after;v85Bases.set(v85Key('meta','main'),plainCopy(m));dlg.close();if(menu?.open)menu.close();else refresh?.();cuDraw();alDraw();calc();v50Notice(vehicle+' deleted and verified.');
+   return;
+  }
+ }
+ throw Error(issue);
+ }catch(e){
+  if(committed){
+   if(!dlg.open){v50Notice('Deletion saved. Reload the customer list. Do not delete again.',true);return}
+   dlg.querySelector('b').textContent=vehicle+' · Deletion saved';
+   dlg.querySelector('p').textContent='Do not delete again. Reload and check the vehicle list and balance.';
+   msg.textContent=e.message;
+   cancel.textContent='Reload customer list';
+   cancel.onclick=()=>location.reload();
+   confirm.hidden=true;confirm.style.display='none';
+  }else{msg.textContent=e.message;confirm.disabled=false}
+ }finally{saving=cancel.disabled=false;bankBusy=v37Busy=false;}
+ };
 }
 // V131: move an account's complete balance history to a vehicle without changing customer totals.
 function v131PlanAccountMove(meta,days,archives,customer,from,to,deleteSource=false){
