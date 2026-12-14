@@ -1805,7 +1805,7 @@ function render(){if(!root.isConnected)return;const pending=v33PendingRows(),q=s
  list.innerHTML='';const visibleTotals={dr:0,cr:0,b:0};let serial=0;
  for(const c of v102ActiveSort(m.cu,x=>v74Totals(x,'*',d.date))){if(!!c.archived!==!!archiveToggle.querySelector('input').checked)continue;const vehicles=v33Vehicles(c);if(![c.n,c.mo,...vehicles].join(' ').toLowerCase().includes(q))continue;const z=v74Totals(c,'*',d.date);for(const k of Object.keys(visibleTotals))visibleTotals[k]+=z[k];const el=document.createElement('div');el.className='v33-card';el.dataset.customer=c.n;el.dataset.serial=String(++serial);el.innerHTML='<button class="v33-summary" type="button" aria-expanded="'+expanded.has(c.n)+'"><span class="v35-name"><small class="v96serial">'+serial+'. </small><b>'+(expanded.has(c.n)?'▾ ':'▸ ')+escV(c.n)+'</b></span><span>'+fmt(z.dr)+'</span><span>'+fmt(z.cr)+'</span><span class="v33-balance">'+fmt(z.b)+'</span></button>';list.append(el);
  el.firstElementChild.onclick=()=>{if(!canLeave())return;clearForm();if(expanded.has(c.n))expanded.delete(c.n);else{expanded.clear();expanded.add(c.n);const av=v102Accounts(c,vehicles,!!(v71Opening(c,'')||vehicleRows(c,'').length||pending.some(x=>x.c===c.n&&!x.v)));if(av.length===1)v133MenuRequest={customer:c.n,vehicle:av[0]};}render();};if(!expanded.has(c.n))continue;
-  const body=document.createElement('div');body.className='v33-body';el.append(body);account166(body,c,canLeave,!!form||pending.some(x=>x.c===c.n),v133OpenStatementDialog);const accounts=v102Accounts(c,vehicles,!!(v71Opening(c,'')||vehicleRows(c,'').length||pending.some(x=>x.c===c.n&&!x.v)));const focusState=v102Focus.get(key),selected=focusState?.customer===c.n&&accounts.includes(focusState.vehicle)?focusState.vehicle:(accounts.length===1&&!v133VehiclePickerAfterSave.has(c.n)?accounts[0]:null);
+  const body=document.createElement('div');body.className='v33-body';el.append(body);account166(body,c,v133OpenStatementDialog);const accounts=v102Accounts(c,vehicles,!!(v71Opening(c,'')||vehicleRows(c,'').length||pending.some(x=>x.c===c.n&&!x.v)));const focusState=v102Focus.get(key),selected=focusState?.customer===c.n&&accounts.includes(focusState.vehicle)?focusState.vehicle:(accounts.length===1&&!v133VehiclePickerAfterSave.has(c.n)?accounts[0]:null);
  const actions=document.createElement('div');actions.className='v33-actions v102actions';actions.dataset.customerRef=c.ref||'';actions.dataset.vehicle=selected||'';actions.innerHTML='<button class="alt">Add Vehicle / گاڑی شامل کریں</button><button class="v33-credit">Credit Sale / ادھار</button><button class="v33-pay">Recovery / وصولی</button><button class="alt">Edit / ترمیم</button><button class="alt">Statement / کھاتہ</button><button class="alt v37-danger">Delete / حذف کریں</button>';
  if(selected!==null&&v133ActionDialog.open&&v133ActionDialog.dataset.customerRef===(c.ref||'')&&v133ActionDialog.dataset.vehicle===selected)v133OpenActionDialog(actions,c.n,selected);const [av,ac,ap,ae,ast,adel]=actions.children;const inactive=selected!==null&&(c.inactiveVehicles||[]).includes(selected);av.disabled=!!c.archived||d.closed||d.v37Deleted;ac.disabled=!!c.archived||inactive||d.closed||selected===null;ap.disabled=!!c.archived||d.closed||selected===null;ac.onclick=()=>openEntry(c,selected,'credit');ap.onclick=()=>openEntry(c,selected,'pay');av.onclick=()=>{if(!canLeave())return;discardInline();v95AddVehicle(body,c,done);const box=body.querySelector('.v95-add');if(box){v102CaptureInline(box);box.querySelector('#v35VehicleNumber')?.focus({preventScroll:true});box.scrollIntoView({block:'nearest'});}};
  ae.onclick=()=>{if(!canLeave())return;discardInline();if(selected===null||selected===''){v62Edit(el,c,done);const box=el.querySelector('.v62-edit,.v35-inline');if(box)v102CaptureInline(box);}else void v71EditVehicle(c,selected);};ast.onclick=()=>requestAnimationFrame(()=>v133OpenStatementDialog(c,selected===null?'*':selected));adel.disabled=!v37Owner();adel.textContent=selected!==null&&selected!==''?'Delete Vehicle / حذف گاڑی':'Delete Customer / حذف گاہک';adel.onclick=()=>{if(!canLeave())return;discardInline();if(selected===null||selected==='')v62Delete(el,c,done);else void v129DeleteOpeningOnlyVehicle(body,c,selected,done);};if(v37Owner()){const ar=document.createElement('button');ar.className='alt v102archive';ar.textContent=c.archived?'Reactivate':'Archive';ar.onclick=()=>{if(canLeave())v48Archive(c,done)};actions.append(ar);}
@@ -1817,10 +1817,10 @@ function render(){if(!root.isConnected)return;const pending=v33PendingRows(),q=s
  const input=box.querySelector('input'),account=box.querySelector('select'),[cancel,save]=box.querySelectorAll('button'),message=box.querySelector('small');
  if(form.kind==='credit'&&v37Owner()){
  box.querySelector('.v102amount').insertAdjacentHTML('afterend',adjFields());
- box.querySelector('#adjOn').checked=!!form.adjOn;box.querySelector('#adjKind').value=form.adjKind||'full';box.querySelector('#adjValue').value=form.adjRaw||'';
+ box.querySelector('#adjOn').checked=!!form.adjOn&&form.adjKind!=='partial';
  }
  function preview(){if(!form||form.queued)return;form.amount=input.value;form.details=box.querySelector('.v74-details').value;if(account){form.account=account.value;const g=box.querySelector('.v85-recipient');g.hidden=!v85SpecialAccount(form.account);g.querySelector('label').textContent=v85RecipientLabel(form.account);form.recipient=g.querySelector('input').value;form.reference=box.querySelector('.v85-reference').value;}const adjusted=adjRead(box,form.amount);
- if(box.querySelector('#adjOn')){form.adjOn=box.querySelector('#adjOn').checked;form.adjKind=box.querySelector('#adjKind').value;form.adjRaw=box.querySelector('#adjValue').value;form.adjustment=adjusted}
+ form.adjOn=!!box.querySelector('#adjOn')?.checked;delete form.adjKind;delete form.adjRaw;form.adjustment=adjusted;
  let valid=v33ValidAmount(form.amount)&&adjusted!==null;try{if(account)v85RecoveryInfo(form.account,form.recipient,form.reference)}catch{valid=false;}box.querySelector('.v33-total b').textContent=fmt(daily.b+(valid?(form.kind==='credit'?1:-1)*Number(form.amount)-adjusted:0));save.disabled=!valid||d.closed||d.v37Deleted||saving||p.length>0;draftIndicator();}
  box.addEventListener('input',preview);box.addEventListener('change',preview);box.addEventListener('focusout',e=>{if(!e.target.matches('input,select,textarea')||!form||form.queued)return;preview();if(persist())v50Notice('Draft saved locally — not yet verified in Firebase');else v50Notice('Draft could not be retained; keep this entry open.',true);});cancel.onclick=()=>{if(!saving&&!form?.queued){clearForm();render();}};
  if(form.queued){for(const x of box.querySelectorAll('input,select'))x.disabled=true;cancel.disabled=true;save.textContent='Verify Save';message.textContent='Verification pending — do not re-enter';save.onclick=async()=>{await v32FlushEntries();render();};continue;}
@@ -2347,23 +2347,15 @@ function adjEvents(rows){
  return rows.flatMap(x=>[x,...(x.fuelAdjustments||[]).map(r=>({...r,t:r.d===x.d?x.t:r.t,k:'adjustment',c:x.c,v:x.v||'',details:adjTitle+' · '+fmt(r.a)+(r.note&&r.note!==adjTitle?' · '+r.note:''),source:x.ref}))]).sort((a,b)=>a.d.localeCompare(b.d)||n(a.t)-n(b.t));
 }
 function adjFields(){
- return v37Owner()?'<div class="adj158"><label><input type="checkbox" id="adjOn"> '+adjTitle+'</label><div hidden id="adjOptions"><select aria-label="Adjustment type" id="adjKind"><option value="full">Full Adjustment</option><option value="partial">Partial Adjustment</option></select><label>Adjustment Amount<input id="adjValue" type="number" min="0.01" step="0.01" inputmode="decimal"></label><output aria-live="polite"></output></div></div>':'';
+ return v37Owner()?'<div class="adj158"><label><input type="checkbox" autocomplete="off" id="adjOn"> Adjust Against Fuel Supply</label></div>':'';
 }
 function adjRead(root,raw){
- const on=root.querySelector('#adjOn');
- if(!on)return 0;
- const panel=root.querySelector('#adjOptions'),field=root.querySelector('#adjValue'),full=root.querySelector('#adjKind').value==='full';
- panel.hidden=!on.checked;
- if(!on.checked){field.value='';return 0}
- field.readOnly=full;
- if(full)field.value=raw;
- const a=Number(field.value),ok=v37Owner()&&v33ValidAmount(raw)&&v33ValidAmount(field.value)&&(full?a===Number(raw):a<Number(raw));
- panel.querySelector('output').textContent=ok?'Remaining on sale: Rs. '+fmt(f(Number(raw)-a)):(full?'Enter a valid sale amount':'Enter an amount above zero and below the sale amount');
- return ok?a:null;
+ if(!root.querySelector('#adjOn')?.checked)return 0;
+ return v37Owner()&&v33ValidAmount(raw)?Number(raw):null;
 }
 function adjAttach(x,value,note){
  if(value===0)return x;
- if(!v37Owner()||x.k!=='credit'||!v33ValidAmount(value)||value>x.a)throw Error('Invalid adjustment');
+ if(!v37Owner()||x.k!=='credit'||!v33ValidAmount(value)||value!==x.a)throw Error('Invalid adjustment');
  x.fuelAdjustments=[{a:value,d:x.d,t:x.t+1,ref:refNo(),note:note||'',by:v32User()}];return x;
 }
 function adjMark(el,x){
@@ -2372,18 +2364,14 @@ function adjMark(el,x){
  mark.textContent=(v132SupplyUsed(m.lg,x.ref)>=n(x.a)?'✓ Adjusted':'Partially Adjusted')+' · '+fmt(adjSum(x));el.append(mark);
 }
 function adjNote(ledger,date){
- const lines=[];
- for(const x of ledger)for(const r of x.fuelAdjustments||[])if(r.d===date){
- const customer=m.cu.find(c=>c.n===x.c);
- lines.push('<div><b>'+escV(x.c+(x.v?' / '+x.v:''))+'</b> · Sale '+escV(x.d)+' · Rs. '+fmt(x.a)+' · Adjusted Rs. '+fmt(r.a)+' · Customer outstanding Rs. '+(customer?fmt(v74Totals(customer,'*',date).b):'—')+'</div>');
- }
- return lines.length?'<aside class="adj158"><b>'+adjTitle+'</b>'+lines.join('')+'</aside>':'';
+ let total=0;
+ for(const x of ledger)if(x.k==='credit')for(const r of x.fuelAdjustments||[])if(r.d===date)total+=n(r.a);
+ return total?'<aside class="adj158 daily168"><b>Fuel Supply Adjusted</b><strong>Rs. '+fmt(f(total))+'</strong></aside>':'';
 }
 function adjStatementActions(el,x,customer){
  if(x.k!=='credit')return;
  adjMark(el,x);
- if(!x.ref||!v37Owner()||v124View()||v132SupplyUsed(m.lg,x.ref)>=x.a)return;
- const b=document.createElement('button');b.type='button';b.textContent='Adjust';b.className='alt';b.onclick=()=>void v132OpenSupplyAdjust(customer,x);el.append(b);
+
 }
 const v45Modes=[['v45dr','Customer DR / CR','کھاتہ'],['v45cr','Customer Recovery','وصولی'],['v45move','Cash Movement','کیش'],['v45safe','Safe In','محفوظ'],['v45report','Cash Flow Statement','رپورٹ']];groups.cash.title='Cash Handling';groups.cash.modes.unshift(...v45Modes);workNames.accounts='Cash Handling';for(const list of [rootTabs])for(const x of list)if(x[0]==='accounts')x[2]='Cash Handling';v7Names.accounts[0]='Cash Handling';
 const v45OpenTask=openTask;openTask=function(kind,sub){if(v45Modes.some(x=>x[0]===kind)){if(role()!=='staff')openGroup('cash',kind);return}return v45OpenTask(kind,sub)};
@@ -2523,7 +2511,7 @@ document.addEventListener('focusout',event=>{
 function v45Print(){const z=v45Summary(),win=open('','_blank');if(!win)return alert('Allow pop-ups to print');win.document.write('<html><head><title>Cash Flow Statement</title><style>@page{size:A4;margin:10mm}body{font:13px Arial}table{width:100%;border-collapse:collapse}td,th{border:1px solid #999;padding:6px}.ln{display:flex;justify-content:space-between;margin:8px 0}</style></head><body>'+DP_PRINT_HEADER+'<h2>Daily Cash Flow Statement — '+escV(d.date)+'</h2>'+v45Table(z)+'<p>'+(v37Pending()||!v45HistoryReady?'Unverified / pending sync — confirmed totals only. ':'')+(v45Done(d,z)?'Working Completed':'Working In Progress')+'</p></body></html>');win.document.close();setTimeout(()=>win.print(),100)}
 const v45Render=renderGroup;renderGroup=function(w){if(w.group!=='cash'||!v45Modes.some(x=>x[0]===w.mode)||role()==='staff'){v45Render(w);return}const mode=w.mode,tabMode=mode==='v45cr'?'v45dr':mode;const tabs=[['v45move','Cash Movement'],['v45report','Cash Flow Statement'],['v45dr','Customer Credit / Recovery'],['v45safe','Safe In']];let form=epDate()+'<div id="v45Summary" class="v141-summary-placeholder" aria-hidden="true"></div><div class="v45tabs" id="v128CashTabs">'+tabs.map(([k,l])=>'<button class="alt '+(tabMode===k?'selected':'')+'" data-v45mode="'+k+'" aria-pressed="'+(tabMode===k)+'">'+l+'</button>').join('')+'</div><section id="v128CashPanel" aria-labelledby="v128CashTitle"><h1 id="v128CashTitle">'+tabs.find(([key])=>key===tabMode)[1]+'</h1>';if(mode==='v45dr'||mode==='v45cr')form+=v45CustomerForm(mode);else if(mode==='v45move')form+=v45MovementForm();else if(mode==='v45safe')form+='<div class="v128-cash-totals"><div>Safe In<strong id="v45Safe"></strong></div><div>Next Day Opening<strong id="v128NextOpening"></strong></div></div><label class="v128-cash-complete"><input type="checkbox" id="v45Complete"> Working Completed</label>';else form+='<div class="v128-cash-fields">'+epRow('Statement date',epInput('v128StatementDate',d.date,'date'))+'</div><div id="v45Report"></div>'+v128CashActions('<button id="v45Print" class="gold">Print / Save PDF</button>',false);if(mode==='v45safe')form+=v128CashActions('',false);form+='</section><details><summary>Accounts & other statements</summary>'+epSelect('v45Extra',[['','Choose'],['accounts','Bank / Wallet Accounts'],['bank','Bank Statement'],['expenses','Expense Statement'],['count','Cash Count'],['cash','Cash Transaction Detail']])+'</details>';showEntry('Cash Handling',form);epBindDate(()=>{});const statementDate=$('#v128StatementDate');if(statementDate)statementDate.onchange=()=>{if(statementDate.value&&statementDate.value!==d.date)workDateChange(statementDate.value)};entryPage.querySelectorAll('[data-v45mode]').forEach(b=>b.onclick=()=>{if(b.dataset.v45mode!==tabMode)openGroup('cash',b.dataset.v45mode==='v45dr'?'v45cr':b.dataset.v45mode)});$('#v45Extra').onchange=()=>{if($('#v45Extra').value)openGroup('cash',$('#v45Extra').value)};if(mode==='v45dr'||mode==='v45cr'){const vehicles=()=>{const c=m.cu[Number($('#epCustomer').value)],vs=$('#epCustomer').value!==''&&c?v33Vehicles(c).filter(v=>mode==='v45cr'||!(c.inactiveVehicles||[]).includes(v)):[];const el=$('#epVehicle');el.innerHTML=(vs.length?'<option value="__choose">Select account / vehicle</option>':'')+'<option value="">Customer Account</option>'+vs.map(v=>'<option value="'+escV(v)+'">'+escV(v)+'</option>').join('');el.value=vs.length?'__choose':'';v45Validate()};$('#epCustomer').onchange=vehicles;const customerType=$('#v45CustomerType');customerType.onchange=()=>{const next=customerType.value;customerType.value=mode;if(next!==mode)openGroup('cash',next)};vehicles();if(mode==='v45cr'){v45BindAccount();$('#v128RecoveryHead').onchange=()=>v128SyncRecoveryHead();v128SyncRecoveryHead()}}if(mode==='v45move')v79BindMovement();const cancel=$('#v128MovementCancel');if(cancel)cancel.onclick=()=>void v128CancelCash();$('#v128MovementClose').onclick=()=>void v128CloseWithDraft();if($('#epSave')){entryPage.querySelectorAll('input,select,textarea').forEach(el=>{el.addEventListener('input',v45Validate);el.addEventListener('change',v45Validate)});$('#epSave').onclick=()=>v45EntrySave(w);v45Validate()}if($('#v45Print'))$('#v45Print').onclick=v45Print;if($('#v45Complete'))$('#v45Complete').onchange=()=>{const checked=$('#v45Complete').checked;epSave(()=>{if(v37Pending()||!v45HistoryReady)throw Error('Wait for verified sync');d.v45Completed=checked?v45Signature(d):null},()=>v45Update())};v45Refresh();polishEntry()};
 const v45AutoComplete=v42Complete;v42Complete=function(w){return w?.mode==='v45move'?!!v45Validate():w?.mode.startsWith('v45')?!!v45Validate():v45AutoComplete(w)};
-const v45AfterSave=v4AfterSave;v4AfterSave=function(w,after){if(w.group==='cash'&&v45Modes.some(x=>x[0]===w.mode)){v32Write(v32DraftKey(w),null);groupDrafts.delete(draftKey(w.group,w.date,w.mode));w.fields=[];w.dirty=false;for(const id of ['epAmount','epName','v79Reference','v79Details','v85Recipient','v85Reference']){const el=$('#'+id);if(el)el.value='';}if(w.mode==='v45dr'&&$('#adjOn')){$('#adjOn').checked=false;$('#adjKind').value='full';$('#adjValue').value=''}if(after)after();v45Validate();w.baseline=JSON.stringify(fieldState(entryPage));return}v45AfterSave(w,after)};
+const v45AfterSave=v4AfterSave;v4AfterSave=function(w,after){if(w.group==='cash'&&v45Modes.some(x=>x[0]===w.mode)){v32Write(v32DraftKey(w),null);groupDrafts.delete(draftKey(w.group,w.date,w.mode));w.fields=[];w.dirty=false;for(const id of ['epAmount','epName','v79Reference','v79Details','v85Recipient','v85Reference']){const el=$('#'+id);if(el)el.value='';}if(w.mode==='v45dr'&&$('#adjOn')){$('#adjOn').checked=false}if(after)after();v45Validate();w.baseline=JSON.stringify(fieldState(entryPage));return}v45AfterSave(w,after)};
 // Keep the selected mode and dependent fields in restored drafts.
 const v45Restore=restoreFields;restoreFields=function(w){v45Restore(w);if(w.group==='cash'&&w.mode.startsWith('v45')){const customerType=$('#v45CustomerType');if(customerType)customerType.value=w.mode;if(w.mode==='v45move'&&$('#v79Dir')){const fields=new Map(v32Read(v32DraftKey(w))?.fields||w.fields||[]);if(fields.has('epName')||fields.has('v79Details'))$('#v79Reference').value=[...new Set(['epName','v79Reference','v79Details'].map(id=>fields.get(id)).filter(Boolean))].join(' · ');if(fields.size&&!fields.has('v79Dir')){const k=fields.get('v45Kind'),a=savedAccounts().find(x=>x.id===fields.get('epAccount'));$('#v79Dir').value=['in','withdraw','sale'].includes(k)?'in':'out';$('#v79Channel').value=['deposit','withdraw','sale'].includes(k)?(a&&v79Wallet(a)?'wallet':'bank'):'cash'}v79MovementUpdate();for(const id of ['v45Kind','epAccount','v128MovementType']){const el=$('#'+id),val=fields.get(id);if(el&&Array.from(el.options).some(o=>o.value===val))el.value=val}}$('#v45Kind')?.onchange?.();if(w.mode==='v45cr'){
  const fields=new Map(v32Read(v32DraftKey(w))?.fields||w.fields||[]);
@@ -4002,10 +3990,7 @@ function v128TodayActions(cell,customer,entry){
  const toggle=document.createElement('summary');toggle.textContent='⋯';toggle.setAttribute('aria-label','Transaction actions');
  const menu=document.createElement('div');
  menu.append(make('Edit',()=>{details.open=false;edit()}),make('Delete',()=>{details.open=false;remove()}));menu.lastChild.classList.add('v37-danger');
- if(entry.k==='credit'&&entry.ref&&v132SupplyUsed(m.lg,entry.ref)<entry.a){
- const adjust=()=>{details.open=false;void v132OpenSupplyAdjust(customer,entry)};
- desktop.append(make('Adjust',adjust));menu.append(make('Adjust',adjust));menu.lastChild.title=adjTitle;
- }
+
  details.append(toggle,menu);cell.append(desktop,details);
  if(menu.showPopover){
   menu.popover='auto';
@@ -4020,71 +4005,11 @@ function v128TodayActions(cell,customer,entry){
   menu.ontoggle=()=>{if(!menu.matches(':popover-open'))details.open=false};
  }
 }
-function plan165(meta,end){
- if(!v98ValidDate(end))throw Error('Invalid system date');
- const start='2026-11-24', matches=meta.cu.filter(c=>c.n.trim().replace(/\s+/g,' ').toUpperCase()==='WALEED SB');
- if(matches.length!==1||matches[0].archived)throw Error('Unique active WALEED SB account required.');
- const c=matches[0], rows=meta.lg.filter(x=>x.c===c.n);
- const dates=new Set([end]),counts=new Map();
- for(const x of meta.lg)counts.set(x.ref,(counts.get(x.ref)||0)+1);
- for(const x of rows){
-  if(!v98ValidDate(x.d)||!['credit','pay'].includes(x.k)||!Number.isFinite(Number(x.a))||Number(x.a)<0)throw Error('Review ledger data first.');
-  dates.add(x.d);
-  for(const r of x.fuelAdjustments||[]){
-   if(!v98ValidDate(r.d)||!(Number(r.a)>0))throw Error('Review existing adjustments.');
-   dates.add(r.d);
-  }
- }
- const vs=[...new Set(['',...rows.map(x=>x.v||''),...v71Alloc(c).map(x=>x.v)])];
- for(const v of vs){const dt=v127OpeningDate(c,v)||c.createdBusinessDate;if(dt)dates.add(dt)}
- const days=[...dates].filter(day=>day>=start).sort(),room=new Map();
- const total=days.map(()=>0);
- for(const v of vs){
-  const own=rows.filter(x=>(x.v||'')===v);
-  room.set(v,days.map((day,i)=>{const b=v132BalanceAt(c,v,day,own);total[i]=f(total[i]+b);return b}));
- }
- const before=total[days.indexOf(end)],items=[];let available=before;
- const sales=rows.filter(x=>x.k==='credit'&&x.d>=start&&x.d<=end).sort((a,b)=>b.d.localeCompare(a.d)||n(b.t)-n(a.t));
- // Allocate residual debt to newest sales first. Protect this vehicle’s later balances and the current net account balance.
- for(const x of sales){
-  const v=x.v||'',i=days.indexOf(x.d),limit=room.get(v);
-  if(!x.ref||counts.get(x.ref)!==1)throw Error('Missing or duplicate sale reference on '+x.d);
-  const opening=v127OpeningDate(c,v)||c.createdBusinessDate||'';
-  if(opening&&x.d<opening)throw Error('Sale before opening date. Review '+x.d);
-  let a=f(n(x.a)-v132SupplyUsed(meta.lg,x.ref));
-  for(let j=i;j<days.length;j++)a=Math.min(a,limit[j],available);
-  if(a<=0)continue;
-  if(!v33ValidAmount(a))throw Error('Review amount on '+x.d);
-  available=f(available-a);for(let j=i;j<days.length;j++)limit[j]=f(limit[j]-a);
-  items.push({ref:x.ref,d:x.d,v,sale:n(x.a),a});
- }
- const amount=f(items.reduce((s,x)=>s+x.a,0));
- return {name:c.n,start,end,before,amount,after:f(before-amount),items:items.reverse()};
-}
-function account166(body,c,canLeave,hasDraft,showStatement){
+function account166(body,c,showStatement){
  if(!/^WALEED\s+SB$/i.test(c.n.trim())||c.archived||!v37Owner())return;
  const box=document.createElement('section');box.className='wa166';
- box.innerHTML='<strong>Adjustment Against Fuel Supply</strong><button class="alt" type="button">All Vehicles Statement</button><div></div><button type="button">Mark &amp; Process</button><small role="status"></small>';
- body.append(box);
- const [stmt,go]=box.querySelectorAll('button'),status=box.querySelector('small'),info=box.querySelector('div');
- stmt.onclick=()=>showStatement(c,'*');
- if(v124View()){go.remove();return}
- try{
-  const p=plan165(m,today());
-  if(p.before!==v74Totals(c,'*',p.end).b)throw Error('Balances differ. Review opening dates.');
-  const original=JSON.stringify([c,m.lg.filter(x=>x.c===c.n)]);
-  info.textContent=dfmt(p.start)+' – '+dfmt(p.end)+' · All vehicles & cash khata · Outstanding Rs. '+fmt(p.before)+' · '+p.items.length+' sales · Remaining Rs. '+fmt(p.after);
-  go.textContent='Mark & Process · Rs. '+fmt(p.amount);
-  go.disabled=!p.items.length||hasDraft;
-  status.textContent=hasDraft?'Save or cancel pending entries first.':!p.items.length?'No eligible sales.':p.after?'Only eligible credit sales will be adjusted. Opening balance is not posted.':'Original sale dates · Owner PIN required';
-  go.onclick=async()=>{
-   if(go.disabled||!canLeave())return;
-   go.disabled=true;status.textContent='Verifying account…';
-   try{await bulk165(p,JSON.parse(original),status)}
-   catch(e){status.textContent=e.message;v50Notice(e.message,true)}
-   finally{go.disabled=status.textContent.startsWith('Saved.')}
-  };
- }catch(e){go.disabled=true;status.textContent=e.message}
+ const stmt=document.createElement('button');stmt.type='button';stmt.className='alt';stmt.textContent='All Vehicles Statement';
+ stmt.onclick=()=>showStatement(c,'*');box.append(stmt);body.append(box);
 }
 function statement166(c,v,from,to){
  const prev=new Date(from+'T00:00:00Z');prev.setUTCDate(prev.getUTCDate()-1);
@@ -4109,46 +4034,7 @@ function statement166(c,v,from,to){
  return {rows,data,opening,summary,dr:f(dr),cr:totalCR,closing:balance,ok:balance===v74Totals(c,v,to).b};
 }
 
-async function bulk165(expected,original,status){
-  v62Check();
-  const mr=doc(db,'meta','main'),base=(await getDocFromServer(mr)).data();
-  v37CheckMeta(base);v62Check();
-  const p=plan165(base,today());
-  const snapshot=data=>[data.cu.filter(x=>x.n===p.name),data.lg.filter(x=>x.c===p.name)];
-  const days=[...new Set(p.items.map(x=>x.d))];
-  const checkDays=snaps=>{const bad=snaps.filter(s=>!s.exists()||s.data().closed||s.data().v37Deleted).map(s=>s.id);if(bad.length)throw Error('Closed, missing or deleted dates: '+bad.join(', ')+'. No changes made.')};
-  if(!v37Equal(expected,p)||!v37Equal(original,[base.cu.find(x=>x.n===p.name),base.lg.filter(x=>x.c===p.name)]))throw Error('Ledger changed. Refresh the account.');
-  if(!p.items.length||p.items.length>490)throw Error('Check eligible sale count (1–490).');
-  const refs=days.map(day=>doc(db,'days',day));
-  checkDays(await Promise.all(refs.map(r=>getDocFromServer(r))));
-  let committed=false;
-  try{
-    v62Check();status.textContent='Owner PIN required';
-await v37Pin();v62Check();
-    const batch=crypto.randomUUID(),user=v32User(),stamp=Date.now();
-    const changes=new Map(p.items.map(x=>[x.ref,{a:x.a,d:x.d,t:stamp,by:user,ref:'DP-'+x.d.replaceAll('-','')+'-'+crypto.randomUUID(),note:adjTitle,batchId:batch}]));
-    bankBusy=v37Busy=true;
-    try{
-     await runTransaction(db,async tx=>{
-      const [ms,...snaps]=await Promise.all([tx.get(mr),...refs.map(r=>tx.get(r))]);
-      const meta=ms.data();v37CheckMeta(meta);checkDays(snaps);
-      if(v124View()||user!==v32User()||today()!==p.end||!v37Equal(snapshot(base),snapshot(meta))||!v37Equal(plan165(meta,p.end),p))throw Error('Ledger or session changed. Refresh the account.');
-      const lg=meta.lg.map(x=>{
-       const item=changes.get(x.ref);if(!item)return x;
-       const next={...x,fuelAdjustments:[...(x.fuelAdjustments||[]),item]};
-       v57Audit(tx,x.d,'customer fuel supply adjustment · '+batch,x,next);return next;
-      });
-      tx.update(mr,{lg});
-     });
-     committed=true;
-     const fresh=(await getDocFromServer(mr)).data();
-     if(!p.items.every(x=>fresh.lg.some(r=>r.ref===x.ref&&r.fuelAdjustments?.some(a=>a.ref===changes.get(x.ref).ref&&a.d===x.d&&a.a===x.a))))throw Error('Verification pending');
-     m=fresh;
-     if(v74Totals(fresh.cu.find(c=>c.n===p.name),'*',p.end).b!==p.after)throw Error('Balance changed');
-    }finally{bankBusy=v37Busy=false}
-    try{v57Refresh()}catch{throw Error('Refresh failed')}v50Notice('WALEED SB · '+p.items.length+' adjustments verified · Rs. '+fmt(p.amount)+' · Closing Rs. '+fmt(p.after));
-   }catch(e){throw committed?Error('Saved. Refresh to verify before retrying.'):e}
-}
+
 function v96Today(host,c=null,v='*'){
  const rows=(m.lg||[]).filter(x=>x.d===d.date&&(!c||x.c===c.n)&&(v==='*'||(x.v||'')===v)).sort((a,b)=>n(a.t)-n(b.t));
  const dr=rows.filter(x=>x.k==='credit').reduce((a,x)=>a+n(x.a),0),cr=rows.filter(x=>x.k==='pay').reduce((a,x)=>a+n(x.a),0),net=dr-cr;
@@ -4824,24 +4710,6 @@ function v132BalanceAt(customer,vehicle,date,ledger){
  return f(opening+rows.filter(x=>x.k==='credit').reduce((a,x)=>a+n(x.a),0)-rows.reduce((a,x)=>a+adjSum(x,date),0)-rows.filter(x=>x.k!=='credit').reduce((a,x)=>a+n(x.a),0));
 }
 function v132SupplyUsed(ledger,creditRef){return f(adjSum((ledger||[]).find(x=>x.ref===creditRef)||{})+(ledger||[]).filter(x=>x.k==='pay'&&x.v128RecoveryHead==='supply'&&x.settlesRef===creditRef).reduce((a,x)=>a+n(x.a),0))}
-async function v132OpenSupplyAdjust(customer,credit){
- if(!v37Owner()||v124View())return v50Notice('Owner access and Input mode are required.',true);
- try{v37Ready();v62Check();if(!navigator.onLine)throw Error('Internet connection is required to verify this adjustment.');if(!credit?.ref||!m.lg?.some(x=>v37Equal(x,credit)))throw Error('Credit sale changed; refresh the customer ledger.');
- const old=document.getElementById('v132SupplyDialog');old?.remove();const dialog=document.createElement('dialog');dialog.id='v132SupplyDialog';dialog.setAttribute('aria-label','Reconcile selected customer credit sale with fuel supply');const form=document.createElement('form');form.method='dialog';form.innerHTML='<h3>Adjustment Against Fuel Supply</h3><p class="v132-note"><b>Selected customer/account:</b> '+escV(customer.n)+' · '+escV(credit.v||'Customer Account')+'<br><b>Selected credit sale:</b> '+escV(dfmt(credit.d))+' · Rs. '+escV(fmt(credit.a))+'<br>This applies only to the selected customer and credit sale. It reduces receivable without changing cash or bank.</p><label>Adjustment amount<input name="amount" type="number" min="0.01" step="0.01" required></label><label>Adjustment date<input name="date" type="date" required value="'+escV(d.date)+'" min="'+escV(credit.d)+'" max="'+escV(today())+'"></label><label>Remarks (optional)<input name="reference" maxlength="180"></label><small class="v132-status" role="status"></small><div class="v132-actions"><button type="button" class="alt" data-cancel>Cancel</button><button type="submit" class="gold">Confirm Adjustment</button></div>';dialog.append(form);document.body.append(dialog);
- const amount=form.elements.namedItem('amount'),date=form.elements.namedItem('date'),status=form.querySelector('.v132-status'),save=form.querySelector('[type=submit]');
- const refreshPreview=()=>{const balance=v132BalanceAt(customer,credit.v||'',date.value,m.lg||[]),available=Math.max(0,n(credit.a)-v132SupplyUsed(m.lg||[],credit.ref)),suggested=Math.min(balance,available);amount.value=suggested>0?String(suggested):'';status.textContent='Balance on adjustment date: Rs. '+fmt(balance)+' · Remaining against this sale: Rs. '+fmt(available);save.disabled=!(balance>0&&suggested>0)};
- date.addEventListener('change',refreshPreview);form.querySelector('[data-cancel]').onclick=()=>dialog.close();refreshPreview();dialog.addEventListener('close',()=>dialog.remove(),{once:true});dialog.showModal();
- form.onsubmit=async e=>{e.preventDefault();if(save.disabled||bankBusy)return;save.disabled=true;for(const el of form.elements)el.disabled=true;try{
- const adjDate=date.value,refText=form.elements.namedItem('reference').value.trim(),raw=amount.value.trim(),value=Number(raw);if(!v98ValidDate(adjDate)||adjDate<credit.d||adjDate>today()||!v33ValidAmount(raw))throw Error('Choose a valid adjustment date on or after the credit sale.');
- await v37Pin();v37Ready();bankBusy=v37Busy=true;const mr=doc(db,'meta','main'),dr=doc(db,'days',adjDate);let committed;
- try{await runTransaction(db,async tx=>{const [ms,ds]=await Promise.all([tx.get(mr),tx.get(dr)]),meta=ms.data(),ledger=meta?.lg||[];v37CheckMeta(meta);const sale=ledger.find(x=>x.ref===credit.ref);if(!sale||!v37Equal(sale,credit)||sale.k!=='credit'||sale.c!==customer.n)throw Error('Original credit sale changed; no adjustment saved.');const target=meta.cu?.find(x=>x.n===customer.n);if(!target||target.archived)throw Error('Customer unavailable.');const day=ds.exists()?ds.data():null;if(day?.closed||day?.v37Deleted)throw Error('Adjustment date is closed or deleted; reopen it first.');const balance=v132BalanceAt(target,sale.v||'',adjDate,ledger),available=Math.max(0,n(sale.a)-v132SupplyUsed(ledger,sale.ref));if(value>balance||value>available)throw Error('Amount exceeds the current balance or remaining credit-sale amount. Review the updated balance.');const item={a:value,d:adjDate,t:Date.now(),note:refText,by:v32User(),ref:refNo()};
- committed={...sale,fuelAdjustments:[...(sale.fuelAdjustments||[]),item]};
- tx.update(mr,{lg:ledger.map(x=>x===sale?committed:x)});
- v57Audit(tx,adjDate,'customer fuel supply adjustment',sale,committed)});}finally{bankBusy=v37Busy=false;}
- const verified=(await getDocFromServer(mr)).data();if(!verified?.lg?.some(x=>v37Equal(x,committed)))throw Error('Save could not be verified. Refresh and inspect the ledger before retrying.');m=verified;dialog.close();document.getElementById('v136StatementDialog')?.close();v57Refresh();v50Notice('Fuel supply adjustment saved and verified. Cash and bank balances are unchanged.');
- }catch(err){status.textContent=err.message;v50Notice(err.message,true);for(const el of form.elements)el.disabled=false;refreshPreview()}}
- }catch(err){v50Notice(err.message,true)}
-}
 
 const v132LedgerBase=v70Ledger;
 v70Ledger=function(host,customer,vehicle,totals){
@@ -4850,8 +4718,7 @@ v70Ledger=function(host,customer,vehicle,totals){
  const body=host.querySelector('.v70-ledger tbody');if(!body)return;
  rows.forEach((row,index)=>{const entry=row.entry,tr=body.rows[index];if(!entry||!tr)return;
  if(entry.k==='pay'&&entry.v128RecoveryHead==='supply'&&tr.cells[1])tr.cells[1].firstChild.textContent='Fuel Supply Adjustment'+(entry.v?' · '+entry.v:'');
- adjMark(tr.cells[1],entry);if(!entry.ref||v132SupplyUsed(m.lg,entry.ref)>=entry.a)return;if(entry.k!=='credit'||!v37Owner())return;
- const button=document.createElement('button');button.type='button';button.className='alt v132-supply-adjust';button.textContent='Adjust against Fuel Supply';button.title='Reduce customer receivable without changing cash or bank';button.onclick=()=>void v132OpenSupplyAdjust(customer,entry);tr.lastElementChild.append(button);
+ adjMark(tr.cells[1],entry);
  });
 };
 
@@ -6381,8 +6248,7 @@ document.head.append(v149ExpenseStyle);
 .adj158{grid-column:1/-1;min-width:0;background:var(--v6-soft,#edf5fa);padding:9px;border-radius:6px;margin:5px 0;font-size:13px;line-height:1.55;overflow-wrap:anywhere}
 .adj158 label{display:flex!important;align-items:center;gap:7px;flex-wrap:wrap;color:inherit}
 .adj158 input[type=checkbox]{width:18px!important;height:18px!important;min-height:0!important;flex:none}
-.adj158 #adjOptions[hidden]{display:none!important}
-.adj158 :is(select,input[type=number]){width:100%!important;min-width:0;margin:4px 0}
+.adj158.daily168{display:flex;justify-content:space-between;align-items:center;gap:4px;padding:4px 7px;white-space:nowrap;font-size:clamp(11px,3.15vw,13px);color:var(--v6-green,#176737);font-variant-numeric:tabular-nums}
 .adj158 output,.adjMark{display:block;font-weight:bold;color:var(--v6-green,#176737);white-space:normal;overflow-wrap:anywhere}
 #app .v128-today-desktop-actions{white-space:normal!important}
 #app .v128-today-ledger .v128-today-menu[open]>div{width:min(195px,65vw)!important}
@@ -6673,19 +6539,12 @@ html body #app #entryPage #v33Customers .v33-card>button.v33-summary[aria-expand
  #app .v128-today-menu[open]>div[popover]:not(:popover-open){display:none!important}
  #app .v128-today-menu[open]>div>button[data-act164]{width:100%!important;height:35px!important;min-width:0!important;margin:0!important;box-sizing:border-box!important}
  #app .wa166{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--v6-soft,#edf4fa);border:1px solid #aabfd0;border-radius:8px;padding:8px;margin-bottom:7px;font-size:12px}
- #app .wa166 div{flex-basis:100%}
+
  #app .wa166 button{width:auto!important;max-width:100%;white-space:normal!important;height:auto!important;min-height:34px!important;font-size:12px!important}
  #app .wa166 button:last-of-type{background:#166439!important;color:white!important}
  #v136StatementDialog :is(td,.v137-statement-card-title span,.v136-statement-ending){overflow-wrap:anywhere!important;white-space:normal!important;min-width:0}
  @media(max-width:410px){#app .v97today-summary .v109bulk{font-size:10px!important;padding-inline:4px!important;width:auto!important}}
- #bulk165{width:min(92vw,500px);max-height:90dvh;box-sizing:border-box;background:var(--v6-surface,#fff);color:var(--v6-text,#112b45);border:1px solid #abbfd0;border-radius:14px;padding:16px;overflow:auto;font-size:14px}
- #bulk165::backdrop{background:#10234588}
- #bulk165 h3{margin:0;font-size:17px}
- #bulk165 section{max-height:40dvh;overflow:auto;margin-bottom:12px}
- #bulk165 section div{border-bottom:1px solid #b5c8d5;padding:7px 0;overflow-wrap:anywhere}
- #bulk165 strong{display:block;color:#167148}
- #bulk165 footer{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
- #bulk165 footer button:last-child{background:#126437;color:white}
+
 }
 </style>
 <style>#v136StatementDialog .v137-statement-opening{flex-wrap:wrap;gap:5px}#v136StatementDialog .v137-statement-table tfoot td{font-weight:bold;background:var(--v6-soft,#e6f2ec)}</style></body></html>
