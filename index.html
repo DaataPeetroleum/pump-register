@@ -1312,7 +1312,7 @@ function v11StatementData(customers,ledger,from,to,customer='*',vehicle='*'){
   const ls=adjEvents(ledger).filter(x=>x.c===c.n&&(vehicle==='*'||(x.v||'')===vehicle)&&num(x.a)!==0&&typeof x.d==='string').sort((a,b)=>a.d.localeCompare(b.d)||num(a.t)-num(b.t));
   const opening=money((c.v127OpeningDates?.length?v127OpeningAt(c,vehicle,to):((!c.openingDate||c.openingDate<=to)?num(v71Opening(c,vehicle)):0))+ls.filter(x=>x.d<from).reduce((a,x)=>a+(x.k==='credit'?num(x.a):-num(x.a)),0));
   const period=ls.filter(x=>x.d>=from&&x.d<=to);let dr=0,cr=0,balance=opening;
-  for(const x of period){const debit=x.k==='credit'?num(x.a):0,credit=x.k==='credit'?0:num(x.a);dr+=debit;if(x.k!=='adjustment')cr+=credit;balance=money(balance+debit-credit);details.push({customer:c.n,date:x.d,vehicle:x.v||'Opening Balance',method:v128TransactionMode(x),ref:x.ref||'',dr:debit,cr:x.k==='adjustment'?0:credit,b:balance})}
+  for(const x of period){const debit=x.k==='credit'?num(x.a):0,credit=x.k==='credit'?0:num(x.a);dr+=debit;cr+=credit;balance=money(balance+debit-credit);details.push({customer:c.n,date:x.d,vehicle:x.v||'Opening Balance',method:v128TransactionMode(x),ref:x.ref||'',dr:debit,cr:credit,adjustment:x.k==='adjustment',b:balance})}
   rows.push({customer:c.n,mobile:c.mo||'',opening,dr:money(dr),cr:money(cr),b:money(balance)});
  }
  const totals={opening:0,dr:0,cr:0,b:0};for(const row of rows)for(const k of Object.keys(totals))totals[k]=money(totals[k]+row[k]);
@@ -1683,7 +1683,7 @@ const v33DraftId=()=>v32Key('inline',d.date,'customer');
 function v74Totals(c,v,date){const rows=vehicleRows(c,v).filter(x=>String(x.d)<=date),todayRows=rows.filter(x=>x.d===date),dr=todayRows.filter(x=>x.k==='credit').reduce((a,x)=>a+n(x.a),0),cr=todayRows.filter(x=>x.k==='pay').reduce((a,x)=>a+n(x.a),0),opening=c.v127OpeningDates?.length?v127OpeningAt(c,v,date):c.openingDate&&c.openingDate>date?0:v71Opening(c,v);return {dr,cr,b:f(opening+rows.reduce((a,x)=>a+(x.k==='credit'?n(x.a)-adjSum(x,date):-n(x.a)),0))};}
 function v33PendingRows(){const prefix='dp32:'+v32User()+':entry:';return Object.keys(localStorage).filter(k=>k.startsWith(prefix)).flatMap(k=>v32Read(k)?.inline?[v32Read(k).inline]:[])}
 function v33ValidAmount(s){const a=Number(s);return /^\d+(\.\d{1,2})?$/.test(String(s).trim())&&Number.isFinite(a)&&a>0}
-function v33Print(c,v){const list=c?[c]:m.cu;const rows=list.map(x=>{const z=vehicleTotals(x,c?v:'*');return [escV(x.n),c?escV(v==='*'?'All vehicles':v||'Opening Balance'):v33Vehicles(x).length,fmt(z.opening),fmt(z.dr),fmt(z.cr),fmt(z.b)]});const totals=list.reduce((a,x)=>{const z=vehicleTotals(x,c?v:'*');for(const k of Object.keys(a))a[k]+=z[k];return a},{opening:0,dr:0,cr:0,b:0});let body=rTbl(['Customer',c?'Vehicle':'Vehicles','Opening','Credit Sale','Recovery','Balance'],rows,['Total','',fmt(totals.opening),fmt(totals.dr),fmt(totals.cr),fmt(totals.b)]);if(c){let running=totals.opening;body+=rTbl(['Date','Vehicle','Credit Sale','Recovery','Mode','Balance'],adjEvents(vehicleRows(c,v)).map(x=>{const a=n(x.a),dr=x.k==='credit';running=f(running+(dr?a:-a));return [escV(x.d),escV(x.v||'Opening Balance'),dr?fmt(a):'',dr||x.k==='adjustment'?'':fmt(a),escV(v128TransactionMode(x)),fmt(running)]}))}dpPrint(open('','_blank'),rBase(c?'Customer Statement':'All Customers Outstanding',dfmt(d.date),body))}
+function v33Print(c,v){const list=c?[c]:m.cu;const rows=list.map(x=>{const z=vehicleTotals(x,c?v:'*');z.cr=f(z.opening+z.dr-z.b);return [escV(x.n),c?escV(v==='*'?'All vehicles':v||'Opening Balance'):v33Vehicles(x).length,fmt(z.opening),fmt(z.dr),fmt(z.cr),fmt(z.b)]});const totals=list.reduce((a,x)=>{const z=vehicleTotals(x,c?v:'*');z.cr=f(z.opening+z.dr-z.b);for(const k of Object.keys(a))a[k]+=z[k];return a},{opening:0,dr:0,cr:0,b:0});let body=rTbl(['Customer',c?'Vehicle':'Vehicles','Opening','Credit Sale','Recovery','Balance'],rows,['Total','',fmt(totals.opening),fmt(totals.dr),fmt(totals.cr),fmt(totals.b)]);if(c){let running=totals.opening;body+=rTbl(['Date','Vehicle','Credit Sale','Recovery','Mode','Balance'],adjEvents(vehicleRows(c,v)).map(x=>{const a=n(x.a),dr=x.k==='credit';running=f(running+(dr?a:-a));return [escV(x.d),escV(x.v||'Opening Balance'),dr?fmt(a):'',dr?'':fmt(a),escV(v128TransactionMode(x)),fmt(running)]}))}dpPrint(open('','_blank'),rBase(c?'Customer Statement':'All Customers Outstanding',dfmt(d.date),body))}
 function v33Queue(c,v,k,a,account,details='',recipient='',reference='',adjustment=0){if(!['credit','pay'].includes(k))throw Error('Select Credit Sale or Recovery');if(c.archived)throw Error('Reactivate customer before entry');if(v21DayReady!==d.date||!v19Meta)throw Error('Wait for initial records to load; draft retained');if(!auth.currentUser||role()==='staff'||d.closed||!v33ValidAmount(a))throw Error('Valid amount and open business date required');if(k==='credit'&&(c.inactiveVehicles||[]).includes(v))throw Error('Vehicle inactive');if(v&&!v33Vehicles(c).includes(v))throw Error('Vehicle not found');const info=k==='pay'?v85RecoveryInfo(account,recipient,reference):{account:'cash',method:'Cash'};const x={...info,c:c.n,v,k,a:Number(a),d:d.date,t:Date.now(),details:String(details).trim(),ref:globalThis.crypto?.randomUUID?.()||refNo()};adjAttach(x,adjustment,details);const key=v32Key('entry',d.date,x.ref);const before=plainCopy(m),after={...before,lg:[...(before.lg||[]),x]};if(!v32Write(key,{date:d.date,oldDay:plainCopy(d),oldMeta:before,dayChanges:{},metaChanges:{lg:after.lg},inline:x}))throw Error('Device storage unavailable');return x}
 // Only the explicitly confirmed incident is eligible for the targeted correction.
 function v76Incident(rows){const same=x=>x.c==='Shahid Sb 9696'&&x.d==='2026-11-24'&&x.k==='credit'&&n(x.a)===88000;const bad=rows.filter(x=>x.ref==='DP-20261124-5HM7CV'),good=rows.filter(x=>x.ref==='DP-20261124-7FI53D');if(bad.length!==1||good.length!==1||!same(bad[0])||!same(good[0])||(bad[0].v||'')!==''||String(good[0].v)!=='996')return null;return {bad:bad[0],good:good[0]};}
@@ -1694,14 +1694,14 @@ function v70LedgerData(opening,entries,openingDate){
  const rows=[];let running=0;const events=adjEvents(entries).map(x=>({date:String(x.d||''),entry:x}));
  if(opening!==0)events.push({date:openingDate||'',opening:true});
  events.sort((a,b)=>a.date.localeCompare(b.date)||(a.opening?-1:b.opening?1:0)||n(a.entry?.t)-n(b.entry?.t));
- for(const e of events){const x=e.entry,dr=e.opening?0:x.k==='credit'?n(x.a):0,cr=e.opening?0:x.k==='credit'?0:n(x.a);running=f(running+(e.opening?opening:dr-cr));rows.push({...e,dr,cr:x?.k==='adjustment'?0:cr,b:running});}return rows;
+ for(const e of events){const x=e.entry,dr=e.opening?0:x.k==='credit'?n(x.a):0,cr=e.opening?0:x.k==='credit'?0:n(x.a);running=f(running+(e.opening?opening:dr-cr));rows.push({...e,dr,cr,b:running});}return rows;
 }
 function v78CombinedRows(c){
  const entries=adjEvents(vehicleRows(c,'*')),openingAccounts=['',...v33Vehicles(c)];
  const events=entries.map(x=>({date:String(x.d||''),entry:x}));
  for(const v of openingAccounts){const amount=v71Opening(c,v);if(amount!==0)events.push({date:c.v127OpeningDates?.length?v127OpeningDate(c,v):c.openingDate||'',opening:true,vehicle:v,amount});}
  events.sort((a,b)=>a.date.localeCompare(b.date)||(a.opening===b.opening?0:a.opening?-1:b.opening?1:0)||n(a.entry?.t)-n(b.entry?.t));
- let running=0;return events.map(e=>{const dr=e.opening?0:e.entry.k==='credit'?n(e.entry.a):0,cr=e.opening?0:e.entry.k==='credit'?0:n(e.entry.a);running=f(running+(e.opening?e.amount:dr-cr));return {...e,dr,cr:e.entry?.k==='adjustment'?0:cr,b:running};});
+ let running=0;return events.map(e=>{const dr=e.opening?0:e.entry.k==='credit'?n(e.entry.a):0,cr=e.opening?0:e.entry.k==='credit'?0:n(e.entry.a);running=f(running+(e.opening?e.amount:dr-cr));return {...e,dr,cr,b:running};});
 }
 function v70Ledger(host,c,v,t){
  const wrap=document.createElement('div');wrap.className='v70-ledger';const title=document.createElement('b');title.textContent=(v?v==='*'?'':v+' · ':'')+'Transaction History / لین دین · All Dates';wrap.append(title);
@@ -1715,7 +1715,7 @@ function v70Ledger(host,c,v,t){
  tr.cells[3].append(label);
  }if(!r.opening){const info=document.createElement('details');info.className='v88-ref';const label=document.createElement('summary');label.textContent='Reference';const val=document.createElement('small');val.textContent=x.ref?'Ref: '+x.ref:'Legacy record';info.append(label,val);tr.cells[1].append(info);}}
  if(!rows.length){const td=tb.insertRow().insertCell();td.colSpan=7;td.textContent='No saved transactions';}
- cells(table.tFoot.insertRow(),['','Total',fmt(t.dr),fmt(t.cr),'',fmt(t.b),'']);wrap.append(table);host.append(wrap);
+ cells(table.tFoot.insertRow(),['','Total',fmt(t.dr),fmt(f(rows.reduce((s,r)=>s+r.cr,0))),'',fmt(t.b),'']);wrap.append(table);host.append(wrap);
 }
 // V102: verified transaction identity, account focus and genuine draft detection.
 function v102EntryMatches(actual,expected){
@@ -1773,11 +1773,11 @@ function v133OpenStatementDialog(customer,vehicle){
   const st=statement166(customer,vehicle,from.value,to.value),rows=st.rows,priorBalance=st.opening;const table=document.createElement('table');table.className='v137-statement-table';const cols=document.createElement('colgroup');for(const width of ['15%','31%','18%','18%','18%']){const col=document.createElement('col');col.style.width=width;cols.append(col)}table.append(cols);const head=table.createTHead().insertRow();for(const [i,label] of ['Date','Particulars','DR · Credit Sale','CR · Recovery','Balance'].entries()){const th=document.createElement('th');th.textContent=label;th.scope='col';if(i>=2)th.className='v137-number';head.append(th)}
   const body=table.createTBody();for(const [idx,x] of rows.entries()){const tr=body.insertRow(),values=st.data[idx];for(const [i,value] of values.entries()){const td=tr.insertCell();td.textContent=value;if(i>=2)td.className='v137-number'}const card=document.createElement('article');card.className='v137-statement-card';card.innerHTML='<div class="v137-statement-card-title"><b>'+escV(values[0])+'</b><span>'+escV(values[1])+'</span></div><div class="v137-statement-card-values"><span><small>DR · Credit Sale</small><b>'+escV(values[2])+'</b></span><span><small>CR · Recovery</small><b>'+escV(values[3])+'</b></span><span><small>Balance</small><b>'+escV(values[4])+'</b></span></div>';adjStatementActions(tr.cells[1],x,customer);adjStatementActions(card,x,customer);mobile.append(card)}
   if(!rows.length){const tr=body.insertRow(),td=tr.insertCell();td.colSpan=5;td.textContent='No transactions in this date range.';const empty=document.createElement('p');empty.className='v137-statement-empty';empty.textContent='No transactions in this date range.';mobile.append(empty)}
-  const foot=table.createTFoot().insertRow();const title=foot.insertCell();title.colSpan=2;title.textContent='Opening balance before '+dfmt(from.value);for(const value of ['—','—',fmt(priorBalance)]){const td=foot.insertCell();td.textContent=value;td.className='v137-number'}const opening=document.createElement('div');opening.className='v137-statement-opening';opening.innerHTML='<b>Opening balance before '+escV(dfmt(from.value))+'</b><strong>Rs. '+escV(fmt(priorBalance))+'</strong>';mobile.append(opening);
+  const foot=table.createTFoot().insertRow();const title=foot.insertCell();title.colSpan=2;title.textContent='Total';for(const value of [fmt(st.dr),fmt(st.cr),fmt(st.closing)]){const td=foot.insertCell();td.textContent=value;td.className='v137-number'}const opening=document.createElement('div');opening.className='v137-statement-opening';opening.innerHTML='<b>Total DR '+fmt(st.dr)+'</b><b>CR '+fmt(st.cr)+'</b><strong>Bal. '+fmt(st.closing)+'</strong>';mobile.append(opening);
   const end=document.createElement('p');end.className='v136-statement-ending';end.textContent=st.ok?st.summary:'Balance mismatch. Refresh before printing.';
   output.append(table,mobile,end);status.textContent='Statement period: '+dfmt(from.value)+' to '+dfmt(to.value)+' · '+rows.length+' transaction(s).';print.disabled=!st.ok;
  };
- from.onchange=render;to.onchange=render;print.onclick=()=>{const st=statement166(customer,vehicle,from.value,to.value);if(!st.ok)return;const data=st.data.map(r=>r.map(x=>escV(x)));const total=v74Totals(customer,vehicle,to.value).b;const html='<style>.v137-statement-print{overflow-wrap:anywhere;width:100%;table-layout:fixed;border-collapse:collapse;font-variant-numeric:tabular-nums}.v137-statement-print th:nth-child(1),.v137-statement-print td:nth-child(1){width:15%}.v137-statement-print th:nth-child(2),.v137-statement-print td:nth-child(2){width:31%}.v137-statement-print th:nth-child(n+3),.v137-statement-print td:nth-child(n+3){width:18%;text-align:right;white-space:nowrap}</style>'+'<p>'+escV(st.summary)+'</p>'+rTbl(['Date','Particulars','DR · Credit Sale','CR · Recovery','Balance'],data,['Closing balance','','','','Rs. '+fmt(total)]).replace('<table','<table class="v137-statement-print"');dpPrint(open('','_blank'),rBase('Vehicle Statement · '+customer.n+' · '+(vehicle==='*'?'All Vehicles':vehicle||'Customer Account'),dfmt(from.value)+' to '+dfmt(to.value),html));};
+ from.onchange=render;to.onchange=render;print.onclick=()=>{const st=statement166(customer,vehicle,from.value,to.value);if(!st.ok)return;const data=st.data.map(r=>r.map(x=>escV(x)));const total=v74Totals(customer,vehicle,to.value).b;const html='<style>.v137-statement-print{overflow-wrap:anywhere;width:100%;table-layout:fixed;border-collapse:collapse;font-variant-numeric:tabular-nums}.v137-statement-print th:nth-child(1),.v137-statement-print td:nth-child(1){width:15%}.v137-statement-print th:nth-child(2),.v137-statement-print td:nth-child(2){width:31%}.v137-statement-print th:nth-child(n+3),.v137-statement-print td:nth-child(n+3){width:18%;text-align:right;white-space:nowrap}</style>'+'<p>'+escV(st.summary)+'</p>'+rTbl(['Date','Particulars','DR · Credit Sale','CR · Recovery','Balance'],data,['Total','',fmt(st.dr),fmt(st.cr),'Rs. '+fmt(total)]).replace('<table','<table class="v137-statement-print"');dpPrint(open('','_blank'),rBase('Vehicle Statement · '+customer.n+' · '+(vehicle==='*'?'All Vehicles':vehicle||'Customer Account'),dfmt(from.value)+' to '+dfmt(to.value),html));};
  const style=document.createElement('style');style.textContent='#v136StatementDialog{box-sizing:border-box;width:min(94vw,900px);max-height:calc(100dvh - 24px);overflow:auto;padding:18px;border:1px solid #cfdae7;border-radius:14px;background:var(--v6-surface,#fff);color:var(--v6-text,#172840);box-shadow:0 18px 50px #09172f55}#v136StatementDialog::backdrop{background:#10234588;backdrop-filter:blur(2px)}#v136StatementDialog .v136-statement-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0}#v136StatementDialog .v136-statement-filters label{display:grid;gap:4px;font-weight:650}#v136StatementDialog .v136-statement-filters input{width:100%;box-sizing:border-box}#v136StatementDialog .v136-statement-output{overflow:visible}#v136StatementDialog .v137-statement-table{width:100%;min-width:0;table-layout:fixed;border-collapse:collapse;font-variant-numeric:tabular-nums}#v136StatementDialog .v137-statement-table :is(th,td){padding:8px 10px;border-bottom:1px solid var(--v6-line,#dce3e9);text-align:left;vertical-align:middle}#v136StatementDialog .v137-statement-table th{background:var(--v6-navy,#102345);color:#fff}#v136StatementDialog .v137-statement-table :is(.v137-number){text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}#v136StatementDialog .v137-statement-table tfoot{font-weight:750;background:#f5edd4}#v136StatementDialog .v136-statement-ending{font-weight:750;text-align:right;padding:8px;background:var(--v6-active,#e4f3e9)}#v136StatementDialog .v136-statement-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}#v136StatementDialog .v137-statement-mobile{display:none}@media(max-width:600px){#v136StatementDialog{width:calc(100vw - 16px);max-height:calc(100dvh - 16px);padding:10px;margin:auto;border-radius:12px}#v136StatementDialog .v133-dialog-heading{font-size:16px;margin-bottom:6px}#v136StatementDialog .v136-statement-filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:5px 0}#v136StatementDialog .v136-statement-filters label{font-size:12px}#v136StatementDialog .v136-statement-filters input{min-height:36px!important;padding:5px!important;font-size:13px!important}#v136StatementDialog>p[role=status]{font-size:12px;line-height:1.25;margin:5px 0 7px}#v136StatementDialog .v137-statement-table{display:none}#v136StatementDialog .v137-statement-mobile{display:grid;gap:5px}.v137-statement-card,.v137-statement-opening{border:1px solid var(--v6-line,#dce3e9);border-radius:7px;padding:6px 8px;background:var(--v6-surface,#fff)}.v137-statement-card-title{display:flex;justify-content:space-between;gap:8px;font-size:12px;line-height:1.2}.v137-statement-card-title span{font-weight:650;text-align:right}.v137-statement-card-values{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;margin-top:4px}.v137-statement-card-values span{min-width:0;display:grid;gap:1px}.v137-statement-card-values small{font-size:9px;color:var(--v6-muted,#60718a);white-space:nowrap}.v137-statement-card-values b{font-size:11px;white-space:nowrap;font-variant-numeric:tabular-nums}.v137-statement-opening{display:flex;justify-content:space-between;gap:6px;background:#f5edd4;font-size:11px}.v137-statement-empty{margin:0;padding:8px;font-size:12px}#v136StatementDialog .v136-statement-ending{font-size:12px;padding:7px;margin:5px 0}#v136StatementDialog .v136-statement-actions{margin-top:7px;gap:6px}#v136StatementDialog .v136-statement-actions button{min-height:36px!important;padding:6px 10px!important;font-size:13px!important}}';document.head.append(style);dialog.addEventListener('close',()=>{style.remove();dialog.remove()},{once:true});document.body.append(dialog);dialog.showModal();render();
 }
 function v133SyncEntryDialog(){const box=root.querySelector('.v33-form');if(!form||!box){if(v133EntryDialog.open)v133EntryDialog.close();return}v133EntryDialog.replaceChildren();const h=document.createElement('div');h.className='v133-dialog-heading';h.append(document.createTextNode(form.kind==='credit'?'Credit Sale / ادھار':'Recovery / وصولی'));const close=v133CloseButton(v133EntryDialog);close.onclick=()=>{if(!saving&&!form?.queued){clearForm();render()}};h.append(close);v133EntryDialog.append(h,box);if(!v133EntryDialog.open)v133EntryDialog.showModal();}
@@ -1843,7 +1843,7 @@ function v34Period(mode,date,from,to){if(mode==='daily')return [date,date];if(mo
 function v34Data(type,days,from,to,filter='*',vehicle='*',search=''){
  const columns=[],groups=[],sum=(rows,i)=>v34Num(rows.reduce((s,r)=>s+n(r[i]),0)),add=(title,rows,subtotal=[])=>{if(rows.length)groups.push({title,rows,subtotal})},set=(...a)=>columns.push(...a),match=x=>filter==='*'||String(x)===filter;
  const ledger=m.lg||[],staff=m.st||[],accountName=id=>v85RecoveryName(id),period=x=>x>=from&&x<=to;
- if(type==='customers'){set('Date / Customer','Vehicle','Opening','Credit Sale / ادھار','Recovery / وصولی','Balance');for(const c of m.cu){if(!match(c.n))continue;const vs=vehicle==='*'?['',...v33Vehicles(c)]:[vehicle];for(const v of vs){const z=v11StatementData([c],ledger,from,to,c.n,v);if(!z.rows.length)continue;const r=z.rows[0];if(!v&&!r.opening&&!r.dr&&!r.cr&&v33Vehicles(c).length)continue;let balance=r.opening;const rows=z.details.map(x=>{const prev=balance;balance=x.b;return [x.date,x.vehicle,prev,x.dr,x.cr,x.b]});if(!rows.length)rows.push(['No transactions',v||'Opening Balance',r.opening,0,0,r.b]);add(c.n+' — '+(v||'Opening Balance'),rows,[c.n,v||'Opening Balance',r.opening,r.dr,r.cr,r.b])}}}
+ if(type==='customers'){set('Date / Customer','Vehicle','Opening','Credit Sale / ادھار','Recovery / وصولی','Balance');for(const c of m.cu){if(!match(c.n))continue;const vs=vehicle==='*'?['',...v33Vehicles(c)]:[vehicle];for(const v of vs){const z=v11StatementData([c],ledger,from,to,c.n,v);if(!z.rows.length)continue;const r=z.rows[0];if(!v&&!r.opening&&!r.dr&&!r.cr&&v33Vehicles(c).length)continue;let balance=r.opening;const rows=z.details.map(x=>{const prev=balance;balance=x.b;return [x.date,x.vehicle+(x.adjustment?' · '+adjTitle:''),prev,x.dr,x.cr,x.b]});if(!rows.length)rows.push(['No transactions',v||'Opening Balance',r.opening,0,0,r.b]);add(c.n+' — '+(v||'Opening Balance'),rows,[c.n,v||'Opening Balance',r.opening,r.dr,r.cr,r.b])}}}
  else if(type==='outstanding'){set('Customer','Vehicle','Opening','Credit Sale / ادھار','Recovery / وصولی','Balance');for(const c of m.cu){if(!match(c.n))continue;const rows=['',...v33Vehicles(c)].map(v=>{const r=v11StatementData([c],ledger,from,to,c.n,v).rows[0];return [c.n,v||'Opening Balance',r.opening,r.dr,r.cr,r.b]});add(c.n,rows,[c.n,'Total',...([2,3,4,5].map(i=>sum(rows,i)))])}}
  else if(type==='stock'){set('Date','Fuel','Opening L','Received L','Sold L','Closing L','Dip L','Variance L');for(const fuel of ['HSD','Petrol']){if(!match(fuel))continue;const rows=days.map(r=>{const c=T(r),h=fuel==='HSD';return[r.date,fuel,c[h?'hOpening':'pOpening']??(r[h?'hS':'pS']===''?'':n(r[h?'hS':'pS'])),c[h?'hA':'pA'],c[h?'hL':'pL'],c[h?'hB':'pB'],r.v87Dip?.[h?'h':'p']?.actual??(r.dip[h?'h':'p']===''?'':n(r.dip[h?'h':'p'])),r.v87Dip?.[h?'h':'p']?c[h?'hAdj':'pAdj']:(r.dip[h?'h':'p']===''?'':c[h?'hF':'pF'])]});if(rows.length)add(fuel,rows,['Period',fuel,rows[0][2],sum(rows,3),sum(rows,4),rows.at(-1)[5],rows.at(-1)[6],sum(rows,7)])}}
  else if(type==='nozzles'){set('Date','Nozzle','Opening','Closing','Testing L','Sold L','Rate','Amount');for(const r of days){const c=T(r),rows=r.noz.flatMap((x,i)=>(i<6||v17ValidReading(x.e))&&(match(i)||match(i<4?'HSD':'Petrol'))?[[r.date,NOZ[i][0],x.s,x.e,x.t===''?'':n(x.t),c['nl'+i],n(r[i<4?'rD':'rP']),c['na'+i]]]:[]);add(r.date,rows,['Total','','','',sum(rows,4),sum(rows,5),'',sum(rows,7)])}}
@@ -2344,7 +2344,7 @@ function adjSum(x,date='9999-12-31'){
  return f((x.fuelAdjustments||[]).reduce((s,r)=>s+(r.d<=date?n(r.a):0),0));
 }
 function adjEvents(rows){
- return rows.flatMap(x=>[x,...(x.fuelAdjustments||[]).map(r=>({...r,k:'adjustment',c:x.c,v:x.v||'',details:adjTitle+' · '+fmt(r.a)+(r.note&&r.note!==adjTitle?' · '+r.note:''),source:x.ref}))]).sort((a,b)=>a.d.localeCompare(b.d)||n(a.t)-n(b.t));
+ return rows.flatMap(x=>[x,...(x.fuelAdjustments||[]).map(r=>({...r,t:r.d===x.d?x.t:r.t,k:'adjustment',c:x.c,v:x.v||'',details:adjTitle+' · '+fmt(r.a)+(r.note&&r.note!==adjTitle?' · '+r.note:''),source:x.ref}))]).sort((a,b)=>a.d.localeCompare(b.d)||n(a.t)-n(b.t));
 }
 function adjFields(){
  return v37Owner()?'<div class="adj158"><label><input type="checkbox" id="adjOn"> '+adjTitle+'</label><div hidden id="adjOptions"><select aria-label="Adjustment type" id="adjKind"><option value="full">Full Adjustment</option><option value="partial">Partial Adjustment</option></select><label>Adjustment Amount<input id="adjValue" type="number" min="0.01" step="0.01" inputmode="decimal"></label><output aria-live="polite"></output></div></div>':'';
@@ -4043,19 +4043,19 @@ function plan165(meta,end){
   const own=rows.filter(x=>(x.v||'')===v);
   room.set(v,days.map((day,i)=>{const b=v132BalanceAt(c,v,day,own);total[i]=f(total[i]+b);return b}));
  }
- const before=total[days.indexOf(end)],items=[];
+ const before=total[days.indexOf(end)],items=[];let available=before;
  const sales=rows.filter(x=>x.k==='credit'&&x.d>=start&&x.d<=end).sort((a,b)=>b.d.localeCompare(a.d)||n(b.t)-n(a.t));
- // Allocate residual debt to newest sales first. Preserve every later closing balance.
+ // Allocate residual debt to newest sales first. Protect this vehicle’s later balances and the current net account balance.
  for(const x of sales){
   const v=x.v||'',i=days.indexOf(x.d),limit=room.get(v);
   if(!x.ref||counts.get(x.ref)!==1)throw Error('Missing or duplicate sale reference on '+x.d);
   const opening=v127OpeningDate(c,v)||c.createdBusinessDate||'';
   if(opening&&x.d<opening)throw Error('Sale before opening date. Review '+x.d);
   let a=f(n(x.a)-v132SupplyUsed(meta.lg,x.ref));
-  for(let j=i;j<days.length;j++)a=Math.min(a,limit[j],total[j]);
+  for(let j=i;j<days.length;j++)a=Math.min(a,limit[j],available);
   if(a<=0)continue;
   if(!v33ValidAmount(a))throw Error('Review amount on '+x.d);
-  for(let j=i;j<days.length;j++){limit[j]=f(limit[j]-a);total[j]=f(total[j]-a)}
+  available=f(available-a);for(let j=i;j<days.length;j++)limit[j]=f(limit[j]-a);
   items.push({ref:x.ref,d:x.d,v,sale:n(x.a),a});
  }
  const amount=f(items.reduce((s,x)=>s+x.a,0));
@@ -4082,7 +4082,7 @@ function account166(body,c,canLeave,hasDraft,showStatement){
    go.disabled=true;status.textContent='Verifying account…';
    try{await bulk165(p,JSON.parse(original),status)}
    catch(e){status.textContent=e.message;v50Notice(e.message,true)}
-   finally{go.disabled=false}
+   finally{go.disabled=status.textContent.startsWith('Saved.')}
   };
  }catch(e){go.disabled=true;status.textContent=e.message}
 }
@@ -4101,11 +4101,12 @@ function statement166(c,v,from,to){
   const credit=x.k==='credit',start=x.k==='opening',a=n(x.a);
   if(start)initial+=a;else if(credit)dr+=a;else if(x.k==='adjustment')adj+=a;else cr+=a;
   balance=f(balance+(credit||start?a:-a));
-  const label=(v==='*'?(x.v||'Customer Account')+' · ':'')+(start?'Opening Balance · '+fmt(a):credit?'Credit Sale':x.k==='adjustment'?adjTitle+' · Rs. '+fmt(a):x.details||'Recovery')+(x.source||x.ref?' · Ref '+(x.source||x.ref):'');
-  return [dfmt(x.d),label,credit?fmt(a):'—',x.k==='pay'?fmt(a):'—',fmt(balance)];
+  const label=(v==='*'?(x.v||'Customer Account')+' · ':'')+(start?'Opening Balance · '+fmt(a):credit?'Credit Sale':x.k==='adjustment'?adjTitle:x.details||'Recovery')+(x.source||x.ref?' · Ref '+(x.source||x.ref):'');
+  return [dfmt(x.d),label,credit?fmt(a):'—',credit||start?'—':fmt(a),fmt(balance)];
  });
- const summary='Opening '+fmt(opening)+' · Opening added '+fmt(f(initial))+' · Sales '+fmt(f(dr))+' − Recovery '+fmt(f(cr))+' − Supply adjustment '+fmt(f(adj))+' = Closing '+fmt(balance);
- return {rows,data,opening,summary,ok:balance===v74Totals(c,v,to).b};
+ const totalCR=f(cr+adj);
+ const summary='Opening '+fmt(opening)+(initial?' · Opening added '+fmt(f(initial)):'')+' + DR '+fmt(f(dr))+' − CR '+fmt(totalCR)+' = Closing '+fmt(balance)+' · CR includes recovery '+fmt(f(cr))+' and fuel supply adjustment '+fmt(f(adj));
+ return {rows,data,opening,summary,dr:f(dr),cr:totalCR,closing:balance,ok:balance===v74Totals(c,v,to).b};
 }
 
 async function bulk165(expected,original,status){
@@ -4145,7 +4146,7 @@ await v37Pin();v62Check();
      m=fresh;
      if(v74Totals(fresh.cu.find(c=>c.n===p.name),'*',p.end).b!==p.after)throw Error('Balance changed');
     }finally{bankBusy=v37Busy=false}
-    v57Refresh();v50Notice('WALEED SB · '+p.items.length+' adjustments verified · Rs. '+fmt(p.amount)+' · Closing Rs. '+fmt(p.after));
+    try{v57Refresh()}catch{throw Error('Refresh failed')}v50Notice('WALEED SB · '+p.items.length+' adjustments verified · Rs. '+fmt(p.amount)+' · Closing Rs. '+fmt(p.after));
    }catch(e){throw committed?Error('Saved. Refresh to verify before retrying.'):e}
 }
 function v96Today(host,c=null,v='*'){
@@ -6687,4 +6688,4 @@ html body #app #entryPage #v33Customers .v33-card>button.v33-summary[aria-expand
  #bulk165 footer button:last-child{background:#126437;color:white}
 }
 </style>
-</body></html>
+<style>#v136StatementDialog .v137-statement-opening{flex-wrap:wrap;gap:5px}#v136StatementDialog .v137-statement-table tfoot td{font-weight:bold;background:var(--v6-soft,#e6f2ec)}</style></body></html>
