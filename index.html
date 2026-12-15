@@ -2242,6 +2242,7 @@ async function v37Recover(date,purge=false){
    if(!v37Equal(ds.data(),expected))throw Error('Deleted day has been modified; restore blocked');
    if((meta.lg||[]).some(x=>x.d===date)||(meta.rh||[]).some(x=>x.d===date))throw Error('New entries exist for this date; operation blocked');
    if(!purge){
+    if((meta.v177Restore||[]).some(x=>x.id===(p.id||'')&&x.date===(p.date||'')&&x.review178))throw Error('A customer name was reused. Review the original account before restoring this date.');
     const restored177=restore177(meta,p);for(const r of restored177)if(!meta.cu?.some(c=>c.n===r.c))throw Error('A customer no longer exists. Restore the customer first.');
     nextMeta={...meta,lg:[...(meta.lg||[]),...restored177],rh:[...(meta.rh||[]),...(p.rates||[])]};
     tx.set(mr,nextMeta);if(p.day)tx.set(dr,p.day);else tx.delete(dr);
@@ -3472,9 +3473,15 @@ function restore177(meta,archive){
 function remap177(meta,archives,c,name,from,to){
  const maps=plainCopy(meta.v177Restore||[]);
  for(const a of archives){
-  if(a.v60||!Array.isArray(a.ledger)||!a.id)continue;
+  if(a.v60||!Array.isArray(a.ledger))continue;
   const rows=restore177(meta,a);
   let map=maps.find(x=>x.id===a.id&&x.date===a.date);
+  if(map?.review178)continue;
+  if(name!==c.n&&rows.some(r=>r.c!==c.n&&v98Norm(r.c)===v98Norm(name))){
+   if(!map){map={id:a.id||'',date:a.date||'',rows:[]};maps.push(map)}
+   map.review178=true;
+  }
+  if(!a.id)continue;
   rows.forEach((r,i)=>{
    if(r.c!==c.n||(name===c.n&&(!from||r.v!==from)))return;
    if(!map){map={id:a.id,date:a.date,rows:[]};maps.push(map)}
@@ -3493,12 +3500,20 @@ function plan176(meta,c,name,from,to,days=[],archives=[]){
  if(!valid(name,100))throw Error('Enter a valid customer name.');
  const change=name!==c.n,plate=from&&from!==to;
  if(!change&&!plate)throw Error('Enter a new name or vehicle number.');
- if(change&&v98CustomerChoice({...meta,cu:cu.filter(x=>x.n!==c.n),lg:ledger.filter(x=>x.c!==c.n)},name).duplicate)throw Error('Customer name already exists. Choose a different name.');
+ if(change){
+  const same=x=>x.n!==c.n&&norm(x.n)===norm(name);
+  const active=cu.find(x=>same(x)&&!x.archived);
+  if(active)throw Error('Active customer “'+active.n+'” already exists in All Customers.');
+  const archived=cu.find(x=>same(x)&&x.archived);
+  if(archived)throw Error('“'+archived.n+'” is in Archived / Inactive Customers. Review that account first to keep both histories separate.');
+  const row=ledger.find(r=>r.c!==c.n&&norm(r.c)===norm(name));
+  if(row)throw Error('Existing ledger entries for “'+row.c+'”'+(row.d?' on '+row.d:'')+'. Review the linked account first.');
+ }
  const keys=v127VehicleKeys(c,ledger);
  if(from&&!keys.includes(from))throw Error('Vehicle changed. Reload first.');
  if(plate&&(!valid(to,40)||to.includes(',')))throw Error('Enter a valid vehicle number.');
  if(plate&&keys.some(v=>v!==from&&v35Vehicle(v)===to))throw Error('Vehicle number already exists in this account.');
- if(change&&archives.some(a=>!a.v60&&Array.isArray(a.ledger)&&restore177(meta,a).some(r=>r.c!==c.n&&norm(r.c)===norm(name))))throw Error('The new name belongs to another archived account.');
+
  const target={...hits[0],n:name},map=v=>plate&&v===from?to:v;
  if(plate){
   for(const k of ['vehicles','inactiveVehicles'])if(target[k])target[k]=target[k].map(map);
@@ -3565,7 +3580,7 @@ function rename176(c,refresh){
      if(changes.length>400)throw Error('Too many completed days for one rename.');
      const refs=changes.map(x=>doc(db,'days',x.date)),snaps=await Promise.all(refs.map(r=>tx.get(r)));
      if(snaps.some((x,i)=>!x.exists()||!matches177(x.data(),changes[i].before)))throw Error('Daily record changed. Reload first.');
-     backup={t:Date.now(),reason:'V177 customer rename',json:JSON.stringify({before:c,after:plan.target,moved:plan.moved,changes,priorLinks:meta.v177Restore||[]})};
+     backup={t:Date.now(),reason:'V178 customer rename',json:JSON.stringify({before:c,after:plan.target,moved:plan.moved,changes,priorLinks:meta.v177Restore||[]})};
      if([backup,next].some(x=>new TextEncoder().encode(JSON.stringify(x)).length>850000))throw Error('Register or backup exceeds safe size.');
      tx.set(br,backup);tx.update(mr,{cu:plan.cu,lg:plan.lg,...(links.length?{v177Restore:links}:{})});
      refs.forEach((ref,i)=>tx.update(ref,changes[i].after));
