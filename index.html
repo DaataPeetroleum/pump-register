@@ -1924,7 +1924,7 @@ function v102VehicleVerified(meta,op){const c=v102VehicleMarker(meta,op);return 
 function v102CustomerVerified(meta,op){const c=(meta.cu||[]).find(y=>y.ref===op.customer.ref);return !!c&&Object.keys(op.customer).every(k=>v37Equal(c[k],op.customer[k]))&&op.entries.every(y=>v102LedgerVerified(meta.lg,y));}
 function v102OperationStatus(msg,op){msg.textContent=op?'Save verification pending — press Verify Save; do not re-enter.':'';}
 
-function v33Mount(){if(role()==='staff')return;const card=entryPage.querySelector('.ep');if(!card)return;const old=$('#v4CustomerList');if(old)old.remove();const oldSearch=$('#epSearch');if(oldSearch)oldSearch.closest('.epRow')?.remove();const root=document.createElement('div');root.id='v33Customers';root.innerHTML='<div class="v33-toolbar"><b>All Customers / تمام گاہک</b><input type="search" placeholder="Name, vehicle or mobile" aria-label="Search customers"><button class="alt" data-v33print>Print List</button></div><div class="v33-total"><b>Net Outstanding</b><b data-v33total></b></div><div class="v33-total"><b title="لینا ہے">Receivable</b><b data-v91receivable></b></div><div class="v33-total"><b title="دینا ہے">Advance</b><b data-v91advance></b></div><div class="v35-listhead"><span>Sr. No. · Customer / Vehicle<br>کسٹمر / گاڑی</span><span>Credit Sale<br>ادھار</span><span>Recovery<br>وصولی</span><span>Balance<br>بقایا</span></div><div data-v33list></div><div class="v35-listhead v88-grand" data-v88grand></div>';card.append(root);
+function v33Mount(){if(role()==='staff')return;const card=entryPage.querySelector('.ep');if(!card)return;const old=$('#v4CustomerList');if(old)old.remove();const oldSearch=$('#epSearch');if(oldSearch)oldSearch.closest('.epRow')?.remove();const root=document.createElement('div');root.id='v33Customers';root.innerHTML='<div class="v33-toolbar"><b>All Customers / تمام گاہک</b><input type="search" placeholder="Name, vehicle or mobile" aria-label="Search customers"><button class="alt" data-v33print>Print List</button></div><div class="v33-total"><b>Net Outstanding · <span dir="rtl">خالص بقایا</span></b><b data-v33total></b></div><div class="v33-total"><b title="لینا ہے">Receivable · <span dir="rtl">وصول طلب</span></b><b data-v91receivable></b></div><div class="v33-total"><b title="دینا ہے">Advance · <span dir="rtl">ایڈوانس</span></b><b data-v91advance></b></div><div class="v35-listhead"><span>Sr. No. · Customer / Vehicle<br>کسٹمر / گاڑی</span><span>Credit Sale<br>ادھار</span><span>Recovery<br>وصولی</span><span>Balance<br>بقایا</span></div><div data-v33list></div><div class="v35-listhead v88-grand" data-v88grand></div>';card.append(root);
 const archiveToggle=document.createElement('label');archiveToggle.innerHTML='<input type="checkbox" id="v48Archived"> Archived / Inactive Customers';root.querySelector('.v33-toolbar').append(archiveToggle);
 const search=root.querySelector('input'),list=root.querySelector('[data-v33list]'),key=v102FocusKey(),expanded=v102Expanded.get(key)||new Set(),draft=v32Read(v33DraftId());v102Expanded.set(key,expanded);
 let form=draft?.form||null,signature='',saving=false,observedBusiness=null,remotePending=false,remoteOffer=null;if(form?.customer){expanded.add(form.customer);v102Focus.set(key,{customer:form.customer,vehicle:form.vehicle});}
@@ -1984,7 +1984,7 @@ function render(){if(!root.isConnected)return;const pending=v33PendingRows(),q=s
  const totals=v91BalanceTotals(m.cu.map(c=>v74Totals(c,'*',d.date).b));root.querySelector('[data-v33total]').textContent=fmt(totals.net);root.querySelector('[data-v91receivable]').textContent=fmt(totals.receivable);root.querySelector('[data-v91advance]').textContent=fmt(totals.advance);
  const dailyTotals=m.cu.reduce((a,c)=>{const t=v74Totals(c,'*',d.date);return {dr:a.dr+t.dr,cr:a.cr+t.cr,b:a.b+t.b}}, {dr:0,cr:0,b:0});let top=root.querySelector('.v102daily');if(!top){top=document.createElement('div');top.className='v97totals v102daily';root.querySelector('.v33-toolbar').after(top);}top.hidden=true;top.innerHTML='<div class="v97dr">Today DR<b>'+fmt(dailyTotals.dr)+'</b></div><div class="v97cr">Today CR<b>'+fmt(dailyTotals.cr)+'</b></div><div class="v97net">Balance<b>'+fmt(dailyTotals.b)+'</b></div>';
  list.innerHTML='';const visibleTotals={dr:0,cr:0,b:0};let serial=0;
- for(const c of v102ActiveSort(m.cu,x=>v74Totals(x,'*',d.date))){if(!!c.archived!==!!archiveToggle.querySelector('input').checked)continue;const vehicles=v33Vehicles(c);if(![c.n,c.mo,...vehicles].join(' ').toLowerCase().includes(q))continue;const z=v74Totals(c,'*',d.date);for(const k of Object.keys(visibleTotals))visibleTotals[k]+=z[k];const el=document.createElement('div');el.className='v33-card';el.dataset.customer=c.n;el.dataset.serial=String(++serial);el.innerHTML='<button class="v33-summary" type="button" aria-expanded="'+expanded.has(c.n)+'"><span class="v35-name"><small class="v96serial">'+serial+'. </small><b>'+(expanded.has(c.n)?'▾ ':'▸ ')+escV(c.n)+'</b></span><span>'+fmt(z.dr)+'</span><span>'+fmt(z.cr)+'</span><span class="v33-balance">'+fmt(z.b)+'</span></button>';list.append(el);
+ for(const c of v102ActiveSort(m.cu,x=>v74Totals(x,'*',d.date))){if(!!c.archived!==!!archiveToggle.querySelector('input').checked)continue;const vehicles=v33Vehicles(c);if(![c.n,c.mo,...vehicles].join(' ').toLowerCase().includes(q))continue;const z=v74Totals(c,'*',d.date);for(const k of Object.keys(visibleTotals))visibleTotals[k]+=z[k];const el=document.createElement('div');el.className='v33-card';el.dataset.customer=c.n;el.dataset.serial=String(++serial);const initials=String(c.n||'').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase();el.innerHTML='<button class="v33-summary" type="button" aria-expanded="'+expanded.has(c.n)+'"><span class="v35-name"><span class="v187-avatar" aria-hidden="true">'+escV(initials)+'</span><span class="v187-namecopy"><b><small class="v187-number">'+serial+'. </small>'+escV(c.n)+'</b><small>'+vehicles.length+' vehicle'+(vehicles.length===1?'':'s')+' · Credit '+fmt(z.dr)+' · Recovery '+fmt(z.cr)+'</small></span></span><span class="v187-hidden">'+fmt(z.dr)+'</span><span class="v187-hidden">'+fmt(z.cr)+'</span><span class="v33-balance"><strong>'+fmt(z.b)+'</strong><small>Balance · بقایا</small></span><span class="v187-chevron" aria-hidden="true">'+(expanded.has(c.n)?'⌄':'›')+'</span></button>';list.append(el);
  /* V180: customer rename pencil removed; use verified customer maintenance flow. */
 
  el.firstElementChild.onclick=()=>{if(!canLeave())return;clearForm();if(expanded.has(c.n))expanded.delete(c.n);else{expanded.clear();expanded.add(c.n);const av=v102Accounts(c,vehicles,!!(v71Opening(c,'')||vehicleRows(c,'').length||pending.some(x=>x.c===c.n&&!x.v)));if(av.length===1)v133MenuRequest={customer:c.n,vehicle:av[0]};}render();};if(!expanded.has(c.n))continue;
@@ -4668,11 +4668,16 @@ function statement166(c,v,from,to){
 }
 
 
+let v187Period='today';
+function v187PreviousDate(date){const t=new Date(date+'T12:00:00Z');if(!Number.isFinite(t.getTime()))return date;t.setUTCDate(t.getUTCDate()-1);return t.toISOString().slice(0,10);}
 function v96Today(host,c=null,v='*'){
- const rows=(m.lg||[]).filter(x=>x.d===d.date&&(!c||x.c===c.n)&&(v==='*'||(x.v||'')===v)).sort((a,b)=>n(a.t)-n(b.t));
+ const rows=(m.lg||[]).filter(x=>(x.d===d.date||(!c&&v187Period==='two'&&x.d===v187PreviousDate(d.date)))&&(!c||x.c===c.n)&&(v==='*'||(x.v||'')===v)).sort((a,b)=>a.d.localeCompare(b.d)||n(a.t)-n(b.t));
  const dr=rows.filter(x=>x.k==='credit').reduce((a,x)=>a+n(x.a),0),cr=rows.filter(x=>x.k==='pay').reduce((a,x)=>a+n(x.a),0),net=dr-cr;
  const caption=document.createElement('div');caption.className='v97today-summary';caption.innerHTML='<div class="v97totals"><div class="v97dr"><span>Total DR <small dir="rtl">کل ادھار</small></span><b data-v97-dr>'+fmt(dr)+'</b></div><div class="v97cr"><span>Total CR <small dir="rtl">کل وصولی</small></span><b data-v97-cr>'+fmt(cr)+'</b></div><div class="v97net"><span>Net DR / CR <small dir="rtl">خالص</small></span><b data-v97-net>'+fmt(net)+'</b></div></div>';if(!c&&v37Owner()){const bulk=document.createElement('button');bulk.type='button';bulk.className='alt v109bulk';bulk.textContent='Bulk Date Correction';bulk.onclick=()=>v108BulkDialog(d.date);caption.prepend(bulk);
-}host.append(caption);const t=document.createElement('table');t.className='v96today v128-today-ledger';t.innerHTML='<colgroup><col class="v128-col-date"><col class="v128-col-customer"><col class="v128-col-mode"><col class="v128-col-dr"><col class="v128-col-cr"><col class="v128-col-action"></colgroup><thead><tr><th><span>Date</span><small dir="rtl">تاریخ</small></th><th><span>Customer / Vehicle</span><small dir="rtl">کسٹمر / گاڑی</small></th><th class="v128-mode-column"><span>Transaction Mode</span><small dir="rtl">طریقہ</small></th><th><span>DR</span><small dir="rtl">ادھار</small></th><th><span>CR</span><small dir="rtl">وصولی</small></th><th><span>Action</span><small dir="rtl">کارروائی</small></th></tr></thead><tbody></tbody>';for(const x of rows){const r=t.tBodies[0].insertRow();for(const value of [x.d,x.c+(x.v?' / '+x.v:''),(x.v128RecoveryHead==='shop'&&x.k==='pay'?'Recovery Received at Shop · ':'')+v128TransactionMode(x),x.k==='credit'?fmt(n(x.a)):'',x.k==='pay'?fmt(n(x.a)):''])r.insertCell().textContent=value;r.cells[2].className='v128-mode-column';
+}
+ if(!c){const periods=document.createElement('div');periods.className='v187-periods';periods.setAttribute('aria-label','Transaction period');
+ for(const [value,label] of [['today','Today'],['two','Last 2 days']]){const b=document.createElement('button');b.type='button';b.textContent=label;b.setAttribute('aria-pressed',String(v187Period===value));b.onclick=()=>{if(v187Period===value)return;v187Period=value;host.replaceChildren();v96Today(host,c,v);};periods.append(b);}caption.append(periods);}
+ host.append(caption);const t=document.createElement('table');t.className='v96today v128-today-ledger';t.innerHTML='<colgroup><col class="v128-col-date"><col class="v128-col-customer"><col class="v128-col-mode"><col class="v128-col-dr"><col class="v128-col-cr"><col class="v128-col-action"></colgroup><thead><tr><th><span>Date</span><small dir="rtl">تاریخ</small></th><th><span>Customer / Vehicle</span><small dir="rtl">کسٹمر / گاڑی</small></th><th class="v128-mode-column"><span>Transaction Mode</span><small dir="rtl">طریقہ</small></th><th><span>DR</span><small dir="rtl">ادھار</small></th><th><span>CR</span><small dir="rtl">وصولی</small></th><th><span>Action</span><small dir="rtl">کارروائی</small></th></tr></thead><tbody></tbody>';for(const x of rows){const r=t.tBodies[0].insertRow();for(const value of [x.d,x.c+(x.v?' / '+x.v:''),(x.v128RecoveryHead==='shop'&&x.k==='pay'?'Recovery Received at Shop · ':'')+v128TransactionMode(x),x.k==='credit'?fmt(n(x.a)):'',x.k==='pay'?fmt(n(x.a)):''])r.insertCell().textContent=value;r.cells[2].className='v128-mode-column';
  const dateCell=r.cells[0],fullDate=document.createElement('span'),shortDate=document.createElement('span');
  fullDate.className='v128-full-date';fullDate.textContent=x.d;
  shortDate.className='v128-short-date';shortDate.textContent=/^\d{4}-\d{2}-\d{2}$/.test(x.d)?x.d.slice(8,10)+'/'+x.d.slice(5,7):x.d;
@@ -5230,7 +5235,7 @@ if(v32User()&&v47Mgmt.querySelector('.v48grid'))v47Show();
 // Use the existing company header, calendar, navigation, forms and reporting screens.
 function v124ReadControl(el){
  if(!el?.matches)return false;
- if(el.matches('[data-cash161-nav],#v128MovementClose,#v128StatementDate'))return true;
+ if(el.matches('.v187-periods button,[data-cash161-nav],#v128MovementClose,#v128StatementDate'))return true;
  if(v124ManagedViewOnly&&el.closest('#v47Mgmt .v126shell')&&el.matches('button,input,select,textarea,[role="button"]'))return true;
  if(el.matches('#v124ModeSwitch button,#lg,#chu,#bkb,#thb,#pwr,#out,#st,#v3MenuToggle,#v47OilLink'))return true;
  if(el.matches('#v128CashPanel [data-v79dir],#v128CashPanel #v128SalaryPosting,#v128CashPanel #v79Dir,#v128CashPanel #v45Kind'))return true;
@@ -7234,6 +7239,125 @@ html body #app #v33Customers .editable176>button.rename176{position:absolute!imp
  }
  #app .v128-today-ledger .v128-today-menu[open]>div.v186-transaction-menu>button[data-act164]:enabled:hover {
   filter:brightness(.96)!important;
+ }
+}
+</style>
+
+<style id="v187-customer-design">
+@media screen {
+ @layer desktop164 {
+ html body #app #entryPage .ep .v96tabs.v96main {
+  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:0!important;background:transparent!important;padding:0!important;
+  border-bottom:2px solid #d4dceb!important;border-radius:0!important;
+ }
+ html body #app #entryPage .ep .v96tabs.v96main>button {
+  color:#526582!important;background:transparent!important;border:0!important;
+  border-bottom:4px solid transparent!important;border-radius:0!important;
+  box-shadow:none!important;min-height:44px!important;font-size:15px!important;font-weight:750!important;
+ }
+ html body #app #entryPage .ep .v96tabs.v96main>button[aria-pressed=true] {
+  color:#203d91!important;border-bottom-color:#f57a12!important;
+ }
+ html body #app #entryPage #v33Customers {
+  display:grid!important;grid-template-columns:1.3fr 1fr 1fr!important;
+  gap:10px!important;background:#eff2f8!important;padding:12px!important;border-radius:14px!important;
+ }
+ html body #app #entryPage #v33Customers[hidden] {display:none!important}
+ html body #app #entryPage #v33Customers>.v33-total {
+  display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;
+  width:100%!important;height:auto!important;min-height:72px!important;max-height:none!important;
+  padding:10px 14px!important;gap:5px!important;border:1px solid #d4ddeb!important;
+  border-left:7px solid #c51e3b!important;border-radius:12px!important;background:#fff!important;color:#536582!important;
+ }
+ html body #app #entryPage #v33Customers>.v33-toolbar {grid-row:2!important;grid-column:1/-1!important}
+ html body #app #entryPage #v33Customers>.v33-total {grid-row:1!important}
+ html body #app #entryPage #v33Customers>.v33-total:nth-of-type(2) {grid-column:1!important;
+  background:#243f91!important;color:#fff!important;border-left-color:#fa7810!important;
+ }
+ html body #app #entryPage #v33Customers>.v33-total:nth-of-type(3) {grid-column:2!important;border-left-color:#c51e3b!important}
+ html body #app #entryPage #v33Customers>.v33-total:nth-of-type(4) {grid-column:3!important;border-left-color:#2455df!important}
+ html body #app #entryPage #v33Customers>.v33-total>b:first-child {font-size:13px!important;color:inherit!important}
+ html body #app #entryPage #v33Customers>.v33-total>b:last-child {font-size:clamp(18px,2.1vw,29px)!important;font-weight:850!important;color:#c51e3b!important}
+ html body #app #entryPage #v33Customers>.v33-total:nth-of-type(2)>b:last-child {color:white!important}
+ html body #app #entryPage #v33Customers>.v33-total:nth-of-type(4)>b:last-child {color:#2455df!important}
+ html body #app #entryPage #v33Customers .v33-toolbar {
+  position:static!important;display:flex!important;flex-wrap:wrap!important;align-items:center!important;
+  gap:8px!important;background:transparent!important;padding:2px 0!important;
+ }
+ html body #app #entryPage #v33Customers .v33-toolbar>b {color:#203d91!important}
+ html body #app #entryPage #v33Customers .v33-toolbar input[type=search] {
+  flex:1 1 180px!important;min-height:38px!important;border:1px solid #cbd6e6!important;border-radius:9px!important;background:#fff!important;color:#142541!important;
+ }
+ html body #app #entryPage #v33Customers>.v35-listhead:not(.v88-grand) {display:none!important}
+ html body #app #entryPage #v33Customers [data-v33list]>.v33-card {
+  margin:0 0 8px!important;border:0!important;background:transparent!important;padding:0!important;
+ }
+ html body #app #entryPage #v33Customers .v33-card>button.v33-summary[aria-expanded] {
+  display:grid!important;grid-template-columns:minmax(0,1fr) auto 18px!important;
+  align-items:center!important;gap:10px!important;min-height:62px!important;height:auto!important;
+  width:100%!important;padding:8px 13px!important;box-sizing:border-box!important;
+  border:1px solid #d2dceb!important;border-left:7px solid #c51e3b!important;
+  border-radius:12px!important;background:#fff!important;color:#142541!important;text-align:left!important;
+ }
+ html body #app #entryPage #v33Customers .v33-card>button.v33-summary[aria-expanded=true] {border-left-color:#f57a12!important;background:#f4f7ff!important}
+ html body #app #entryPage #v33Customers .v33-card>.v33-summary>.v35-name {
+  display:flex!important;align-items:center!important;gap:10px!important;
+  border:0!important;padding:0!important;overflow:visible!important;white-space:normal!important;
+ }
+ html body #app #entryPage #v33Customers .v187-avatar {
+  display:grid!important;place-items:center;flex:0 0 39px;width:39px;height:39px;
+  border-radius:9px;background:#dfe8fc;color:#203d91;font-size:15px;font-weight:850;
+ }
+ html body #app #entryPage #v33Customers .v187-namecopy {display:grid!important;gap:3px;min-width:0}
+ html body #app #entryPage #v33Customers .v187-namecopy>b {font-size:clamp(13px,1.25vw,19px)!important;font-weight:800!important;color:#142541!important;white-space:normal!important;overflow-wrap:anywhere}
+ html body #app #entryPage #v33Customers .v187-namecopy>small {font-size:12px!important;color:#536582!important;line-height:1.25}
+ html body #app #entryPage #v33Customers .v33-card>.v33-summary>.v187-hidden {display:none!important}
+ html body #app #entryPage #v33Customers .v33-card>.v33-summary>.v33-balance {
+  display:grid!important;gap:2px;text-align:right!important;border:0!important;padding:0!important;color:#c51e3b!important;
+ }
+ html body #app #entryPage #v33Customers .v33-balance>strong {font-size:clamp(15px,1.7vw,25px)!important;font-weight:850!important;font-variant-numeric:tabular-nums}
+ html body #app #entryPage #v33Customers .v33-balance>small {font-size:10px!important;color:inherit!important}
+ html body #app #entryPage #v33Customers .v187-chevron {color:#536582!important;border:0!important;padding:0!important;font-size:22px!important}
+ html body #app #entryPage .v96daily .v97today-summary {
+  display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:space-between!important;
+  gap:9px!important;padding:8px 0!important;background:#eff2f8!important;
+ }
+ html body #app #entryPage .v96daily .v97today-summary>.v97totals {order:3;width:100%!important;gap:9px!important}
+ html body #app #entryPage .v96daily .v97totals>div {
+  min-height:65px!important;padding:9px 13px!important;border:1px solid #d4ddeb!important;
+  border-left:7px solid #c51e3b!important;border-radius:11px!important;background:#fff!important;color:#536582!important;
+ }
+ html body #app #entryPage .v96daily .v97totals>.v97cr {border-left-color:#137646!important}
+ html body #app #entryPage .v96daily .v97totals>.v97net {background:#243f91!important;color:#fff!important;border-left-color:#fa7810!important}
+ html body #app #entryPage .v96daily .v97totals b {font-size:clamp(16px,2vw,27px)!important;color:#c51e3b!important;font-weight:850!important}
+ html body #app #entryPage .v96daily .v97cr b {color:#137646!important}
+ html body #app #entryPage .v96daily .v97net b {color:white!important}
+ html body #app #entryPage .v187-periods {display:flex!important;border:2px solid #243f91!important;border-radius:9px;overflow:hidden}
+ html body #app #entryPage .v187-periods>button {background:white!important;color:#243f91!important;border:0!important;border-radius:0!important;min-height:34px!important;padding:5px 11px!important;font-weight:750!important}
+ html body #app #entryPage .v187-periods>button[aria-pressed=true] {background:#243f91!important;color:white!important}
+ html body #app #entryPage .v96daily table.v128-today-ledger {border-collapse:separate!important;border-spacing:0!important;border:1px solid #d4ddeb!important;border-radius:10px!important;overflow:hidden!important;background:#fff!important}
+ html body #app #entryPage .v96daily table.v128-today-ledger thead th {background:#e1e8f7!important;color:#203d91!important;font-weight:800!important;padding:8px!important}
+ html body #app #entryPage .v96daily table.v128-today-ledger tbody tr:nth-child(odd) {background:#f5f7fc!important}
+ html body #app #entryPage .v96daily table.v128-today-ledger tbody tr:nth-child(even) {background:#fff!important}
+ html body #app #entryPage .v96daily table.v128-today-ledger tbody td {border-bottom:1px solid #d4ddeb!important;padding:7px 8px!important;color:#142541!important;font-weight:750!important}
+ html body #app #entryPage .v96daily table.v128-today-ledger tbody td:nth-child(4) {color:#c51e3b!important}
+ html body #app #entryPage .v96daily table.v128-today-ledger tbody td:nth-child(5) {color:#137646!important}
+ html body #app #entryPage .v96daily table.v128-today-ledger .v128-today-menu>summary {border:2px solid #243f91!important;color:#243f91!important;background:#fff!important;border-radius:8px!important}
+ @media(max-width:600px) {
+  html body #app #entryPage #v33Customers {gap:5px!important;padding:5px!important}
+  html body #app #entryPage #v33Customers>.v33-total,html body #app #entryPage .v96daily .v97totals>div {padding:5px 6px!important;min-height:48px!important;border-left-width:4px!important;gap:2px!important}
+  html body #app #entryPage #v33Customers>.v33-total>b:first-child {font-size:9px!important;white-space:normal!important}
+  html body #app #entryPage #v33Customers>.v33-total>b:last-child {font-size:clamp(11px,3.2vw,16px)!important}
+  html body #app #entryPage #v33Customers .v33-card>button.v33-summary[aria-expanded] {gap:5px!important;padding:5px 6px!important;min-height:48px!important;grid-template-columns:minmax(0,1fr) auto 10px!important;border-left-width:4px!important}
+  html body #app #entryPage #v33Customers .v187-avatar {flex-basis:28px;width:28px;height:28px;font-size:11px;border-radius:6px}
+  html body #app #entryPage #v33Customers .v33-card>.v33-summary>.v35-name {gap:5px!important}
+  html body #app #entryPage #v33Customers .v187-namecopy>small {font-size:9px!important}
+  html body #app #entryPage #v33Customers .v187-namecopy>b {font-size:12px!important}
+  html body #app #entryPage #v33Customers .v33-balance>strong {font-size:13px!important}
+  html body #app #entryPage .v96daily .v97totals b {font-size:15px!important}
+  html body #app #entryPage .v96daily table.v128-today-ledger tbody td {padding:3px!important}
+ }
  }
 }
 </style>
