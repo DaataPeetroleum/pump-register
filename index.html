@@ -8501,4 +8501,71 @@ html body #app #v33Customers .editable176>button.rename176{position:absolute!imp
  }
 }
 </style>
+<style id="v209-compact-nozzles">
+@layer mobilePanel163 {
+ @media screen {
+  html body #app#app#app #entryPage .ep #v32Register .v32-nozzle .v32-sub>label,
+  html body #app#app#app #entryPage .ep #v32Register .v32-nozzle [data-v32none],
+  html body #app#app#app #entryPage .ep #v32Register .v207-nozzle-head>span:nth-child(5),
+  html body #app#app#app #entryPage .ep #v32Register .v207-nozzle-head>span:nth-child(n+7) {display:none!important}
+  html body #app#app#app #entryPage .ep #v32Register .v32-fuel {margin:7px 0!important}
+  html body #app#app#app #entryPage .ep #v32Register .v32-fuel>.v32-header {padding:5px 10px!important}
+  html body #app#app#app #entryPage .ep #v32Register .v32-fuel>.v32-header button {
+   min-height:32px!important;height:auto!important;padding:0 10px!important;font-size:13px!important;
+  }
+  html body #app#app#app #entryPage .ep #v32Register .v32-nozzle {padding:5px 10px!important}
+  html body #app#app#app #entryPage .ep #v32Register .v32-nozzle :is(input,output) {
+   height:34px!important;min-height:34px!important;line-height:34px!important;padding:0 5px!important;
+  }
+  html body #app#app#app #entryPage .ep #v32Register .v32-nozzle [data-v32edit] {
+   min-height:30px!important;height:auto!important;padding:0 9px!important;font-size:13px!important;
+  }
+ }
+ @media screen and (min-width:1050px) {
+  html body #app#app#app #entryPage .ep #v32Register {
+   --nr-cols:minmax(90px,1.05fr) minmax(110px,1.4fr) minmax(110px,1.4fr) minmax(85px,.9fr) minmax(105px,1fr) 58px;
+  }
+  html body #app#app#app #entryPage .ep #v32Register .v207-nozzle-head {
+   grid-template-columns:var(--nr-cols)!important;padding:5px 10px!important;gap:8px!important;
+  }
+  html body #app#app#app #entryPage .ep #v32Register .v207-nozzle-head>span:nth-child(6) {
+   grid-column:5!important;text-align:right!important;
+  }
+  html body #app#app#app #entryPage .ep #v32Register .v32-nozzle {
+   grid-template-columns:var(--nr-cols)!important;column-gap:8px!important;row-gap:0!important;
+  }
+  html body #app#app#app #entryPage .ep #v32Register .v32-nozzle .v32-sub>span:not([id]) {grid-column:5!important}
+  html body #app#app#app #entryPage .ep #v32Register .v32-nozzle .v32-sub>span:not([id])>b {font-size:15px!important}
+  html body #app#app#app #entryPage .ep #v32Register .v32-nozzle [data-v32edit] {grid-column:6!important;grid-row:1 / 3!important}
+ }
+ @media screen and (max-width:1049px) {
+  html body #app#app#app #entryPage .ep #v32Register .v32-nozzle {
+   display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+   grid-template-rows:auto auto auto!important;gap:3px 5px!important;
+  }
+  html body #app#app#app #entryPage .ep #v32Register .v32-nozzle>.v32-header {
+   display:flex!important;grid-column:1 / -1!important;grid-row:1!important;flex-direction:row!important;
+   align-items:center!important;justify-content:space-between!important;margin:0!important;padding:0!important;
+  }
+  html body #app#app#app #entryPage .ep #v32Register .v32-nozzle .v32-three {
+   display:grid!important;grid-column:1 / -1!important;grid-row:2!important;
+   grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important;margin:0!important;
+  }
+  html body #app#app#app #entryPage .ep #v32Register .v32-nozzle .v32-three label {
+   font-size:11px!important;line-height:1.2!important;text-align:left!important;margin:0!important;
+  }
+  html body #app#app#app #entryPage .ep #v32Register .v32-nozzle .v32-sub {
+   display:contents!important;
+  }
+  html body #app#app#app #entryPage .ep #v32Register .v32-nozzle .v32-sub>span[id] {
+   grid-column:1!important;grid-row:3!important;font-size:10px!important;line-height:1.2!important;
+   margin:0!important;overflow-wrap:anywhere!important;align-self:center!important;
+  }
+  html body #app#app#app #entryPage .ep #v32Register .v32-nozzle .v32-sub>span:not([id]) {
+   grid-column:2 / -1!important;grid-row:3!important;text-align:right!important;
+   font-size:12px!important;line-height:1.2!important;margin:0!important;align-self:center!important;
+  }
+ }
+}
+</style>
 </body></html>
