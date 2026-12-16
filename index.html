@@ -4691,7 +4691,30 @@ function v96Today(host,c=null,v='*'){
  const cell=r.insertCell(),customer=m.cu.find(y=>y.n===x.c);
  adjMark(r.cells[1],x);if(customer&&v37Owner())v128TodayActions(cell,customer,x);
  }
- if(!rows.length){const cell=t.tBodies[0].insertRow().insertCell();cell.colSpan=6;cell.textContent='No customer transactions for selected business date';}const foot=t.createTFoot(),total=foot.insertRow();for(const value of ['', 'Total','',fmt(dr),fmt(cr),''])total.insertCell().textContent=value;total.cells[2].className='v128-mode-column';host.append(t);
+ if(!rows.length){const cell=t.tBodies[0].insertRow().insertCell();cell.colSpan=6;cell.textContent='No customer transactions for selected business date';}const foot=t.createTFoot(),total=foot.insertRow();for(const value of ['', 'Total','',fmt(dr),fmt(cr),''])total.insertCell().textContent=value;total.cells[2].className='v128-mode-column';
+ if(c){host.append(t);}else{
+  const cards=document.createElement('div');cards.className='v190-transactions';
+  if(!rows.length){const empty=document.createElement('p');empty.textContent='No customer transactions for selected business date';cards.append(empty);}
+  rows.forEach((x,i)=>{
+   const row=t.tBodies[0].rows[i],card=document.createElement('article');
+   card.className='v190-transaction'+(x.k==='pay'?' v190-credit':'');
+   const avatar=document.createElement('span');avatar.className='v190-avatar';avatar.setAttribute('aria-hidden','true');
+   avatar.textContent=String(x.c||'').trim().split(/\s+/).slice(0,2).map(v=>v[0]||'').join('').toUpperCase();
+   const copy=document.createElement('div');copy.className='v190-copy';
+   const name=document.createElement('strong');name.textContent=String(x.c||'')+(x.v?' / '+x.v:'');
+   const meta=document.createElement('small');meta.textContent=x.d+' · '+(x.k==='credit'?'Credit Sale':x.k==='pay'?'Recovery · '+v128TransactionMode(x):v128TransactionMode(x));
+   copy.append(name,meta);
+   const mark=row.cells[1].querySelector('.adjMark');if(mark)copy.append(mark);
+   const amount=document.createElement('div');amount.className='v190-amount';
+   const value=document.createElement('strong');value.textContent=fmt(n(x.a));
+   const label=document.createElement('small');label.textContent=x.k==='credit'?'DR · ادھار':x.k==='pay'?'CR · وصولی':'Adjustment';
+   amount.append(value,label);card.append(avatar,copy,amount);
+   const actions=row.cells[5].querySelector('.v128-today-menu');if(actions)card.append(actions);
+   cards.append(card);
+  });
+  host.append(cards);
+ }
+
  // Daily expenses are listed only in Cash Handling > Expense Register.
 
 }
@@ -7443,6 +7466,60 @@ html body #app #v33Customers .editable176>button.rename176{position:absolute!imp
  }
 }
 </style>
+<style id="v190-transaction-cards">
+@media screen {
+ html body #app #entryPage .ep .v96daily .v190-transactions {
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:8px!important;
+  width:100%!important;box-sizing:border-box!important;margin:8px 0!important;
+ }
+ html body #app #entryPage .ep .v96daily .v190-transaction {
+  display:grid!important;grid-template-columns:39px minmax(0,1fr) auto 38px!important;
+  align-items:center!important;gap:10px!important;min-height:62px!important;
+  padding:8px 13px!important;box-sizing:border-box!important;background:white!important;
+  border:1px solid #d2dceb!important;border-left:7px solid #c51e3b!important;border-radius:12px!important;
+  text-align:left!important;color:#142541!important;
+ }
+ html body #app #entryPage .ep .v96daily .v190-transaction.v190-credit {border-left-color:#137646!important}
+ html body #app #entryPage .ep .v96daily .v190-avatar {
+  display:grid!important;place-items:center!important;width:39px!important;height:39px!important;
+  border-radius:9px!important;background:#dfe8fc!important;color:#203d91!important;font-size:15px!important;font-weight:850!important;
+ }
+ html body #app #entryPage .ep .v96daily .v190-copy,
+ html body #app #entryPage .ep .v96daily .v190-amount {
+  display:grid!important;gap:3px!important;min-width:0!important;
+ }
+ html body #app #entryPage .ep .v96daily .v190-copy>strong {
+  font-size:clamp(13px,1.25vw,19px)!important;font-weight:800!important;color:#142541!important;
+  line-height:1.25!important;overflow-wrap:anywhere!important;text-align:left!important;
+ }
+ html body #app #entryPage .ep .v96daily .v190-copy>small {font-size:12px!important;color:#536582!important;line-height:1.25!important}
+ html body #app #entryPage .ep .v96daily .v190-copy>.adjMark {color:#137646!important}
+ html body #app #entryPage .ep .v96daily .v190-amount {text-align:right!important;color:#c51e3b!important}
+ html body #app #entryPage .ep .v96daily .v190-credit .v190-amount {color:#137646!important}
+ html body #app #entryPage .ep .v96daily .v190-amount>strong {
+  font-size:clamp(15px,1.7vw,25px)!important;font-weight:850!important;font-variant-numeric:tabular-nums!important;
+ }
+ html body #app #entryPage .ep .v96daily .v190-amount>small {font-size:10px!important;color:inherit!important}
+ html body #app #entryPage .ep .v96daily .v190-transaction .v128-today-menu>summary {
+  display:grid!important;place-items:center!important;width:34px!important;height:34px!important;
+  min-height:0!important;padding:0!important;box-sizing:border-box!important;border:2px solid #243f91!important;
+  border-radius:8px!important;background:white!important;color:#243f91!important;font-size:20px!important;cursor:pointer!important;
+ }
+ @media(max-width:600px) {
+  html body #app #entryPage .ep .v96daily .v190-transactions {gap:5px!important}
+  html body #app #entryPage .ep .v96daily .v190-transaction {
+   grid-template-columns:28px minmax(0,1fr) auto 27px!important;gap:5px!important;padding:5px 6px!important;
+   min-height:48px!important;border-left-width:4px!important;
+  }
+  html body #app #entryPage .ep .v96daily .v190-avatar {width:28px!important;height:28px!important;font-size:11px!important;border-radius:6px!important}
+  html body #app #entryPage .ep .v96daily .v190-copy>strong {font-size:12px!important}
+  html body #app #entryPage .ep .v96daily .v190-copy>small {font-size:9px!important}
+  html body #app #entryPage .ep .v96daily .v190-amount>strong {font-size:13px!important}
+  html body #app #entryPage .ep .v96daily .v190-transaction .v128-today-menu>summary {width:26px!important;height:26px!important;font-size:16px!important}
+ }
+}
+</style>
+
 
 
 </body></html>
