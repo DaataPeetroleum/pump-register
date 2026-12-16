@@ -4672,15 +4672,11 @@ function statement166(c,v,from,to){
 }
 
 
-let v187Period='today';
-function v187PreviousDate(date){const t=new Date(date+'T12:00:00Z');if(!Number.isFinite(t.getTime()))return date;t.setUTCDate(t.getUTCDate()-1);return t.toISOString().slice(0,10);}
 function v96Today(host,c=null,v='*'){
- const rows=(m.lg||[]).filter(x=>(x.d===d.date||(!c&&v187Period==='two'&&x.d===v187PreviousDate(d.date)))&&(!c||x.c===c.n)&&(v==='*'||(x.v||'')===v)).sort((a,b)=>a.d.localeCompare(b.d)||n(a.t)-n(b.t));
+ const rows=(m.lg||[]).filter(x=>(x.d===d.date)&&(!c||x.c===c.n)&&(v==='*'||(x.v||'')===v)).sort((a,b)=>a.d.localeCompare(b.d)||n(a.t)-n(b.t));
  const dr=rows.filter(x=>x.k==='credit').reduce((a,x)=>a+n(x.a),0),cr=rows.filter(x=>x.k==='pay').reduce((a,x)=>a+n(x.a),0),net=dr-cr;
  const caption=document.createElement('div');caption.className='v97today-summary';caption.innerHTML='<div class="v97totals"><div class="v97dr"><span>Total DR <small dir="rtl">کل ادھار</small></span><b data-v97-dr>'+fmt(dr)+'</b></div><div class="v97cr"><span>Total CR <small dir="rtl">کل وصولی</small></span><b data-v97-cr>'+fmt(cr)+'</b></div><div class="v97net"><span>Net DR / CR <small dir="rtl">خالص</small></span><b data-v97-net>'+fmt(net)+'</b></div></div>';if(!c&&v37Owner()){const bulk=document.createElement('button');bulk.type='button';bulk.className='alt v109bulk';bulk.textContent='Bulk Date Correction';bulk.onclick=()=>v108BulkDialog(d.date);caption.prepend(bulk);
 }
- if(!c){const periods=document.createElement('div');periods.className='v187-periods';periods.setAttribute('aria-label','Transaction period');
- for(const [value,label] of [['today','Today'],['two','Last 2 days']]){const b=document.createElement('button');b.type='button';b.textContent=label;b.setAttribute('aria-pressed',String(v187Period===value));b.onclick=()=>{if(v187Period===value)return;v187Period=value;host.replaceChildren();v96Today(host,c,v);};periods.append(b);}caption.append(periods);}
  host.append(caption);const t=document.createElement('table');t.className='v96today v128-today-ledger';t.innerHTML='<colgroup><col class="v128-col-date"><col class="v128-col-customer"><col class="v128-col-mode"><col class="v128-col-dr"><col class="v128-col-cr"><col class="v128-col-action"></colgroup><thead><tr><th><span>Date</span><small dir="rtl">تاریخ</small></th><th><span>Customer / Vehicle</span><small dir="rtl">کسٹمر / گاڑی</small></th><th class="v128-mode-column"><span>Transaction Mode</span><small dir="rtl">طریقہ</small></th><th><span>DR</span><small dir="rtl">ادھار</small></th><th><span>CR</span><small dir="rtl">وصولی</small></th><th><span>Action</span><small dir="rtl">کارروائی</small></th></tr></thead><tbody></tbody>';for(const x of rows){const r=t.tBodies[0].insertRow();for(const value of [x.d,x.c+(x.v?' / '+x.v:''),(x.v128RecoveryHead==='shop'&&x.k==='pay'?'Recovery Received at Shop · ':'')+v128TransactionMode(x),x.k==='credit'?fmt(n(x.a)):'',x.k==='pay'?fmt(n(x.a)):''])r.insertCell().textContent=value;r.cells[2].className='v128-mode-column';
  const dateCell=r.cells[0],fullDate=document.createElement('span'),shortDate=document.createElement('span');
  fullDate.className='v128-full-date';fullDate.textContent=x.d;
