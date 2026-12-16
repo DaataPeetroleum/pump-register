@@ -1704,7 +1704,7 @@ function v32Numbers(i){return v73Meter(v32Value(i,'Open'),v32Value(i,'Close'),v3
 function v52SummaryMarkup(l,a){return `<span><small>Total Sold (L)</small><b>${v52Money(l)}</b></span><span><small>Sale Amount (Rs.)</small><b>${v52Money(a)}</b></span>`}
 function v52Money(v){return Number(v||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
 function v32Calc(){if(!$('#v32Register'))return;let sums=[[0,0],[0,0]];for(let i=0;i<6;i++){const z=v32Numbers(i),j=i<4?0:1;$('#v32Diff'+i).textContent=z.meterValid?fmt(z.l):'—';$('#v32Amount'+i).textContent=z.meterValid&&!z.rateValid?'Rate required':v52Money(z.l*z.rate);sums[j][0]+=z.l;sums[j][1]+=z.l*z.rate;const r=d.noz[i],p=v32Read(v32Key('queue',d.date,i));$('#v32State'+i).textContent=p?'Pending sync':z.valid&&String(r.e)===z.b&&String(r.s)===z.a&&n(r.t)===n(z.t)?'✓ Saved':z.b!==''&&!z.valid?'Invalid reading':'Pending';}const historic=T(d);for(let i=6;i<8;i++){sums[1][0]+=n(historic['nl'+i]);sums[1][1]+=n(historic['na'+i])}for(let j=0;j<2;j++)$('#v32Total'+j).innerHTML=v52SummaryMarkup(...sums[j]);$('#v32Grand').innerHTML=v52SummaryMarkup(sums[0][0]+sums[1][0],sums[0][1]+sums[1][1]);const note=$('#v52Historic');if(note)note.hidden=!d.noz.slice(6).some(x=>v17ValidReading(x.e))}
-function v32Register(w){const date=d.date;showEntry('Nozzle Readings / نوزل ریڈنگ',epDate()+'<div id="v32Register">'+[0,1].map(j=>'<div class="v32-fuel '+(j?'petrol':'')+'"><div class="v32-header"><span>'+ (j?'Petrol / پیٹرول':'Diesel / ڈیزل')+' · '+fmt(n(d[j?'rP':'rD']))+' / L</span><button class="alt" data-v32rate="'+j+'">Edit Rate</button></div>'+NOZ.slice(j*4,Math.min(6,j*4+4)).map((x,k)=>{const i=j*4+k,r=d.noz[i];return '<div class="v32-nozzle"><div class="v32-header"><span>'+escV(x[0])+' / '+escV(x[1])+'</span><button class="alt" data-v32edit="'+i+'">Edit Reading</button></div><div class="v32-three"><label>Opening'+epInput('v32Open'+i,r.s,'number','step="0.01" min="0" inputmode="decimal" '+(v17ValidReading(r.s)||v17ValidReading(r.e)?'readonly':''))+'</label><label>Closing<input id="v32Close'+i+'" class="v32-close" type="number" inputmode="decimal" min="0" step="0.01" value="'+escV(r.e)+'" '+(v17ValidReading(r.e)?'readonly':'')+'></label><label>Difference (L)<output id="v32Diff'+i+'">—</output></label></div><div class="v32-sub"><span id="v32State'+i+'">Pending</span><label>Testing (L) '+epInput('v32Test'+i,r.t||0,'number','min="0" step="0.01" inputmode="decimal" '+(v17ValidReading(r.e)?'readonly':''))+'</label><span>Amount: <b id="v32Amount'+i+'">0</b></span><button class="alt" data-v32none="'+i+'">No Sale</button></div></div>'}).join('')+'<div class="v32-total v52total"><b>'+ (j?'PETROL SALES':'DIESEL SALES')+'</b><span id="v32Total'+j+'"></span></div></div>').join('')+'<div id="v52Historic" hidden>Saved retired nozzle sales are included in totals and historical reports.</div><div class="v32-total v52total v52grand"><b>CONSOLIDATED TOTAL</b><span id="v32Grand"></span></div><div class="v72-savebar"><button id="epSave" type="button" class="gold">Save Readings</button><span id="v72Progress" role="status" aria-live="polite"></span></div></div>');
+function v32Register(w){const date=d.date;showEntry('Nozzle Readings / نوزل ریڈنگ',epDate()+'<div id="v32Register">'+[0,1].map(j=>'<div class="v32-fuel '+(j?'petrol':'')+'"><div class="v32-header"><span>'+ (j?'Petrol / پیٹرول':'Diesel / ڈیزل')+' · Rs. '+fmt(n(d[j?'rP':'rD']))+' / L</span><button class="alt" data-v32rate="'+j+'">Edit Rate</button></div><div class="v207-nozzle-head" aria-hidden="true"><span>Nozzle</span><span>Opening</span><span>Closing</span><span>Difference (L)</span><span>Testing (L)</span><span>Amount (Rs.)</span><span></span><span></span></div>'+NOZ.slice(j*4,Math.min(6,j*4+4)).map((x,k)=>{const i=j*4+k,r=d.noz[i];return '<div class="v32-nozzle"><div class="v32-header"><span>'+escV(x[0])+'</span><button class="alt" data-v32edit="'+i+'" aria-label="Edit reading">Edit</button></div><div class="v32-three"><label>Opening'+epInput('v32Open'+i,r.s,'number','step="0.01" min="0" inputmode="decimal" '+(v17ValidReading(r.s)||v17ValidReading(r.e)?'readonly':''))+'</label><label>Closing<input id="v32Close'+i+'" class="v32-close" type="number" inputmode="decimal" min="0" step="0.01" value="'+escV(r.e)+'" '+(v17ValidReading(r.e)?'readonly':'')+'></label><label>Difference (L)<output id="v32Diff'+i+'">—</output></label></div><div class="v32-sub"><span id="v32State'+i+'">Pending</span><label>Testing (L) '+epInput('v32Test'+i,r.t||0,'number','min="0" step="0.01" inputmode="decimal" '+(v17ValidReading(r.e)?'readonly':''))+'</label><span>Amount: <b id="v32Amount'+i+'">0</b></span><button class="alt" data-v32none="'+i+'">No Sale</button></div></div>'}).join('')+'<div class="v32-total v52total"><b>'+ (j?'PETROL SALES':'DIESEL SALES')+'</b><span id="v32Total'+j+'"></span></div></div>').join('')+'<div id="v52Historic" hidden>Saved retired nozzle sales are included in totals and historical reports.</div><div class="v32-total v52total v52grand"><b>CONSOLIDATED TOTAL</b><span id="v32Grand"></span></div><div class="v72-savebar"><button id="epSave" type="button" class="gold">Save Readings</button><span id="v72Progress" role="status" aria-live="polite"></span></div></div>');
  $('#v32Register').dataset.v84Date=date;for(let i=0;i<6;i++){const row=$('#v32Open'+i).closest('.v32-nozzle');row.dataset.v84Base=JSON.stringify(v84MeterValues(d.noz[i]));}const can=!!auth.currentUser&&role()!=='staff'&&!d.closed&&!d.v37Deleted;epBindDate(()=>{});for(const b of $$('[data-v32edit]')){b.disabled=!can||!isOwner();b.onclick=async()=>{const i=Number(b.dataset.v32edit);if(!await v50Confirm('Edit Reading','Edit saved reading / opening for '+NOZ[i][0]+'?','Edit'))return;if(!isOwner()||d.date!==date)return;const row=$('#v32Open'+i).closest('.v32-nozzle');if(row.dataset.v84Conflict){if(!confirm('Reading changed on another device. Load server values before editing?'))return;const vals=v84MeterValues(d.noz[i]);['Open','Close','Test'].forEach((k,j)=>$('#v32'+k+i).value=vals[j]);row.dataset.v84Base=JSON.stringify(vals);delete row.dataset.v84Conflict;delete row.dataset.v84Dirty;}$('#v32Open'+i).dataset.v123Manual='1';for(const k of ['Open','Close','Test'])$('#v32'+k+i).readOnly=false;$('#v32Close'+i).focus()}}for(const b of $$('[data-v32rate]')){b.disabled=!can;b.onclick=async()=>{const j=Number(b.dataset.v32rate),key=j?'rP':'rD',other=j?'rD':'rP';const both=!v10ValidRate(d[other]);v32Draft();const a=await v57Form('Fuel Price · '+date,both?[{l:'Petrol price',v:d.rP,ty:'number'},{l:'Diesel price',v:d.rD,ty:'number'}]:[{l:'Rate / L',v:d[key],ty:'number'}],both?'Both rates are required before saving.':'Confirm the selected business date rate.');if(!a||d.date!==date)return;const v=a[0];await v10CommitRates(both?a[0]:j?v:d.rP,both?a[1]:j?d.rD:v,both?'updated':j?'petrol-confirm':'diesel-confirm');if(d.date===date&&$('#v32Register')){v32Calc();v32Draft();for(let k=0;k<6;k++)if(v32Numbers(k).valid)v32QueueReading(k)}}}
  for(let i=0;i<6;i++){const open=$('#v32Open'+i),close=$('#v32Close'+i),test=$('#v32Test'+i);open.disabled=close.disabled=test.disabled=!can||!!d.v37Deleted;for(const el of [open,close,test]){el.oninput=()=>{const row=el.closest('.v32-nozzle');const values=['Open','Close','Test'].map(k=>v32Value(i,k));if(JSON.stringify(values)!==row.dataset.v84Base)row.dataset.v84Dirty='1';v32Calc()};el.onchange=()=>{el.closest('.v32-nozzle').dataset.v84Dirty='1';v32Calc();if(document.activeElement!==el)v32Draft()};el.addEventListener('focusout',e=>v111NozzleLeaveRow(e,i,date))}const b=$('[data-v32none="'+i+'"]');b.disabled=!can||v17ValidReading(d.noz[i].e);b.onclick=()=>{if(!v17ValidReading(open.value))return epMessage('Verify opening first');close.value=open.value;test.value='0';close.closest('.v32-nozzle').dataset.v84Dirty='1';v32Calc();v32Draft();v32QueueReading(i)};open.addEventListener('input',()=>{open.dataset.v123Manual='1';open.dataset.manual169='1'});open.addEventListener('blur',()=>queueMicrotask(v123RefreshOpenings));}
  $('#epSave').disabled=!can;$('#epSave').onclick=()=>{v32Draft();for(let i=0;i<6;i++)if(v32Numbers(i).valid)v32QueueReading(i);void v32Flush();v32Calc()};v32Calc();queueMicrotask(v123RefreshOpenings);}
@@ -8260,6 +8260,125 @@ html body #app #v33Customers .editable176>button.rename176{position:absolute!imp
   }
   html body #app#app#app [data-tab="home"] .v46-summary .v46-fuel .v46-cell small {font-size:11px!important;line-height:1.2!important}
   html body #app#app#app [data-tab="home"] .v46-summary .v46-fuel .v46-cell b {font-size:17px!important;line-height:1.2!important}
+ }
+}
+</style>
+<style id="v207-nozzle-reference">
+@layer mobilePanel163 {
+ html body #app#app #entryPage .ep #v32Register {
+  --nr-line:#dde3ef; --nr-muted:#5d6b88; --nr-blue:#2e5aa8; --nr-amber:#a86f1c; --nr-green:#0d7a43; --nr-ink:#0f1d3a; --nr-bg:#fff; --nr-soft:#f1f4fa;
+ }
+ html[data-theme=dark] body #app#app #entryPage .ep #v32Register {
+  --nr-line:#41516a; --nr-muted:#b3c2d9; --nr-ink:#e4edfa; --nr-bg:#17253a; --nr-soft:#21334d;
+ }
+ html body #app#app #entryPage .ep #v32Register #v128CompactTotals,
+ html body #app#app #entryPage .ep #v32Register .v32-total {display:none!important}
+ html body #app#app #entryPage .ep #v32Register #v41Totals {
+  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important;
+  margin:0 0 12px!important;padding:0!important;background:transparent!important;border:0!important;
+ }
+ html body #app#app #entryPage .ep #v32Register #v41Totals>div {
+  display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:3px!important;
+  background:var(--nr-bg)!important;color:var(--nr-muted)!important;border:1px solid var(--nr-line)!important;
+  border-top:5px solid var(--nr-blue)!important;border-radius:10px!important;padding:12px 18px!important;
+  font-size:13px!important;font-weight:700!important;line-height:1.25!important;min-width:0!important;
+ }
+ html body #app#app #entryPage .ep #v32Register #v41Totals>div:nth-child(2){border-top-color:var(--nr-amber)!important}
+ html body #app#app #entryPage .ep #v32Register #v41Totals>div:nth-child(3){border-top-color:var(--nr-green)!important}
+ html body #app#app #entryPage .ep #v32Register #v41Totals>div>b {
+  display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:2px!important;
+  margin:0!important;color:var(--nr-ink)!important;width:100%!important;
+ }
+ html body #app#app #entryPage .ep #v32Register #v41Totals>div>b>span {
+  display:block!important;margin:0!important;padding:0!important;font-size:15px!important;line-height:1.25!important;
+  color:var(--nr-ink)!important;font-weight:700!important;
+ }
+ html body #app#app #entryPage .ep #v32Register #v41Totals small{display:none!important}
+ html body #app#app #entryPage .ep #v32Register #v41Totals>div>b>span:first-child>b{font-size:26px!important;color:var(--nr-blue)!important;font-weight:800!important}
+ html body #app#app #entryPage .ep #v32Register #v41Totals>div:nth-child(2)>b>span:first-child>b{color:var(--nr-amber)!important}
+ html body #app#app #entryPage .ep #v32Register #v41Totals>div:nth-child(3)>b>span:first-child>b{color:var(--nr-green)!important}
+ html body #app#app #entryPage .ep #v32Register #v41Totals>div>b>span:first-child>b:after{content:" L";font-size:.75em}
+ html body #app#app #entryPage .ep #v32Register #v41Totals>div>b>span:nth-child(2):before{content:"Rs. "}
+ html body #app#app #entryPage .ep #v32Register .v32-fuel {
+  padding:0!important;margin:12px 0!important;background:var(--nr-bg)!important;color:var(--nr-ink)!important;
+  border:1px solid var(--nr-line)!important;border-radius:10px!important;overflow:hidden!important;
+ }
+ html body #app#app #entryPage .ep #v32Register .v32-fuel>.v32-header {
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  background:var(--nr-blue)!important;color:white!important;margin:0!important;padding:8px 16px!important;
+  border:0!important;border-radius:0!important;font-size:15px!important;font-weight:800!important;gap:8px!important;
+ }
+ html body #app#app #entryPage .ep #v32Register .v32-fuel.petrol>.v32-header{background:#8a5a14!important}
+ html body #app#app #entryPage .ep #v32Register .v32-fuel>.v32-header button {
+  background:#fff!important;color:#1e3a8a!important;border:0!important;border-radius:8px!important;
+  min-height:44px!important;padding:0 16px!important;font-size:14px!important;font-weight:800!important;
+ }
+ html body #app#app #entryPage .ep #v32Register .v207-nozzle-head{display:none!important}
+ html body #app#app #entryPage .ep #v32Register .v32-nozzle {
+  border:0!important;border-bottom:1px solid var(--nr-line)!important;margin:0!important;
+  background:var(--nr-bg)!important;color:var(--nr-ink)!important;padding:10px 16px!important;
+ }
+ html body #app#app #entryPage .ep #v32Register .v32-nozzle :is(input,output) {
+  box-sizing:border-box!important;min-width:0!important;width:100%!important;height:44px!important;min-height:44px!important;
+  margin:0!important;padding:0 10px!important;text-align:right!important;font-size:16px!important;font-weight:700!important;
+  border:1.5px solid #c5cee0!important;border-radius:8px!important;background:var(--nr-bg)!important;color:var(--nr-ink)!important;
+ }
+ html body #app#app #entryPage .ep #v32Register .v32-nozzle output {
+  border:0!important;color:var(--nr-green)!important;font-size:17px!important;line-height:44px!important;
+ }
+ html body #app#app #entryPage .ep #v32Register .v32-nozzle button {
+  border:1.5px solid var(--nr-line)!important;background:var(--nr-bg)!important;color:var(--nr-ink)!important;
+  border-radius:8px!important;min-height:44px!important;padding:0 8px!important;font-size:13px!important;font-weight:700!important;margin:0!important;
+ }
+ html body #app#app #entryPage .ep #v32Register .v32-nozzle button:disabled,
+ html body #app#app #entryPage .ep #v32Register .v32-fuel>.v32-header button:disabled{opacity:.55!important}
+ html body #app#app #entryPage .ep #v32Register .v72-savebar #epSave{
+  background:#1e3a8a!important;color:#fff!important;border:0!important;border-radius:8px!important;min-height:44px!important;padding:0 28px!important;font-weight:800!important;
+ }
+ @media screen and (min-width:1050px) {
+  html body #app#app #entryPage .ep #v32Register {--nr-cols:minmax(90px,1.05fr) minmax(100px,1.3fr) minmax(100px,1.3fr) minmax(76px,.85fr) minmax(65px,.7fr) minmax(95px,1fr) 55px 70px}
+  html body #app#app #entryPage .ep #v32Register .v207-nozzle-head {
+   display:grid!important;grid-template-columns:var(--nr-cols)!important;gap:8px!important;align-items:center!important;
+   background:var(--nr-soft)!important;color:var(--nr-muted)!important;padding:8px 16px!important;font-size:12px!important;font-weight:700!important;
+  }
+  html body #app#app #entryPage .ep #v32Register .v32-nozzle {
+   display:grid!important;grid-template-columns:var(--nr-cols)!important;grid-template-rows:auto auto!important;
+   column-gap:8px!important;row-gap:1px!important;align-items:center!important;
+  }
+  html body #app#app #entryPage .ep #v32Register .v32-nozzle :is(.v32-header,.v32-three,.v32-sub){display:contents!important}
+  html body #app#app #entryPage .ep #v32Register .v32-nozzle>.v32-header>span{grid-column:1!important;grid-row:1!important;font-weight:800!important;font-size:15px!important}
+  html body #app#app #entryPage .ep #v32Register .v32-nozzle .v32-three>label,
+  html body #app#app #entryPage .ep #v32Register .v32-nozzle .v32-sub>label,
+  html body #app#app #entryPage .ep #v32Register .v32-nozzle .v32-sub>span:not([id]) {
+   grid-row:1 / 3!important;font-size:0!important;text-align:right!important;display:block!important;margin:0!important;padding:0!important;min-width:0!important;
+  }
+  html body #app#app #entryPage .ep #v32Register .v32-three>label:nth-child(1){grid-column:2!important}
+  html body #app#app #entryPage .ep #v32Register .v32-three>label:nth-child(2){grid-column:3!important}
+  html body #app#app #entryPage .ep #v32Register .v32-three>label:nth-child(3){grid-column:4!important}
+  html body #app#app #entryPage .ep #v32Register .v32-nozzle .v32-sub>label{grid-column:5!important}
+  html body #app#app #entryPage .ep #v32Register .v32-nozzle .v32-sub>span:not([id]){grid-column:6!important}
+  html body #app#app #entryPage .ep #v32Register .v32-nozzle .v32-sub>span>b{font-size:15px!important}
+  html body #app#app #entryPage .ep #v32Register .v32-nozzle .v32-sub>span[id]{grid-column:1!important;grid-row:2!important;font-size:11px!important;color:var(--nr-muted)!important}
+  html body #app#app #entryPage .ep #v32Register .v32-nozzle>.v32-header>button{grid-column:7!important;grid-row:1 / 3!important}
+  html body #app#app #entryPage .ep #v32Register .v32-nozzle>.v32-sub>button{grid-column:8!important;grid-row:1 / 3!important}
+  html body #app#app #entryPage .ep #v32Register .v207-nozzle-head>span:is(:nth-child(2),:nth-child(3),:nth-child(4),:nth-child(6)){text-align:right!important}
+ }
+ @media screen and (max-width:1049px) {
+  html body #app#app #entryPage .ep #v32Register .v32-nozzle {display:grid!important;grid-template-columns:1fr!important;gap:6px!important}
+  html body #app#app #entryPage .ep #v32Register .v32-nozzle>.v32-header{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;margin:0!important;padding:0!important}
+  html body #app#app #entryPage .ep #v32Register .v32-three{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important;margin:0!important}
+  html body #app#app #entryPage .ep #v32Register .v32-three label{font-size:12px!important;text-align:left!important}
+  html body #app#app #entryPage .ep #v32Register .v32-sub{display:flex!important;flex-wrap:wrap!important;gap:6px!important;align-items:center!important;margin:0!important}
+  html body #app#app #entryPage .ep #v32Register .v32-sub input{width:65px!important}
+ }
+ @media screen and (max-width:600px) {
+  html body #app#app #entryPage .ep #v32Register #v41Totals{gap:5px!important}
+  html body #app#app #entryPage .ep #v32Register #v41Totals>div{padding:7px 5px!important;font-size:10px!important;border-top-width:4px!important;border-radius:7px!important}
+  html body #app#app #entryPage .ep #v32Register #v41Totals>div>b>span:first-child>b{font-size:15px!important}
+  html body #app#app #entryPage .ep #v32Register #v41Totals>div>b>span:nth-child(2){font-size:10px!important;overflow-wrap:anywhere!important}
+  html body #app#app #entryPage .ep #v32Register .v32-fuel>.v32-header{padding:5px 8px!important;font-size:13px!important}
+  html body #app#app #entryPage .ep #v32Register .v32-nozzle{padding:7px 8px!important}
+  html body #app#app #entryPage .ep #v32Register .v32-nozzle :is(input,output){padding:0 3px!important;font-size:16px!important;height:36px!important;min-height:36px!important;line-height:36px!important}
  }
 }
 </style>
