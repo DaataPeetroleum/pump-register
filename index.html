@@ -5190,7 +5190,7 @@ const v109CalBase=v35DrawCalendar;v35DrawCalendar=function(){v109CalBase();if(v3
 // V112 uniform header: presentation adapters only; existing transaction handlers remain authoritative.
 const v112Header=document.createElement('div');v112Header.id='v112Header';v112Header.className='noprint';v112Header.hidden=true;
 const v112Icons={calendar:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 2v6M17 2v6M3 10h18"/></svg>',edit:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M15 4l5 5M11 17l-4 1 1-4L18 4a2 2 0 0 1 3 3z"/></svg>',pump:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V4h10v17M1 21h14M5 6h6v6H5zM13 14h2a2 2 0 0 1 2 2v3a2 2 0 0 0 4 0V8l-4-4M19 6v4h2"/></svg>'};
-v112Header.innerHTML=`<div class="v112-module"><b id="v112Module"></b><b id="v113ModuleShort"></b><span id="v113ModuleIcon" role="img"></span><small id="v112ModuleUr"></small></div><div class="v112-work"><button id="v112Complete" type="button" role="checkbox" aria-label="Work Completed" aria-checked="false"><span class="v112-check" aria-hidden="true"></span><span class="v113-work-full">Work Completed</span><span class="v113-work-short" aria-hidden="true">Work</span></button></div><div class="v112-date"><span><b>Business Date</b><small>کاروباری تاریخ</small></span><button id="v112Calendar" type="button" aria-label="Business Date Calendar" aria-expanded="false"><b id="v112Date"></b><b id="v113DateShort" aria-hidden="true"></b>${v112Icons.calendar}</button><input id="v112NativeDate" type="date" aria-label="Business Date" hidden></div><div class="v112-fuel petrol">${v112Icons.pump}<b><span class="v113-fuel-full">PETROL PRICE</span><span class="v113-fuel-short">PETROL</span></b><strong id="v112Petrol"></strong><button id="v112EditP" type="button" aria-label="Edit Petrol Price">${v112Icons.edit}</button></div><div class="v112-fuel diesel">${v112Icons.pump}<b><span class="v113-fuel-full">DIESEL PRICE</span><span class="v113-fuel-short">DIESEL</span></b><strong id="v112Diesel"></strong><button id="v112EditD" type="button" aria-label="Edit Diesel Price">${v112Icons.edit}</button></div>`;
+v112Header.innerHTML=`<div class="v112-module"><b id="v112Module"></b><b id="v113ModuleShort"></b><span id="v113ModuleIcon" role="img"></span><small id="v112ModuleUr"></small></div><div class="v112-work"><button id="v112Complete" type="button" role="checkbox" aria-label="Work Completed" aria-checked="false"><span class="v112-check" aria-hidden="true"></span><span class="v113-work-full">Work Completed</span><span class="v113-work-short" aria-hidden="true">Work</span></button></div><div class="v112-date"><span><b>Business Date</b><small>کاروباری تاریخ</small></span><button id="v112Calendar" type="button" aria-label="Business Date Calendar" aria-expanded="false"><b id="v112Date"></b><b id="v113DateShort" aria-hidden="true"></b>${v112Icons.calendar}</button><input id="v112NativeDate" type="date" aria-label="Business Date" hidden></div><div class="v112-fuel petrol">${v112Icons.pump}<b class="v218-fuel-label">PETROL PRICE</b><strong id="v112Petrol"></strong><button id="v112EditP" type="button" aria-label="Edit Petrol Price">${v112Icons.edit}</button></div><div class="v112-fuel diesel">${v112Icons.pump}<b class="v218-fuel-label">DIESEL PRICE</b><strong id="v112Diesel"></strong><button id="v112EditD" type="button" aria-label="Edit Diesel Price">${v112Icons.edit}</button></div>`;
 v6Shell.after(v112Header);
 const v112RatePanel=document.createElement('div');v112RatePanel.id='v112RatePanel';v112Header.after(v112RatePanel);v112RatePanel.append(v10RateBar);const v112RateStatus=$(`#v10RateStatus`);if(v112RateStatus)$('#v10RateEdit').prepend(v112RateStatus);
 const v112Names={home:['Dashboard','ڈیش بورڈ'],fueling:['Nozzle Readings','میٹر ریڈنگ'],stock:['Stock','سٹاک'],customers:['Customers','گاہک'],accounts:['Cash Handling','کیش اور بینک'],reports:['Reports','رپورٹس'],more:['Management','انتظام']};
@@ -8839,6 +8839,23 @@ html body #app#app#app .v96today .v212-recovery-channel {
  @media screen and (max-width:600px) {
   html body #app#app#app #v112Header#v112Header#v112Header[data-module] .v112-fuel>b {
    font-size:10px!important;letter-spacing:0!important;
+  }
+ }
+}
+</style>
+<style id="v218-fuel-labels">
+@layer mobilePanel163 {
+ @media screen {
+  html body #app#app#app #v112Header#v112Header#v112Header[data-module] .v112-fuel>b.v218-fuel-label {
+   display:block!important;visibility:visible!important;opacity:1!important;
+   grid-column:1 / -1!important;grid-row:1!important;
+   font-size:12px!important;line-height:1.3!important;white-space:nowrap!important;
+   margin:0!important;position:static!important;
+  }
+ }
+ @media screen and (max-width:600px) {
+  html body #app#app#app #v112Header#v112Header#v112Header[data-module] .v112-fuel>b.v218-fuel-label {
+   font-size:10px!important;
   }
  }
 }
