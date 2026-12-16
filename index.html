@@ -8115,4 +8115,40 @@ html body #app #v33Customers .editable176>button.rename176{position:absolute!imp
  }
 }
 </style>
+<style id="v202-mobile-today-columns">
+@media screen and (max-width:760px) {
+ html body #app#app #entryPage .ep .v96daily .v190-transaction {
+  display:grid!important;grid-template-columns:26px minmax(0,1fr) 104px 28px!important;
+  column-gap:5px!important;row-gap:0!important;align-items:center!important;
+  padding:5px 6px!important;min-height:48px!important;box-sizing:border-box!important;
+ }
+ html body #app#app #entryPage .ep .v96daily .v190-transaction > .v190-avatar {
+  grid-column:1!important;grid-row:1!important;width:26px!important;height:26px!important;font-size:10px!important;
+ }
+ html body #app#app #entryPage .ep .v96daily .v190-transaction > .v190-copy {
+  grid-column:2!important;grid-row:1!important;min-width:0!important;gap:2px!important;
+ }
+ html body #app#app #entryPage .ep .v96daily .v190-copy > strong {font-size:12px!important;line-height:1.2!important;overflow-wrap:anywhere!important}
+ html body #app#app #entryPage .ep .v96daily .v190-copy > small,
+ html body #app#app #entryPage .ep .v96daily .v190-copy > .adjMark {font-size:9px!important;line-height:1.2!important}
+ html body #app#app #entryPage .ep .v96daily .v190-transaction > .v191-amounts {
+  grid-column:3!important;grid-row:1!important;display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:4px!important;width:100%!important;min-width:0!important;
+ }
+ html body #app#app #entryPage .ep .v96daily .v191-amounts > div {text-align:left!important;gap:2px!important;min-width:0!important}
+ html body #app#app #entryPage .ep .v96daily .v191-amounts small {font-size:8px!important;white-space:nowrap!important}
+ html body #app#app #entryPage .ep .v96daily .v191-amounts strong {font-size:12px!important;line-height:1.2!important;font-variant-numeric:tabular-nums!important}
+ html body #app#app #entryPage .ep .v96daily .v190-transaction > .v128-today-menu {grid-column:4!important;grid-row:1!important}
+ html body #app#app #entryPage .ep .v96daily .v190-transaction .v128-today-menu > summary {
+  width:26px!important;height:26px!important;font-size:16px!important;
+ }
+}
+@media screen and (max-width:350px) {
+ html body #app#app #entryPage .ep .v96daily .v190-transaction {grid-template-columns:minmax(0,1fr) 104px 26px!important}
+ html body #app#app #entryPage .ep .v96daily .v190-transaction > .v190-avatar {display:none!important}
+ html body #app#app #entryPage .ep .v96daily .v190-transaction > .v190-copy {grid-column:1!important}
+ html body #app#app #entryPage .ep .v96daily .v190-transaction > .v191-amounts {grid-column:2!important}
+ html body #app#app #entryPage .ep .v96daily .v190-transaction > .v128-today-menu {grid-column:3!important}
+}
+</style>
 </body></html>
