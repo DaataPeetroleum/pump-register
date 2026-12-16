@@ -1909,7 +1909,7 @@ function v102LedgerVerified(rows,entry){const found=(rows||[]).filter(x=>x.ref==
 async function v102ReadVerified(ref,check){let last;for(let i=0;i<3;i++){try{const snap=await getDocFromServer(ref);const data=snap.data();if(data&&check(data))return data;last=Error('Committed record not matched; verify existing records before retrying');}catch(e){last=e;}if(i<2)await new Promise(r=>setTimeout(r,250*(i+1)));}throw last;}
 function v102DraftMeaningful(form){return !!form&&(!!String(form.amount??'').trim()||!!String(form.details??'').trim()||!!String(form.recipient??'').trim()||!!String(form.reference??'').trim()||!!form.queued);}
 function v102Accounts(c,vehicles,hasMain){return vehicles.length?(hasMain?['',...vehicles]:[...vehicles]):[''];}
-function v102ActiveSort(customers,totals){return [...customers].sort((a,b)=>Number(totals(b).dr!==0||totals(b).cr!==0)-Number(totals(a).dr!==0||totals(a).cr!==0)||a.n.localeCompare(b.n,undefined,{sensitivity:'base',numeric:true}));}
+function v102ActiveSort(customers,totals){return [...customers].sort((a,b)=>String(a.n||'').trim().localeCompare(String(b.n||'').trim(),'en',{sensitivity:'base',numeric:true}));}
 const v102Focus=new Map(),v102Expanded=new Map();
 function v102FocusKey(){return v32User()+'|'+d.date;}
 function v102ResetFocus(){v102Focus.delete(v102FocusKey());}
@@ -7361,4 +7361,22 @@ html body #app #v33Customers .editable176>button.rename176{position:absolute!imp
  }
 }
 </style>
+<style id="v188-customer-sort-layout">
+@media screen {
+ html body #app #entryPage #v33Customers .v33-card>button.v33-summary .v35-name,
+ html body #app #entryPage #v33Customers .v187-namecopy,
+ html body #app #entryPage #v33Customers .v187-namecopy>b,
+ html body #app #entryPage #v33Customers .v187-namecopy>small {
+  text-align:left!important;justify-self:start!important;min-width:0!important;
+ }
+ html body #app #entryPage #v33Customers .v187-namecopy {justify-items:start!important}
+ html body #app #entryPage #v33Customers>.v33-total:has([data-v33total]) {grid-column:1!important;background:#243f91!important;color:white!important;border-left-color:#fa7810!important}
+ html body #app #entryPage #v33Customers>.v33-total:has([data-v33total])>b:last-child {color:white!important}
+ html body #app #entryPage #v33Customers>.v33-total:has([data-v91receivable]) {grid-column:2!important;background:white!important;color:#536582!important;border-left-color:#c51e3b!important}
+ html body #app #entryPage #v33Customers>.v33-total:has([data-v91receivable])>b:last-child {color:#c51e3b!important}
+ html body #app #entryPage #v33Customers>.v33-total:has([data-v91advance]) {grid-column:3!important;background:white!important;color:#536582!important;border-left-color:#2455df!important}
+ html body #app #entryPage #v33Customers>.v33-total:has([data-v91advance])>b:last-child {color:#2455df!important}
+}
+</style>
+
 </body></html>
