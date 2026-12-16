@@ -4675,13 +4675,16 @@ function statement166(c,v,from,to){
 // Display saved recovery channels consistently in both card and ledger views.
 function v212RecoveryChannel(x){
  if(x.k!=='pay')return '';
- const labels={cash:'Cash at Pump',bank:'Online Bank',wallet:'Online Wallet',online:'Online',third:'Paid to Someone',supply:'Supply Khata',owner:'Paid to Owner',adjustment:'Other Adjustment'};
- const method=String(x.method||'').trim(), normalized=method.toLowerCase();
- const channel=x.recoveryChannel||v85SpecialAccount(x.account)?.channel||
-  ({cash:'cash',bank:'bank',online:'online','cash at pump':'cash','online bank':'bank','online wallet':'wallet'})[normalized]||
-  v128RecoverySourceChannel(x.account);
- const label=labels[channel]||method||'Channel not recorded';
- return x.v128RecoveryHead==='shop'?'Shop · '+label:label;
+ const head=v128RecoveryHeads.find(([id])=>id===x.v128RecoveryHead)?.[1];
+ const special=v85SpecialAccount(x.account);
+ const account=savedAccounts().find(a=>a.id===x.account);
+ const parts=[];
+ const add=value=>{const text=String(value||'').trim();if(text&&!parts.some(p=>p.toLowerCase()===text.toLowerCase()))parts.push(text)};
+ add(head||special?.title||x.method||x.recoveryChannel||'Channel not recorded');
+ if(special&&head)add(special.title);
+ if(account&&account.id!=='cash')add(account.title);
+ add(x.recipient);
+ return parts.join(' · ');
 }
 function v96Today(host,c=null,v='*'){
  const rows=(m.lg||[]).filter(x=>(x.d===d.date)&&(!c||x.c===c.n)&&(v==='*'||(x.v||'')===v)).sort((a,b)=>a.d.localeCompare(b.d)||n(a.t)-n(b.t));
@@ -4695,7 +4698,7 @@ function v96Today(host,c=null,v='*'){
  shortDate.title=x.d;dateCell.textContent='';dateCell.append(fullDate,shortDate);
  if(x.k==='pay'){
   const channel=document.createElement('small');channel.className='v212-recovery-channel';
-  channel.textContent='Recovery · '+v212RecoveryChannel(x);r.cells[1].append(channel);
+  channel.textContent=v212RecoveryChannel(x);r.cells[1].append(channel);
  }
 
  const cell=r.insertCell(),customer=m.cu.find(y=>y.n===x.c);
@@ -4712,7 +4715,7 @@ function v96Today(host,c=null,v='*'){
    avatar.textContent=String(x.c||'').trim().split(/\s+/).slice(0,2).map(v=>v[0]||'').join('').toUpperCase();
    const copy=document.createElement('div');copy.className='v190-copy';
    const name=document.createElement('strong');name.textContent=String(x.c||'')+(x.v?' / '+x.v:'');
-   const meta=document.createElement('small');if(x.k==='pay')meta.className='v212-recovery-meta';meta.textContent=x.d+' · '+(x.k==='credit'?'Credit Sale':x.k==='pay'?'Recovery · '+v212RecoveryChannel(x):v128TransactionMode(x));
+   const meta=document.createElement('small');if(x.k==='pay')meta.className='v212-recovery-meta';meta.textContent=x.d+' · '+(x.k==='credit'?'Credit Sale':x.k==='pay'?v212RecoveryChannel(x):v128TransactionMode(x));
    copy.append(name,meta);
    const mark=row.cells[1].querySelector('.adjMark');if(mark)copy.append(mark);
    const amounts=document.createElement('div');amounts.className='v191-amounts';
@@ -8713,5 +8716,11 @@ html body #app#app#app .v212-recovery-channel {
  white-space:normal!important;overflow:visible!important;text-overflow:clip!important;
 }
 .v212-recovery-channel {font-size:12px;font-weight:600;color:var(--muted,#526681);margin-top:3px}
+</style>
+<style id="v213-recovery-modes">
+html body #app#app#app .v212-recovery-channel,
+html body #app#app#app .v190-copy>small.v212-recovery-meta {
+ white-space:normal!important;overflow-wrap:anywhere!important;
+}
 </style>
 </body></html>
