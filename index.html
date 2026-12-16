@@ -4588,14 +4588,12 @@ function v128TodayActions(cell,customer,entry){
   b.append(kind==='delete'?'Delete':label);return b;
  };
  const edit=()=>v71EditEntry(customer,entry),remove=()=>void v98DeleteEntry(customer,entry);
- const desktop=document.createElement('span');desktop.className='v128-today-desktop-actions';
- desktop.append(make('Edit',edit),make('Delete / حذف',remove));desktop.lastChild.classList.add('v37-danger');
  const details=document.createElement('details');details.className='v128-today-menu';
  const toggle=document.createElement('summary');toggle.textContent='⋯';toggle.setAttribute('aria-label','Transaction actions');
  const menu=document.createElement('div');
  menu.append(make('Edit',()=>{details.open=false;edit()}),make('Delete',()=>{details.open=false;remove()}));menu.lastChild.classList.add('v37-danger');
 
- details.append(toggle,menu);cell.append(desktop,details);
+ details.append(toggle,menu);cell.append(details);
  if(menu.showPopover){
   menu.popover='auto';
   details.ontoggle=()=>{
