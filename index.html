@@ -7643,6 +7643,42 @@ html body #app #v33Customers .editable176>button.rename176{position:absolute!imp
  html body #app #entryPage .ep .v96daily .v190-transaction>.v128-today-menu {grid-column:4!important;grid-row:1!important}
 }
 </style>
+<style id="v194-customer-spacing">
+@media screen {
+ @layer desktop164 {
+  html body #app #entryPage .ep #v33Customers>.v33-total,
+  html body #app #entryPage .ep .v96daily .v97today-summary>.v97totals>div {
+   box-sizing:border-box!important;display:flex!important;flex-direction:column!important;
+   align-items:flex-start!important;justify-content:center!important;gap:5px!important;
+   min-height:72px!important;height:auto!important;padding:10px 14px!important;
+   border-radius:12px!important;
+  }
+  html body #app #entryPage .ep .v96daily .v97totals>div>span {
+   font-size:13px!important;line-height:normal!important;
+  }
+  html body #app #entryPage .ep .v96daily .v97totals>div>b {
+   font-size:clamp(18px,2.1vw,29px)!important;line-height:normal!important;
+  }
+  @media(max-width:600px) {
+   html body #app #entryPage .ep #v33Customers>.v33-total,
+   html body #app #entryPage .ep .v96daily .v97today-summary>.v97totals>div {
+    min-height:48px!important;padding:5px 6px!important;gap:2px!important;border-left-width:4px!important;
+   }
+   html body #app #entryPage .ep .v96daily .v97totals>div>span {font-size:9px!important}
+   html body #app #entryPage .ep .v96daily .v97totals>div>b {font-size:clamp(11px,3.2vw,16px)!important}
+  }
+ }
+}
+@media screen and (min-width:1051px) {
+ html body #app #entryPage .ep .v96daily .v190-transaction {
+  grid-template-columns:39px minmax(0,34%) 1.5in 4.5in minmax(0,1fr) 38px!important;
+ }
+ html body #app #entryPage .ep .v96daily .v190-transaction>.v191-amounts {
+  grid-template-columns:repeat(2,1.5in)!important;column-gap:1.5in!important;
+ }
+}
+</style>
+
 
 
 
