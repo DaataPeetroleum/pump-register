@@ -4585,12 +4585,12 @@ function v128TodayActions(cell,customer,entry){
   const paths={edit:'M4 16L16 4a2.8 2.8 0 0 1 4 4L8 20l-5 1z M14 6l4 4',delete:'M3 6h18 M9 6V3h6v3 M5 6l1 15h12l1-15 M10 10v7 M14 10v7',adjust:'M3 7h3 M12 7h9 M3 17h9 M18 17h3 M6 7a3 3 0 1 0 6 0a3 3 0 1 0-6 0 M12 17a3 3 0 1 0 6 0a3 3 0 1 0-6 0'};
   b.dataset.act164=kind;b.title=label;
   b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+paths[kind]+'"/></svg>';
-  b.append(kind==='delete'?'Delete':label);return b;
+  b.append(kind==='delete'?'Delete Transaction':kind==='edit'?'Edit Transaction':label);return b;
  };
  const edit=()=>v71EditEntry(customer,entry),remove=()=>void v98DeleteEntry(customer,entry);
  const details=document.createElement('details');details.className='v128-today-menu';
  const toggle=document.createElement('summary');toggle.textContent='⋯';toggle.setAttribute('aria-label','Transaction actions');
- const menu=document.createElement('div');
+ const menu=document.createElement('div');menu.className='v186-transaction-menu';
  menu.append(make('Edit',()=>{details.open=false;edit()}),make('Delete',()=>{details.open=false;remove()}));menu.lastChild.classList.add('v37-danger');
 
  details.append(toggle,menu);cell.append(details);
@@ -7204,6 +7204,37 @@ html body #app #v33Customers .editable176>button.rename176{position:absolute!imp
   color:var(--v6-ink,#17273c);background:var(--v6-surface,#fff);
  }
  html body #app #entryPage .v128-today-ledger .v128-today-menu>summary::-webkit-details-marker {display:none}
+}
+</style>
+
+<style id="v186-transaction-menu-style">
+@layer desktop164 {
+ #app .v128-today-ledger .v128-today-menu[open]>div.v186-transaction-menu {
+  box-sizing:border-box!important;width:min(210px,76vw)!important;
+  padding:7px!important;gap:5px!important;border:1px solid #cbd5e1!important;
+  border-radius:14px!important;background:#fff!important;
+  box-shadow:0 8px 24px #172b4930,0 2px 6px #172b491a!important;
+ }
+ #app .v128-today-ledger .v128-today-menu[open]>div.v186-transaction-menu>button[data-act164] {
+  box-sizing:border-box!important;display:flex!important;align-items:center!important;
+  justify-content:flex-start!important;gap:9px!important;
+  width:100%!important;height:39px!important;min-height:39px!important;
+  padding:0 11px!important;margin:0!important;border-radius:9px!important;
+  font-size:13px!important;font-weight:700!important;white-space:nowrap!important;
+  text-align:left!important;box-shadow:none!important;
+ }
+ #app .v128-today-ledger .v128-today-menu[open]>div.v186-transaction-menu>button[data-act164=edit] {
+  color:#17538e!important;background:#e8f2ff!important;border:1px solid #c4daf5!important;
+ }
+ #app .v128-today-ledger .v128-today-menu[open]>div.v186-transaction-menu>button[data-act164=delete] {
+  color:#a5222b!important;background:#fff0f0!important;border:1px solid #f3c9cd!important;
+ }
+ #app .v128-today-ledger .v128-today-menu[open]>div.v186-transaction-menu>button[data-act164]:focus-visible {
+  outline:2px solid currentColor!important;outline-offset:1px!important;
+ }
+ #app .v128-today-ledger .v128-today-menu[open]>div.v186-transaction-menu>button[data-act164]:enabled:hover {
+  filter:brightness(.96)!important;
+ }
 }
 </style>
 </body></html>
