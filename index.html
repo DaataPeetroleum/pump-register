@@ -8066,4 +8066,53 @@ html body #app #v33Customers .editable176>button.rename176{position:absolute!imp
  }
 }
 </style>
+<style id="v201-mobile-customer-toolbar">
+@layer mobilePanel163 {
+ @media screen and (max-width:899px) {
+  html body #app#app #entryPage #v33Customers#v33Customers > .v33-toolbar {
+   display:flex!important; flex-flow:row nowrap!important; align-items:center!important;
+   gap:4px!important; width:100%!important; min-width:0!important;
+   box-sizing:border-box!important; padding:2px 0!important; margin:0!important;
+  }
+  html body #app#app #entryPage #v33Customers#v33Customers > .v33-toolbar > b {
+   order:1!important; flex:0 0 auto!important; font-size:0!important; white-space:nowrap!important; color:#203d91!important;
+  }
+  html body #app#app #entryPage #v33Customers#v33Customers > .v33-toolbar > b::after {
+   content:"All Customers"; font-size:11px; font-weight:800;
+  }
+  html body #app#app #entryPage #v33Customers#v33Customers > .v33-toolbar > input[type=search] {
+   order:2!important; flex:1 1 0!important; width:0!important; min-width:0!important;
+   height:32px!important; min-height:32px!important; padding:3px 5px!important;
+   box-sizing:border-box!important; font-size:16px!important; text-overflow:ellipsis!important;
+  }
+  html body #app#app #entryPage #v33Customers#v33Customers > .v33-toolbar > button {
+   flex:0 0 auto!important; width:auto!important; min-width:0!important;
+   height:32px!important; min-height:32px!important; padding:3px 5px!important;
+   margin:0!important; grid-column:auto!important; font-size:0!important;
+   white-space:nowrap!important; box-sizing:border-box!important;
+  }
+  html body #app#app #entryPage #v33Customers#v33Customers > .v33-toolbar > button::after {font-size:11px; font-weight:750}
+  html body #app#app #entryPage #v33Customers#v33Customers > .v33-toolbar > [data-v33print] {order:3!important}
+  html body #app#app #entryPage #v33Customers#v33Customers > .v33-toolbar > [data-v33print]::after {content:"Print"}
+  html body #app#app #entryPage #v33Customers#v33Customers > .v33-toolbar > #v127MergeCustomers {order:4!important}
+  html body #app#app #entryPage #v33Customers#v33Customers > .v33-toolbar > #v127MergeCustomers::after {content:"Merge"}
+  html body #app#app #entryPage #v33Customers#v33Customers > .v33-toolbar > label:has(#v48Archived) {
+   order:5!important; display:flex!important; align-items:center!important; justify-content:center!important;
+   flex:0 0 auto!important; gap:2px!important; margin:0!important; padding:0!important;
+   font-size:0!important; white-space:nowrap!important; grid-column:auto!important;
+  }
+  html body #app#app #entryPage #v33Customers#v33Customers > .v33-toolbar > label:has(#v48Archived)::after {
+   content:"Archive"; font-size:10px; font-weight:700; color:#203d91;
+  }
+  html body #app#app #entryPage #v33Customers#v33Customers #v48Archived {
+   appearance:auto!important; flex:0 0 14px!important; width:14px!important; height:14px!important;
+   min-width:14px!important; min-height:14px!important; padding:0!important; margin:0!important;
+  }
+ }
+ @media screen and (max-width:350px) {
+  html body #app#app #entryPage #v33Customers#v33Customers > .v33-toolbar {gap:3px!important}
+  html body #app#app #entryPage #v33Customers#v33Customers > .v33-toolbar > b::after {content:"All"; font-size:12px}
+ }
+}
+</style>
 </body></html>
