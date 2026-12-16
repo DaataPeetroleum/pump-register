@@ -8746,4 +8746,29 @@ html body #app#app#app .v96today .v212-recovery-channel {
  font-weight:600!important;line-height:1.25!important;margin-top:2px!important;
 }
 </style>
+<style id="v215-header-height">
+@layer mobilePanel163 {
+ @media screen {
+  html body #app#app#app #v112Header#v112Header[data-module]:not([hidden])>div {
+   box-sizing:border-box!important;padding:5px 8px!important;
+  }
+  html body #app#app#app #v112Header#v112Header[data-module] #v112Complete {
+   min-height:27px!important;line-height:1.25!important;
+  }
+ }
+ @media screen and (min-width:900px) {
+  html body #app#app#app #v112Header#v112Header[data-module]:not([hidden])>div {
+   min-height:40px!important;
+  }
+ }
+ @media screen and (max-width:899px) {
+  html body #app#app#app #v112Header#v112Header[data-module]:not([hidden])>:is(.v112-module,.v112-work) {
+   min-height:31px!important;padding:3px 6px!important;
+  }
+  html body #app#app#app #v112Header#v112Header[data-module]:not([hidden])>:is(.v112-date,.v112-fuel) {
+   min-height:40px!important;padding:4px 6px!important;gap:2px!important;
+  }
+ }
+}
+</style>
 </body></html>
