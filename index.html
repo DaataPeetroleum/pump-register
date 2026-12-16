@@ -4705,10 +4705,15 @@ function v96Today(host,c=null,v='*'){
    const meta=document.createElement('small');meta.textContent=x.d+' · '+(x.k==='credit'?'Credit Sale':x.k==='pay'?'Recovery · '+v128TransactionMode(x):v128TransactionMode(x));
    copy.append(name,meta);
    const mark=row.cells[1].querySelector('.adjMark');if(mark)copy.append(mark);
-   const amount=document.createElement('div');amount.className='v190-amount';
-   const value=document.createElement('strong');value.textContent=fmt(n(x.a));
-   const label=document.createElement('small');label.textContent=x.k==='credit'?'DR · ادھار':x.k==='pay'?'CR · وصولی':'Adjustment';
-   amount.append(value,label);card.append(avatar,copy,amount);
+   const amounts=document.createElement('div');amounts.className='v191-amounts';
+   for(const [kind,title] of [['credit','DR · ادھار'],['pay','CR · وصولی']]){
+    const box=document.createElement('div');box.className=kind==='credit'?'v191-dr':'v191-cr';
+    const label=document.createElement('small');label.textContent=title;
+    const value=document.createElement('strong');value.textContent=x.k===kind?fmt(n(x.a)):'—';
+    if(x.k!==kind)box.classList.add('v191-empty');
+    box.append(label,value);amounts.append(box);
+   }
+   card.append(avatar,copy,amounts);
    const actions=row.cells[5].querySelector('.v128-today-menu');if(actions)card.append(actions);
    cards.append(card);
   });
@@ -7519,6 +7524,71 @@ html body #app #v33Customers .editable176>button.rename176{position:absolute!imp
  }
 }
 </style>
+<style id="v191-transaction-columns">
+@media screen {
+ html body #app #entryPage .ep .v96daily .v190-transaction {
+  grid-template-columns:39px minmax(0,1fr) minmax(100px,auto) 38px!important;
+ }
+ html body #app #entryPage .ep .v96daily .v191-amounts {
+  display:grid!important;grid-template-columns:repeat(2,minmax(90px,1fr))!important;
+  gap:12px!important;align-items:center!important;
+ }
+ html body #app #entryPage .ep .v96daily .v191-amounts>div {
+  display:grid!important;gap:3px!important;text-align:right!important;white-space:nowrap!important;
+ }
+ html body #app #entryPage .ep .v96daily .v191-amounts small {
+  font-size:11px!important;font-weight:700!important;color:#536582!important;
+ }
+ html body #app #entryPage .ep .v96daily .v191-amounts strong {
+  font-size:clamp(15px,1.7vw,25px)!important;font-weight:850!important;font-variant-numeric:tabular-nums!important;
+ }
+ html body #app #entryPage .ep .v96daily .v191-dr strong {color:#c51e3b!important}
+ html body #app #entryPage .ep .v96daily .v191-cr strong {color:#137646!important}
+ html body #app #entryPage .ep .v96daily .v191-empty strong {color:#8290a3!important}
+ html body #app #entryPage .ep .v96daily .v190-transaction .v128-today-menu {
+  display:block!important;position:relative!important;width:auto!important;max-width:none!important;margin:0!important;
+ }
+ html body #app #entryPage .ep .v96daily .v190-transaction .v128-today-menu>summary {
+  display:grid!important;place-items:center!important;list-style:none!important;
+ }
+ html body #app #entryPage .ep .v96daily .v190-transaction .v128-today-menu>summary::-webkit-details-marker {display:none!important}
+ html body #app #entryPage .ep .v96daily .v190-transaction .v186-transaction-menu {
+  box-sizing:border-box!important;background:white!important;border:1px solid #cbd5e1!important;
+  border-radius:10px!important;padding:7px!important;width:min(210px,76vw)!important;
+  box-shadow:0 6px 20px #172b4933!important;
+ }
+ html body #app #entryPage .ep .v96daily .v190-transaction .v186-transaction-menu[popover] {
+  position:fixed!important;inset:auto!important;margin:0!important;
+ }
+ html body #app #entryPage .ep .v96daily .v190-transaction .v186-transaction-menu[popover]:not(:popover-open) {display:none!important}
+ html body #app #entryPage .ep .v96daily .v190-transaction .v128-today-menu[open]>.v186-transaction-menu {
+  display:grid!important;gap:5px!important;
+ }
+ html body #app #entryPage .ep .v96daily .v190-transaction .v186-transaction-menu>button {
+  display:flex!important;align-items:center!important;gap:7px!important;width:100%!important;
+  min-width:0!important;height:35px!important;padding:6px 9px!important;border-radius:7px!important;
+  font-size:13px!important;font-weight:700!important;text-align:left!important;
+  background:#e8f2ff!important;color:#17538e!important;border:1px solid #c4daf5!important;
+ }
+ html body #app #entryPage .ep .v96daily .v190-transaction .v186-transaction-menu>button[data-act164=delete] {
+  background:#fff0f0!important;color:#a5222b!important;border-color:#f3c9cd!important;
+ }
+ html body #app #entryPage .ep .v96daily .v190-transaction .v186-transaction-menu svg {
+  width:16px!important;height:16px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;
+ }
+ @media(max-width:600px) {
+  html body #app #entryPage .ep .v96daily .v190-transaction {
+   grid-template-columns:28px minmax(0,1fr) 27px!important;
+  }
+  html body #app #entryPage .ep .v96daily .v191-amounts {grid-column:2!important;grid-row:2!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+  html body #app #entryPage .ep .v96daily .v191-amounts>div {text-align:left!important}
+  html body #app #entryPage .ep .v96daily .v191-amounts strong {font-size:13px!important}
+  html body #app #entryPage .ep .v96daily .v191-amounts small {font-size:9px!important}
+  html body #app #entryPage .ep .v96daily .v190-transaction .v128-today-menu {grid-column:3!important;grid-row:1!important}
+ }
+}
+</style>
+
 
 
 
