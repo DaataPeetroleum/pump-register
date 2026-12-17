@@ -1160,7 +1160,7 @@ const rootTabs=[['home','⌂','Dashboard','ہوم'],['fueling','◉','Daily Sale
 const oldNav=$$('#nav button[data-go]');oldNav.forEach(x=>x.classList.add('work-nav-hidden'));const navFooter=$('#nav .sbf');rootTabs.forEach(([tab,ic,en,ur])=>{const el=document.createElement('button');el.className='v3nav';el.dataset.go=tab;if(tab==='reports')el.dataset.own='';el.innerHTML=`<i>${ic}</i><span>${bi(en,ur)}</span>`;navFooter.before(el)});
 const work=new Map([['home',{key:'home',title:'Home',section:'home'}]]);let activeWork='home',renderingWork=false,workChanging=false;
 const fieldState=el=>[...el.querySelectorAll('input,select,textarea')].filter(x=>x.id&&!['epDate','v128StatementDate','v45CustomerType','epNoz','v4Extra','v5Mode'].includes(x.id)&&!x.id.startsWith('v5Search')).map(x=>[x.id,x.type==='checkbox'?x.checked:x.value]);
-const entryDirty=()=>{if(typeof v124View==='function'&&v124View())return false;const w=work.get(activeWork);if(w?.group==='customer'&&w.mode==='customerlist')return v102InlineDirty(entryPage)||v102DraftMeaningful(v32Read(v33DraftId())?.form);return !!(w?.render&&w.baseline!==undefined&&JSON.stringify(fieldState(entryPage))!==w.baseline)};
+let entryDirty=()=>{if(typeof v124View==='function'&&v124View())return false;const w=work.get(activeWork);if(w?.group==='customer'&&w.mode==='customerlist')return v102InlineDirty(entryPage)||v102DraftMeaningful(v32Read(v33DraftId())?.form);return !!(w?.render&&w.baseline!==undefined&&JSON.stringify(fieldState(entryPage))!==w.baseline)};
 function saveWork(){const w=work.get(activeWork);if(!w)return;if(w.render&&entryOpen){w.dirty=entryDirty();w.fields=w.dirty?fieldState(entryPage):[];w.date=d.date}else if(w.section==='cdet'&&w.customer===cdi){w.vehicle=vehicleChoice;w.show=cdShow;w.amount=$('#cda').value;w.ledgerDate=$('#cdd').value;w.dirty=!!w.amount}else if(w.section){if(w.section!=='home')w.date=d.date;w.search=w.section==='customers'?$('#cq').value:''}}
 function tabBar(){workTabs.innerHTML=[...work.values()].map(w=>`<div class="wt ${w.key===activeWork?'active':''} ${w.dirty?'dirty':''}"><button class="wtlabel" data-work="${escV(w.key)}">${escV(w.title)}${w.render&&w.date?'<small>'+escV(w.date)+'</small>':''}</button>${w.key==='home'?'':`<button title="Close tab" data-workclose="${escV(w.key)}">×</button>`}</div>`).join('')+'<button id="workPlus" title="Open another task" style="color:#176737;background:white;border:1px solid #c8d9ce">＋</button>';workTabs.querySelector('.active')?.scrollIntoView({block:'nearest',inline:'nearest'});$('#nav').classList.remove('v3menu')}
 const baseGo=go;
@@ -5541,6 +5541,54 @@ function mountAdd162(w){
  dlg.oncancel=e=>{e.preventDefault();close()};
  popup170(dlg);dlg.scrollTop=0;
 }
+
+// V219: opening, focusing and closing a form must not create a draft.
+const v219Initial=new WeakMap(),v219Changes=new WeakMap();
+function v219Value(el){return el.type==='checkbox'||el.type==='radio'?el.checked:el.value;}
+function v219Editable(el){
+ return el?.matches?.('input,textarea,select')&&el.id&&!el.disabled&&!el.readOnly&&
+ !['epDate','v128StatementDate','v45CustomerType','epNoz','epCustomer','epVehicle','v4Extra','v5Mode'].includes(el.id)&&
+ !el.id.startsWith('v5Search')&&!['search','button','submit','hidden','select-one','select-multiple'].includes(el.type);
+}
+function v219Form(el){return el?.closest?.('.ep')&&entryPage.contains(el)?el.closest('.ep'):null;}
+document.addEventListener('focusin',e=>{
+ const el=e.target;if(e.isTrusted&&v219Form(el)&&v219Editable(el)&&!v219Initial.has(el))v219Initial.set(el,v219Value(el));
+},true);
+function v219Record(e){
+ const el=e.target,form=v219Form(el);
+ if(!e.isTrusted||!form||!v219Editable(el))return;
+ if(!v219Initial.has(el)){
+  const w=work.get(activeWork),base=new Map(JSON.parse(w?.baseline||'[]'));
+  if(!base.has(el.id))return;
+  v219Initial.set(el,base.get(el.id));
+ }
+ let changes=v219Changes.get(form);if(!changes){changes=new Map();v219Changes.set(form,changes);}
+ if(v219Value(el)===v219Initial.get(el))changes.delete(el);else changes.set(el,v219Initial.get(el));
+}
+document.addEventListener('input',v219Record,true);
+document.addEventListener('change',v219Record,true);
+function v219HasChanges(){
+ const form=entryPage.querySelector('.ep'),changes=v219Changes.get(form);
+ if(!changes)return false;
+ for(const [el,initial] of changes)if(el.isConnected&&form.contains(el)&&v219Value(el)!==initial)return true;
+ return false;
+}
+function v219Ordinary(){const w=work.get(activeWork);return entryOpen&&!!w?.group&&w.mode!=='customerlist'&&!!entryPage.querySelector('.ep');}
+const v219OldDirty=entryDirty;
+entryDirty=()=>v219Ordinary()&&!v219HasChanges()&&!v32Read(v32DraftKey(work.get(activeWork)))?false:v219OldDirty();
+const v219OldDraft=v32Draft;
+v32Draft=function(){if(v219Ordinary()&&!v219HasChanges())return !!v32Read(v32DraftKey(work.get(activeWork)));return v219OldDraft();};
+const v219OldCancelCash=v128CancelCash;
+v128CancelCash=async function(){if(v219Ordinary()&&!v219HasChanges())return v128CloseWithDraft();return v219OldCancelCash();};
+const v219OldSchedule=v42Schedule;
+v42Schedule=function(e){if(v219Ordinary()&&!v219HasChanges())return;return v219OldSchedule(e);};
+const v219OldSaveWork=saveWork;
+saveWork=function(){
+ const w=work.get(activeWork),pristine=v219Ordinary()&&!v219HasChanges()&&!v32Read(v32DraftKey(w));
+ const result=v219OldSaveWork();
+ if(pristine){w.dirty=false;w.fields=[];w.baseline=JSON.stringify(fieldState(entryPage));groupDrafts.delete(draftKey(w.group,w.date,w.mode));}
+ return result;
+};
 </script>
 <style id="v104-compact-presentation">
 @media screen {
