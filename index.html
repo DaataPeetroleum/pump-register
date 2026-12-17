@@ -1996,7 +1996,7 @@ function render(){if(!root.isConnected)return;const pending=v33PendingRows(),q=s
  const actions=document.createElement('div');actions.className='v33-actions v102actions';actions.dataset.customerRef=c.ref||'';actions.dataset.vehicle=selected||'';actions.innerHTML='<button class="alt">Add Vehicle / گاڑی شامل کریں</button><button class="v33-credit">Credit Sale / ادھار</button><button class="v33-pay">Recovery / وصولی</button><button class="alt">Edit / ترمیم</button><button class="alt">Statement / کھاتہ</button><button class="alt v37-danger">Delete / حذف کریں</button>';
  if(selected!==null&&v133ActionDialog.open&&v133ActionDialog.dataset.customerRef===(c.ref||'')&&v133ActionDialog.dataset.vehicle===selected)v133OpenActionDialog(actions,c.n,selected);const [av,ac,ap,ae,ast,adel]=actions.children;const inactive=selected!==null&&(c.inactiveVehicles||[]).includes(selected);av.disabled=!!c.archived||d.closed||d.v37Deleted;ac.disabled=!!c.archived||inactive||d.closed||selected===null;ap.disabled=!!c.archived||d.closed||selected===null;ac.onclick=()=>openEntry(c,selected,'credit');ap.onclick=()=>openEntry(c,selected,'pay');av.onclick=()=>{if(!canLeave())return;discardInline();v95AddVehicle(body,c,done);const box=body.querySelector('.v95-add');if(box){v102CaptureInline(box);box.querySelector('#v35VehicleNumber')?.focus({preventScroll:true});box.scrollIntoView({block:'nearest'});}};
  ae.onclick=()=>{if(!canLeave())return;discardInline();if(selected===null||selected===''){v62Edit(el,c,done);const box=el.querySelector('.v62-edit,.v35-inline');if(box)v102CaptureInline(box);}else void v71EditVehicle(c,selected);};ast.onclick=()=>requestAnimationFrame(()=>v133OpenStatementDialog(c,selected===null?'*':selected));adel.disabled=!v37Owner();adel.textContent=selected!==null&&selected!==''?'Delete Vehicle / حذف گاڑی':'Delete Customer / حذف گاہک';adel.onclick=()=>{if(!canLeave())return;discardInline();if(selected===null||selected==='')v62Delete(el,c,done);else void v129DeleteOpeningOnlyVehicle(actions.closest('dialog'),c,selected,done);};if(v37Owner()){const ar=document.createElement('button');ar.className='alt v102archive';ar.textContent=c.archived?'Reactivate':'Archive';ar.onclick=()=>{if(canLeave())v48Archive(c,done)};actions.append(ar);}
- if(v133MenuRequest?.customer===c.n&&v133MenuRequest.vehicle===selected&&selected!==null){const request=v133MenuRequest;v133MenuRequest=null;try{v133OpenActionDialog(actions,request.customer,request.vehicle)}catch(e){v50Notice('Could not open vehicle actions. '+e.message,true)}}if(selected===null){const grid=document.createElement('div');grid.className='v102vehicles v95-vehicle-grid';grid.setAttribute('role','group');grid.setAttribute('aria-label','Select vehicle');for(const v of accounts){const b=document.createElement('button'),t=v74Totals(c,v,d.date);b.type='button';b.className='v95-vehicle-choice';b.dataset.vehicle=v;const openingDate=v127OpeningDate(c,v),openingAmount=v71Opening(c,v);b.innerHTML='<b>'+escV(v||'Customer Account')+'</b><small>Opening '+fmt(openingAmount)+(openingDate?' · '+dfmt(openingDate):' · date not recorded')+'</small><small>DR '+fmt(t.dr)+' · CR '+fmt(t.cr)+'</small><strong>'+fmt(t.b)+'</strong>';b.onclick=()=>focus(c,v);grid.append(b);}const tools=document.createElement('div');tools.className='v131-account-tools';const move=document.createElement('button');move.type='button';move.className='alt';move.textContent='Move Account Balance / بیلنس گاڑی میں منتقل کریں';move.disabled=!v37Owner()||accounts.length<2;move.title=!v37Owner()?'Owner access required':'Move an account’s saved opening and transactions to another vehicle without changing the total';move.onclick=()=>{if(canLeave())void v131OpenMoveDialog(c,accounts,done)};tools.append(move);for(const v of accounts.filter(x=>x&&v127Cents(v71Opening(c,x))===0&&vehicleTotals(c,x).dr===0&&vehicleTotals(c,x).cr===0&&vehicleRows(c,x).length===0&&!pending.some(q=>q.c===c.n&&q.v===x))){const del=document.createElement('button');del.type='button';del.className='alt v132-empty-vehicle-delete';del.textContent='Delete zero-balance duplicate · '+v;del.title='Opening, DR and CR are zero; no credit/recovery history is attached.';del.disabled=!v37Owner();del.onclick=()=>{if(canLeave())void v129DeleteOpeningOnlyVehicle(null,c,v,done)};tools.append(del)}const sum=document.createElement('div');sum.className='v33-total';sum.innerHTML='<b>Total All Vehicles</b><b>'+fmt(v74Totals(c,'*',d.date).b)+'</b>';body.append(grid,tools,sum);continue;}
+ if(v133MenuRequest?.customer===c.n&&v133MenuRequest.vehicle===selected&&selected!==null){const request=v133MenuRequest;v133MenuRequest=null;try{v133OpenActionDialog(actions,request.customer,request.vehicle)}catch(e){v50Notice('Could not open vehicle actions. '+e.message,true)}}const grid=document.createElement('div');grid.className='v102vehicles v95-vehicle-grid';grid.setAttribute('role','group');grid.setAttribute('aria-label','Select vehicle');for(const v of accounts){const b=document.createElement('button'),t=v74Totals(c,v,d.date);b.type='button';b.className='v95-vehicle-choice';b.dataset.vehicle=v;b.setAttribute('aria-pressed',String(selected===v));const openingDate=v127OpeningDate(c,v),openingAmount=v71Opening(c,v);b.innerHTML='<b>'+escV(v||'Account')+'</b><small>Opening '+fmt(openingAmount)+(openingDate?' · '+dfmt(openingDate).replace(/(\/)\d{2}(\d{2})$/,'$1$2'):' · date not recorded')+'</small><small>DR '+fmt(t.dr)+' · CR '+fmt(t.cr)+'</small><strong>'+fmt(t.b)+'</strong>';b.onclick=()=>focus(c,v);grid.append(b);}body.append(grid);if(selected===null){const tools=document.createElement('div');tools.className='v131-account-tools';const move=document.createElement('button');move.type='button';move.className='alt';move.textContent='Move Account Balance / بیلنس گاڑی میں منتقل کریں';move.disabled=!v37Owner()||accounts.length<2;move.title=!v37Owner()?'Owner access required':'Move an account’s saved opening and transactions to another vehicle without changing the total';move.onclick=()=>{if(canLeave())void v131OpenMoveDialog(c,accounts,done)};tools.append(move);for(const v of accounts.filter(x=>x&&v127Cents(v71Opening(c,x))===0&&vehicleTotals(c,x).dr===0&&vehicleTotals(c,x).cr===0&&vehicleRows(c,x).length===0&&!pending.some(q=>q.c===c.n&&q.v===x))){const del=document.createElement('button');del.type='button';del.className='alt v132-empty-vehicle-delete';del.textContent='Delete zero-balance duplicate · '+v;del.title='Opening, DR and CR are zero; no credit/recovery history is attached.';del.disabled=!v37Owner();del.onclick=()=>{if(canLeave())void v129DeleteOpeningOnlyVehicle(null,c,v,done)};tools.append(del)}const sum=document.createElement('div');sum.className='v33-total';sum.innerHTML='<b>Total All Vehicles</b><b>'+fmt(v74Totals(c,'*',d.date).b)+'</b>';body.append(tools,sum);continue;}
  const v=selected,t=vehicleTotals(c,v),daily=v74Totals(c,v,d.date),p=pending.filter(x=>x.c===c.n&&(x.v||'')===v&&!m.lg.some(y=>y.ref===x.ref));const actionLauncher=document.createElement('button');actionLauncher.type='button';actionLauncher.className='alt v133-action-launcher';actionLauncher.textContent='Customer / Vehicle Actions';actionLauncher.onclick=()=>v133OpenActionDialog(actions,c.n,v);body.append(actionLauncher);const row=document.createElement('div');row.className='v33-row v102selected';row.innerHTML='<div class="v74-vehicle v102vehicle-head"><span>'+escV(v||'Customer Account')+'</span><span>'+fmt(daily.dr)+'</span><span>'+fmt(daily.cr)+'</span><span>'+fmt(daily.b)+'</span></div>';body.append(row);if(accounts.length>1){const back=document.createElement('button');back.type='button';back.className='alt v102back';back.textContent='← All Vehicles';back.onclick=allVehicles;body.append(back);}
  const panel=document.createElement('div');panel.className='v74-panel';if(p.length){body.append(panel);const status=document.createElement('div');status.className='v33-pending';status.textContent=p.length+' pending verification';const retry=document.createElement('button');retry.className='alt';retry.textContent='Retry Sync';retry.onclick=()=>void v32FlushEntries();status.append(retry);panel.append(status);}
  const editing=form?.customer===c.n&&form.vehicle===v;if(!editing)continue;body.append(panel);
@@ -8906,6 +8906,56 @@ html body #app#app#app .v96today .v212-recovery-channel {
    font-size:10px!important;
   }
  }
+}
+</style>
+
+<style id="v220-vehicle-cards">
+@media screen {
+html body #app .v33-body .v95-vehicle-grid {
+ display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+ gap:8px!important;width:100%!important;min-width:0!important;margin:8px 0!important;
+}
+html body #app .v33-body .v95-vehicle-grid .v95-vehicle-choice {
+ display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;
+ grid-template-rows:auto auto auto!important;gap:2px 6px!important;
+ align-content:center!important;align-items:center!important;box-sizing:border-box!important;
+ width:100%!important;min-width:0!important;min-height:82px!important;
+ margin:0!important;padding:9px 11px!important;border:1.5px solid #c3cfe0!important;
+ border-radius:10px!important;background:#f9fafb!important;color:#182a43!important;
+ box-shadow:none!important;text-align:left!important;white-space:normal!important;
+ font-family:inherit!important;line-height:1.2!important;
+}
+html body #app .v33-body .v95-vehicle-choice>b {
+ grid-column:1;grid-row:1;font-size:16px!important;font-weight:700!important;
+ overflow-wrap:anywhere;min-width:0;
+}
+html body #app .v33-body .v95-vehicle-choice>strong {
+ grid-column:2;grid-row:1;font-size:22px!important;font-weight:750!important;
+ color:#c81e3a!important;text-align:right;white-space:nowrap;
+ font-variant-numeric:tabular-nums;
+}
+html body #app .v33-body .v95-vehicle-choice>small {
+ grid-column:1/-1!important;display:block!important;text-align:center!important;
+ font-size:14px!important;line-height:1.25!important;color:#536784!important;
+ font-weight:500!important;white-space:normal!important;
+}
+html body #app .v33-body .v95-vehicle-choice>small:nth-child(2) {
+ grid-row:2;border-top:2px dashed #c3cfe0;padding-top:4px;margin-top:2px;
+}
+html body #app .v33-body .v95-vehicle-choice>small:nth-child(3) {grid-row:3}
+html body #app .v33-body .v95-vehicle-choice[aria-pressed=true] {
+ background:#0d746b!important;border-color:#0d746b!important;color:white!important;
+}
+html body #app .v33-body .v95-vehicle-choice[aria-pressed=true]>:is(b,strong,small) {color:white!important}
+html body #app .v33-body .v95-vehicle-choice[aria-pressed=true]>small:nth-child(2) {border-color:#66c9bc}
+html body #app .v33-body .v95-vehicle-choice:focus-visible {outline:2px solid #2854a3;outline-offset:2px}
+@media(max-width:700px) {
+ html body #app .v33-body .v95-vehicle-grid {grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}
+ html body #app .v33-body .v95-vehicle-grid .v95-vehicle-choice {min-height:70px!important;padding:7px 8px!important}
+ html body #app .v33-body .v95-vehicle-choice>b {font-size:14px!important}
+ html body #app .v33-body .v95-vehicle-choice>strong {font-size:18px!important}
+ html body #app .v33-body .v95-vehicle-choice>small {font-size:12px!important}
+}
 }
 </style>
 </body></html>
