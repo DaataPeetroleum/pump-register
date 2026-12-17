@@ -5288,6 +5288,7 @@ if(v32User()&&v47Mgmt.querySelector('.v48grid'))v47Show();
 // Use the existing company header, calendar, navigation, forms and reporting screens.
 function v124ReadControl(el){
  if(!el?.matches)return false;
+ if(v224AddCustomerControl(el))return false;
  if(el.matches('.v187-periods button,[data-cash161-nav],#v128MovementClose,#v128StatementDate'))return true;
  if(v124ManagedViewOnly&&el.closest('#v47Mgmt .v126shell')&&el.matches('button,input,select,textarea,[role="button"]'))return true;
  if(el.matches('#v124ModeSwitch button,#lg,#chu,#bkb,#thb,#pwr,#out,#st,#v3MenuToggle,#v47OilLink'))return true;
@@ -5317,10 +5318,21 @@ function v124ReadControl(el){
  if(el.closest('.v96tabs,.v59tabs,.v45tabs,.v5-mode,.v111-fuel-tabs'))return true;
  return /^(?:[←×⌂]|Back\b|Cancel\b|Close\b|Refresh\b|View(?:\b|\/)|Print\b|Excel CSV\b|CSV\b|Download Backup\b|Download Recovery Diagnostic\b|Manage(?:\b|$)|Statement\b|Cash Flow Statement\b|Stock Records\b|Bank Statement\b|Expense Statement\b|All Customers\b|All Vehicles\b|All vehicles\b|Today['’]s Transactions\b|Full Ledger\b|Ledger\b|Purchase Rates\b|Profit & Loss\b|Calculate Profit & Loss\b|Sales & Cash\b|Monthly Salary Records\b|Salary Slip\b|Monthly Salary Slip\b|Diesel$|Petrol$|HSD$|Open Audit Log\b|Open Management\b|Audit Log\b|Staff Salaries\b|Fuel Prices & History\b|Backup & Sync\b|Draft Folder\b|Expand All\b|Collapse All\b)/i.test(label);
 }
+// Keep Add Customer clickable in View Mode so the read-only warning can be shown.
+function v224AddCustomerControl(el){
+ if(!el?.matches?.('button,[role="button"]'))return false;
+ return el.matches('[data-v4mode="customeradd"],#v31AddCustomer,#addC')||
+  /^\s*[+＋]?\s*Add Customer(?:\s|$)/i.test(el.textContent||'');
+}
 function v124ApplyViewControls(){
  if(!v124View()||!auth.currentUser)return;
  for(const el of document.querySelectorAll('#app button,#app input,#app select,#app textarea,#app [role="button"],#v35Calendar button,#v35Calendar input,dialog button,dialog input,dialog select,dialog textarea,#md button,#md input,#md select,#md textarea')){
   if(v124ReadControl(el))continue;
+  if(v224AddCustomerControl(el)){
+   el.setAttribute('data-v124-blocked','1');
+   el.setAttribute('title','Switch to Input Mode to add a customer.');
+   continue; // The capture guard displays the caution and prevents opening the form.
+  }
   if(el.getAttribute('data-v124-blocked')!=='1')el.setAttribute('data-v124-blocked','1');
   if(el.matches('button,[role="button"]')&&'disabled'in el&&!el.disabled)el.disabled=true;
  }
