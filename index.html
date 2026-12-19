@@ -9033,27 +9033,39 @@ html body #app#app [data-tab="home"] .v223-adjust b {font-size:clamp(13px,1.4vw,
 html body #app#app [data-tab="home"] .v223-cash-foot small {font-size:12px!important;line-height:1.25!important;white-space:normal!important}
 }
 </style>
-<style id="v225-reading-soft">
-/* Presentation only. Existing opening edit and save permissions remain intact. */
+<style id="v226-reading-grey">
 @media screen {
- html body #app#app#app #entryPage .ep #v32Register .v32-nozzle input[id^="v32Open"] {
-  background:#f0f3f7!important;color:#475569!important;
-  border:1px solid #bac7d6!important;border-radius:10px!important;
-  box-shadow:inset 0 1px 2px rgba(30,55,85,.06)!important;
-  font-weight:600!important;-webkit-font-smoothing:antialiased;
-  font-variant-numeric:tabular-nums;
+ html body #app#app#app#app #entryPage .ep #v32Register .v32-nozzle input[id^="v32Open"] {
+  background:#dce1e7!important;color:#39485a!important;border:1px solid #b8c2ce!important;
+  border-radius:9px!important;box-shadow:none!important;font-weight:600!important;
  }
- html body #app#app#app #entryPage .ep #v32Register .v32-nozzle :is(input,output,span,b,label) {
+ html body #app#app#app#app #entryPage .ep #v32Register .v32-nozzle :is(input,output,span,b,label),
+ html body #app#app#app#app #entryPage .ep #v32Register .v207-nozzle-head>span {
   -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  font-weight:600!important;
  }
- html body #app#app#app #entryPage .ep #v32Register .v32-nozzle :is(input.v32-close,input[id^="v32Test"]) {
-  border-radius:10px!important;font-weight:650!important;
+ html body #app#app#app#app #entryPage .ep #v32Register .v32-nozzle :is(input.v32-close,input[id^="v32Test"]) {
+  border-radius:9px!important;box-shadow:none!important;
  }
- html[data-theme="dark"] body #app#app#app #entryPage .ep #v32Register .v32-nozzle input[id^="v32Open"] {
-  background:#293747!important;color:#cbd5e1!important;border-color:#536579!important;
- }
- html body #app#app#app #entryPage .ep #v32Register .v32-nozzle input[id^="v32Open"]:focus-visible {
+ html body #app#app#app#app #entryPage .ep #v32Register .v32-nozzle input[id^="v32Open"]:focus-visible {
   outline:2px solid #3673b7!important;outline-offset:1px!important;
+ }
+ html[data-theme="dark"] body #app#app#app#app #entryPage .ep #v32Register .v32-nozzle input[id^="v32Open"] {
+  background:#354151!important;color:#d7e0ea!important;border-color:#58687b!important;
+ }
+}
+@media screen and (min-width:1050px) {
+ html body #app#app#app#app #entryPage .ep #v32Register .v207-nozzle-head>span:nth-child(2) {
+  background:#dce1e7!important;color:#39485a!important;border-radius:7px!important;
+  padding:3px 6px!important;
+ }
+}
+@media screen and (max-width:1049px) {
+ html body #app#app#app#app #entryPage .ep #v32Register .v32-nozzle .v32-three>label:first-child {
+  background:#dce1e7!important;color:#39485a!important;border-radius:9px!important;
+ }
+ html[data-theme="dark"] body #app#app#app#app #entryPage .ep #v32Register .v32-nozzle .v32-three>label:first-child {
+  background:#354151!important;color:#d7e0ea!important;
  }
 }
 </style>
