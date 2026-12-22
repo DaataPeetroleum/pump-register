@@ -1704,7 +1704,7 @@ function v32Numbers(i){return v73Meter(v32Value(i,'Open'),v32Value(i,'Close'),v3
 function v52SummaryMarkup(l,a){return `<span><small>Total Sold (L)</small><b>${v52Money(l)}</b></span><span><small>Sale Amount (Rs.)</small><b>${v52Money(a)}</b></span>`}
 function v52Money(v){return Number(v||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
 function v32Calc(){if(!$('#v32Register'))return;let sums=[[0,0],[0,0]];for(let i=0;i<6;i++){const z=v32Numbers(i),j=i<4?0:1;$('#v32Diff'+i).textContent=z.meterValid?fmt(z.l):'—';$('#v32Amount'+i).textContent=z.meterValid&&!z.rateValid?'Rate required':v52Money(z.l*z.rate);sums[j][0]+=z.l;sums[j][1]+=z.l*z.rate;const r=d.noz[i],p=v32Read(v32Key('queue',d.date,i));$('#v32State'+i).textContent=p?'Pending sync':z.valid&&String(r.e)===z.b&&String(r.s)===z.a&&n(r.t)===n(z.t)?'✓ Saved':z.b!==''&&!z.valid?'Invalid reading':'Pending';}const historic=T(d);for(let i=6;i<8;i++){sums[1][0]+=n(historic['nl'+i]);sums[1][1]+=n(historic['na'+i])}for(let j=0;j<2;j++)$('#v32Total'+j).innerHTML=v52SummaryMarkup(...sums[j]);$('#v32Grand').innerHTML=v52SummaryMarkup(sums[0][0]+sums[1][0],sums[0][1]+sums[1][1]);const note=$('#v52Historic');if(note)note.hidden=!d.noz.slice(6).some(x=>v17ValidReading(x.e))}
-function v32Register(w){const date=d.date;showEntry('Nozzle Readings / نوزل ریڈنگ',epDate()+'<div id="v32Register">'+[0,1].map(j=>'<div class="v32-fuel '+(j?'petrol':'')+'"><div class="v32-header"><span>'+ (j?'Petrol / پیٹرول':'Diesel / ڈیزل')+' · Rs. '+fmt(n(d[j?'rP':'rD']))+' / L</span><button class="alt" data-v32rate="'+j+'">Edit Rate</button></div><div class="v207-nozzle-head" aria-hidden="true"><span>Nozzle</span><span>Opening</span><span>Closing</span><span>Difference (L)</span><span>Testing (L)</span><span>Amount (Rs.)</span><span></span><span></span></div>'+NOZ.slice(j*4,Math.min(6,j*4+4)).map((x,k)=>{const i=j*4+k,r=d.noz[i];return '<div class="v32-nozzle"><div class="v32-header"><span>'+escV(x[0])+'</span><button class="alt" data-v32edit="'+i+'" aria-label="Edit reading">Edit</button></div><div class="v32-three"><label>Opening'+epInput('v32Open'+i,r.s,'number','style="background:var(--v227-opening-fill,#d2d7df)!important;background-image:none!important;box-shadow:none!important;border:1px solid var(--v227-opening-border,#aeb8c5)!important;border-radius:9px!important;color:var(--v227-opening-text,#354456)!important;font-weight:600!important;" step="0.01" min="0" inputmode="decimal" '+(v17ValidReading(r.s)||v17ValidReading(r.e)?'readonly':''))+'</label><label>Closing<input id="v32Close'+i+'" class="v32-close" type="number" inputmode="decimal" min="0" step="0.01" value="'+escV(r.e)+'" '+(v17ValidReading(r.e)?'readonly':'')+'></label><label>Difference (L)<output id="v32Diff'+i+'">—</output></label></div><div class="v32-sub"><span id="v32State'+i+'">Pending</span><label>Testing (L) '+epInput('v32Test'+i,r.t||0,'number','min="0" step="0.01" inputmode="decimal" '+(v17ValidReading(r.e)?'readonly':''))+'</label><span>Amount: <b id="v32Amount'+i+'">0</b></span><button class="alt" data-v32none="'+i+'">No Sale</button></div></div>'}).join('')+'<div class="v32-total v52total"><b>'+ (j?'PETROL SALES':'DIESEL SALES')+'</b><span id="v32Total'+j+'"></span></div></div>').join('')+'<div id="v52Historic" hidden>Saved retired nozzle sales are included in totals and historical reports.</div><div class="v32-total v52total v52grand"><b>CONSOLIDATED TOTAL</b><span id="v32Grand"></span></div><div class="v72-savebar"><button id="epSave" type="button" class="gold">Save Readings</button><span id="v72Progress" role="status" aria-live="polite"></span></div></div>');
+function v32Register(w){const date=d.date;showEntry('Nozzle Readings / نوزل ریڈنگ',epDate()+'<div id="v32Register">'+[0,1].map(j=>'<div class="v32-fuel '+(j?'petrol':'')+'"><div class="v32-header"><span>'+ (j?'Petrol / پیٹرول':'Diesel / ڈیزل')+' · Rs. '+fmt(n(d[j?'rP':'rD']))+' / L</span><button class="alt" data-v32rate="'+j+'">Edit Rate</button></div><div class="v207-nozzle-head" aria-hidden="true"><span>Nozzle</span><span>Opening</span><span>Closing</span><span>Difference (L)</span><span>Testing (L)</span><span>Amount (Rs.)</span><span></span><span></span></div>'+NOZ.slice(j*4,Math.min(6,j*4+4)).map((x,k)=>{const i=j*4+k,r=d.noz[i];return '<div class="v32-nozzle"><div class="v32-header"><span>'+escV(x[0])+'</span><button class="alt" data-v32edit="'+i+'" aria-label="Edit reading">Edit</button></div><div class="v32-three"><label style="background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:0!important;color:var(--v6-muted,#526276)!important">Opening'+epInput('v32Open'+i,r.s,'number','step="0.01" min="0" inputmode="decimal" '+(v17ValidReading(r.s)||v17ValidReading(r.e)?'readonly':''))+'</label><label>Closing<input id="v32Close'+i+'" class="v32-close" type="number" inputmode="decimal" min="0" step="0.01" value="'+escV(r.e)+'" '+(v17ValidReading(r.e)?'readonly':'')+'></label><label>Difference (L)<output id="v32Diff'+i+'">—</output></label></div><div class="v32-sub"><span id="v32State'+i+'">Pending</span><label>Testing (L) '+epInput('v32Test'+i,r.t||0,'number','min="0" step="0.01" inputmode="decimal" '+(v17ValidReading(r.e)?'readonly':''))+'</label><span>Amount: <b id="v32Amount'+i+'">0</b></span><button class="alt" data-v32none="'+i+'">No Sale</button></div></div>'}).join('')+'<div class="v32-total v52total"><b>'+ (j?'PETROL SALES':'DIESEL SALES')+'</b><span id="v32Total'+j+'"></span></div></div>').join('')+'<div id="v52Historic" hidden>Saved retired nozzle sales are included in totals and historical reports.</div><div class="v32-total v52total v52grand"><b>CONSOLIDATED TOTAL</b><span id="v32Grand"></span></div><div class="v72-savebar"><button id="epSave" type="button" class="gold">Save Readings</button><span id="v72Progress" role="status" aria-live="polite"></span></div></div>');
  $('#v32Register').dataset.v84Date=date;for(let i=0;i<6;i++){const row=$('#v32Open'+i).closest('.v32-nozzle');row.dataset.v84Base=JSON.stringify(v84MeterValues(d.noz[i]));}const can=!!auth.currentUser&&role()!=='staff'&&!d.closed&&!d.v37Deleted;epBindDate(()=>{});for(const b of $$('[data-v32edit]')){b.disabled=!can||!isOwner();b.onclick=async()=>{const i=Number(b.dataset.v32edit);if(!await v50Confirm('Edit Reading','Edit saved reading / opening for '+NOZ[i][0]+'?','Edit'))return;if(!isOwner()||d.date!==date)return;const row=$('#v32Open'+i).closest('.v32-nozzle');if(row.dataset.v84Conflict){if(!confirm('Reading changed on another device. Load server values before editing?'))return;const vals=v84MeterValues(d.noz[i]);['Open','Close','Test'].forEach((k,j)=>$('#v32'+k+i).value=vals[j]);row.dataset.v84Base=JSON.stringify(vals);delete row.dataset.v84Conflict;delete row.dataset.v84Dirty;}$('#v32Open'+i).dataset.v123Manual='1';for(const k of ['Open','Close','Test'])$('#v32'+k+i).readOnly=false;$('#v32Close'+i).focus()}}for(const b of $$('[data-v32rate]')){b.disabled=!can;b.onclick=async()=>{const j=Number(b.dataset.v32rate),key=j?'rP':'rD',other=j?'rD':'rP';const both=!v10ValidRate(d[other]);v32Draft();const a=await v57Form('Fuel Price · '+date,both?[{l:'Petrol price',v:d.rP,ty:'number'},{l:'Diesel price',v:d.rD,ty:'number'}]:[{l:'Rate / L',v:d[key],ty:'number'}],both?'Both rates are required before saving.':'Confirm the selected business date rate.');if(!a||d.date!==date)return;const v=a[0];await v10CommitRates(both?a[0]:j?v:d.rP,both?a[1]:j?d.rD:v,both?'updated':j?'petrol-confirm':'diesel-confirm');if(d.date===date&&$('#v32Register')){v32Calc();v32Draft();for(let k=0;k<6;k++)if(v32Numbers(k).valid)v32QueueReading(k)}}}
  for(let i=0;i<6;i++){const open=$('#v32Open'+i),close=$('#v32Close'+i),test=$('#v32Test'+i);open.disabled=close.disabled=test.disabled=!can||!!d.v37Deleted;for(const el of [open,close,test]){el.oninput=()=>{const row=el.closest('.v32-nozzle');const values=['Open','Close','Test'].map(k=>v32Value(i,k));if(JSON.stringify(values)!==row.dataset.v84Base)row.dataset.v84Dirty='1';v32Calc()};el.onchange=()=>{el.closest('.v32-nozzle').dataset.v84Dirty='1';v32Calc();if(document.activeElement!==el)v32Draft()};el.addEventListener('focusout',e=>v111NozzleLeaveRow(e,i,date))}const b=$('[data-v32none="'+i+'"]');b.disabled=!can||v17ValidReading(d.noz[i].e);b.onclick=()=>{if(!v17ValidReading(open.value))return epMessage('Verify opening first');close.value=open.value;test.value='0';close.closest('.v32-nozzle').dataset.v84Dirty='1';v32Calc();v32Draft();v32QueueReading(i)};open.addEventListener('input',()=>{open.dataset.v123Manual='1';open.dataset.manual169='1'});open.addEventListener('blur',()=>queueMicrotask(v123RefreshOpenings));}
  $('#epSave').disabled=!can;$('#epSave').onclick=()=>{v32Draft();for(let i=0;i<6;i++)if(v32Numbers(i).valid)v32QueueReading(i);void v32Flush();v32Calc()};v32Calc();queueMicrotask(v123RefreshOpenings);}
@@ -4053,7 +4053,7 @@ async function v131CommitAccountMove(customer,from,to,deleteSource,refresh){
 const v131Style=document.createElement('style');v131Style.textContent='.v131-account-tools{display:flex;justify-content:flex-end;margin:6px 0}.v131-account-tools button{max-width:100%}.v131-move-dialog{width:min(640px,calc(100vw - 24px));max-height:88vh;border:1px solid #b8c8d9;border-radius:14px;padding:18px;color:#1c2e48}.v131-move-dialog form{display:grid;gap:10px}.v131-move-dialog label{display:grid;gap:5px;font-weight:700}.v131-move-dialog select{width:100%;min-height:42px}.v131-move-dialog .v131-delete-option{display:flex;align-items:flex-start;gap:8px;font-weight:500}.v131-move-dialog .v131-preview{padding:10px;border:1px solid #b8c8d9;border-radius:8px;background:#edf4fb}.v131-move-dialog .v131-status{min-height:1em;color:#a52626}@media(max-width:600px){.v131-move-dialog{padding:12px}.v131-account-tools button{width:100%}}';document.head.append(v131Style);
 async function v128CommitEntry(c,old,revised,reason){
  const {d:date,v}=revised;
- await v37Pin(true);v37Ready();bankBusy=v37Busy=true;try{const mr=doc(db,'meta','main');await runTransaction(db,async tx=>{const refs=[...new Set([old.d,date])].map(x=>doc(db,'days',x)),snaps=await Promise.all([tx.get(mr),...refs.map(r=>tx.get(r))]),meta=snaps[0].data();v37CheckMeta(meta);if(snaps.slice(1).some(x=>x.exists()&&(x.data().closed||x.data().v37Deleted)))throw Error('A legacy closed/deleted date must be reopened or restored first');const target=meta.cu.find(x=>x.n===c.n);if(!target||v&&!(target.vehicles||[]).includes(v))throw Error('Vehicle changed; reload');const openingDate=target.v127OpeningDates?.length?v127OpeningDate(target,v||''):target.openingDate;if(openingDate&&date<openingDate)throw Error('Date precedes customer opening date; correct the opening date separately first');meta.lg=v98LedgerMutation(meta.lg||[],old,revised);tx.update(mr,{lg:meta.lg});for(let i=0;i<refs.length;i++){if(snaps[i+1].exists())tx.update(refs[i],{v45Completed:null});else if(refs[i].id===date)tx.set(refs[i],{...blank(date),closed:false,v45Completed:null});}v57Audit(tx,date,'ledger correction '+reason,old,revised);});let snapshot;
+ await v37Pin(true);v37Ready();bankBusy=v37Busy=true;try{const mr=doc(db,'meta','main');await runTransaction(db,async tx=>{const refs=[...new Set([old.d,date])].map(x=>doc(db,'days',x)),snaps=await Promise.all([tx.get(mr),...refs.map(r=>tx.get(r))]),meta=snaps[0].data();v37CheckMeta(meta);if(snaps.slice(1).some(x=>x.exists()&&(x.data().closed||x.data().v37Deleted)))throw Error('A legacy closed/deleted date must be reopened or restored first');const target=meta.cu.find(x=>x.n===c.n);if(!target||v&&!(target.vehicles||[]).includes(v))throw Error('Vehicle changed; reload');const openingDate=target.v127OpeningDates?.length?v127OpeningDate(target,v||''):target.openingDate;if(openingDate&&date<openingDate)throw Error('Date precedes customer opening date; correct the opening date separately first');v229CheckAdjustment(meta.lg||[],old,revised);meta.lg=v98LedgerMutation(meta.lg||[],old,revised);tx.update(mr,{lg:meta.lg});for(let i=0;i<refs.length;i++){if(snaps[i+1].exists())tx.update(refs[i],{v45Completed:null});else if(refs[i].id===date)tx.set(refs[i],{...blank(date),closed:false,v45Completed:null});}v57Audit(tx,date,'ledger correction '+reason,old,revised);});let snapshot;
  for(let attempt=0;attempt<3;attempt++){
   try{snapshot=(await getDocFromServer(mr)).data();break;}catch{if(attempt<2)await new Promise(resolve=>setTimeout(resolve,250*(attempt+1)));}
  }
@@ -4061,7 +4061,24 @@ async function v128CommitEntry(c,old,revised,reason){
  if(!(snapshot.lg||[]).some(x=>v37Equal(x,revised)))return 'conflict';
  m=snapshot;
  return 'verified';}finally{bankBusy=v37Busy=false;}}
-async function v71EditEntry(c,old){if(adjSum(old))return v50Notice('Adjusted sale is protected. Review adjustment history first.',true);
+function v229CheckAdjustment(ledger,old,revised){
+ const before=old.fuelAdjustments||[],after=revised.fuelAdjustments||[];
+ const linked=(ledger||[]).filter(x=>old.ref&&x.k==='pay'&&x.v128RecoveryHead==='supply'&&x.settlesRef===old.ref);
+ const linkedCents=linked.reduce((s,x)=>s+Math.round(n(x.a)*100),0);
+ const adjustedCents=after.reduce((s,x)=>s+Math.round(n(x.a)*100),0);
+ if((before.length||after.length)&&!v37Owner())throw Error('Owner access required for adjustment');
+ if(after.some(x=>!v33ValidAmount(x.a)||x.d!==revised.d)||after.length>1||after.length&&revised.k!=='credit')throw Error('Invalid fuel supply adjustment');
+ if(linkedCents&&(revised.k!=='credit'||revised.d!==old.d||(revised.v||'')!==(old.v||'')))throw Error('Linked fuel supply recoveries exist. Keep the original date and vehicle.');
+ if(adjustedCents+linkedCents>(revised.k==='credit'?Math.round(n(revised.a)*100):0))throw Error('Adjustment and linked recoveries exceed the credit sale amount.');
+}
+function v229AdjustmentPlan(old,kind,amount,date,enabled,raw){
+ const existing=old.fuelAdjustments||[];
+ if(existing.length>1||existing.some(x=>x.d!==old.d))throw Error('Review existing adjustment history before changing it.');
+ if(!enabled||kind!=='credit')return [];
+ if(!v33ValidAmount(raw)||Math.round(Number(raw)*100)>Math.round(amount*100))throw Error('Enter an adjustment amount up to the credit sale amount.');
+ return [{...(existing[0]||{ref:refNo(),t:Date.now(),by:v32User()}),a:Number(raw),d:date}];
+}
+async function v71EditEntry(c,old){if(adjSum(old)&&!v37Owner())return v50Notice('Owner access required for adjustment edits.',true);
  try{v37Ready();}catch(error){return v50Notice(error.message,true);}
  if($('#v128EditEntry'))return;
  const uid=auth.currentUser?.uid;
@@ -4073,6 +4090,8 @@ async function v71EditEntry(c,old){if(adjSum(old))return v50Notice('Adjusted sal
  <div class="v128-edit-grid">
  <label>Transaction Type<select name="kind"><option value="credit">Credit Sale / ادھار</option><option value="pay">Recovery / وصولی</option></select></label>
  <label>Amount<input name="amount" inputmode="decimal" required></label>
+ <label data-adjust><span><input type="checkbox" name="adjustOn" style="width:auto"> Adjust Against Fuel Supply</span></label>
+ <label data-adjust-amount>Adjustment Amount<input name="adjustAmount" inputmode="decimal"></label>
  <label>Vehicle<select name="vehicle"></select></label>
  <label data-method>Recovery Method<select name="account"></select></label>
  <label>Business Date<input type="date" name="date" required></label>
@@ -4083,11 +4102,18 @@ async function v71EditEntry(c,old){if(adjSum(old))return v50Notice('Adjusted sal
  <div class="row"><button type="button" data-cancel class="alt">Cancel</button><button type="button" data-close class="alt">Close</button><button type="submit" class="gold">Save Changes</button></div>
  </form>`;
  const form=dialog.querySelector('form');
- const {kind,amount,vehicle,account,date,remarks,recipient}=form.elements;
+ const {kind,amount,vehicle,account,date,remarks,recipient,adjustOn,adjustAmount}=form.elements;
+ const adjustmentField=dialog.querySelector('[data-adjust]'),adjustmentAmountField=dialog.querySelector('[data-adjust-amount]');
+ adjustOn.checked=!!adjSum(old);adjustAmount.value=adjSum(old)||old.a;
+ let adjustmentManual=!!adjSum(old);
+ adjustAmount.addEventListener('input',()=>{adjustmentManual=true});
+ amount.addEventListener('input',()=>{if(!adjustmentManual)adjustAmount.value=amount.value});
+ adjustOn.addEventListener('change',()=>{if(adjustOn.checked&&!adjustmentManual)adjustAmount.value=amount.value});
  const method=dialog.querySelector('[data-method]'),party=dialog.querySelector('[data-party]');
  const status=dialog.querySelector('[data-status]');
  const controls=[...form.querySelectorAll('input,select,button')];
  dialog.querySelector('[data-identity]').textContent=[c.n,old.v||'Customer Account',old.d,old.k==='credit'?'Credit Sale':'Recovery',fmt(old.a),v128TransactionMode(old)].join(' · ');
+ if(old.k==='credit')adjustmentField.querySelector('span').title='Mark or unmark the fuel supply adjustment in this edit form.';
  vehicle.add(new Option('Customer Account',''));
  for(const name of v33Vehicles(c))vehicle.add(new Option(name,name));
  const legacyMode='__v128_existing_mode';
@@ -4100,12 +4126,17 @@ async function v71EditEntry(c,old){if(adjSum(old))return v50Notice('Adjusted sal
  const originalRemarks=remarks.value;
  function preview(){
   method.hidden=kind.value!=='pay';
+  adjustmentField.hidden=kind.value!=='credit'||!v37Owner();
+  adjustmentAmountField.hidden=adjustmentField.hidden||!adjustOn.checked;
   const special=v85SpecialAccount(account.value);
   party.hidden=method.hidden||!special;
   party.querySelector('span').textContent=v85RecipientLabel(account.value);
   const openingDate=c.v127OpeningDates?.length?v127OpeningDate(c,vehicle.value):c.openingDate;
   const current=vehicleTotals(c,vehicle.value).b;
-  const updated=f(current-((old.v||'')===vehicle.value?signed(old.k,n(old.a)):0)+signed(kind.value,v33ValidAmount(amount.value)?Number(amount.value):0));
+  const oldNet=signed(old.k,n(old.a))-adjSum(old);
+  const newAmount=v33ValidAmount(amount.value)?Number(amount.value):0;
+  const newAdjustment=kind.value==='credit'&&adjustOn.checked&&v33ValidAmount(adjustAmount.value)?Number(adjustAmount.value):0;
+  const updated=f(current-((old.v||'')===vehicle.value?oldNet:0)+signed(kind.value,newAmount)-newAdjustment);
   dialog.querySelector('[data-opening-date]').textContent=openingDate||'Not Recorded';
   dialog.querySelector('[data-opening]').textContent=fmt(v71Opening(c,vehicle.value));
   dialog.querySelector('[data-current]').textContent=fmt(current);
@@ -4143,9 +4174,14 @@ async function v71EditEntry(c,old){if(adjSum(old))return v50Notice('Adjusted sal
    }
    if(k==='credit'&&old.k==='pay')info={account:'cash',method:'Cash',recoveryChannel:'',recipient:''};
    const revised={...old,...info,d:date.value,v,k,a};
+   if(v37Owner()){
+    const adjustments=v229AdjustmentPlan(old,k,a,date.value,kind.value==='credit'&&adjustOn.checked,adjustAmount.value);
+    if(adjustments.length)revised.fuelAdjustments=adjustments;else delete revised.fuelAdjustments;
+   }
+   v229CheckAdjustment(m.lg||[],old,revised);
    if(remarks.value!==originalRemarks)revised.remarks=remarks.value;
    const reason=(remarks.value!==originalRemarks&&remarks.value.trim())||(old.d!==revised.d?'Business date correction':'Transaction correction');
-   if(!await v50Confirm('Confirm transaction correction',[c.n,old.d+' → '+revised.d,fmt(old.a)+' → '+fmt(a),v128TransactionMode(revised),'Updated balance '+dialog.querySelector('[data-updated]').textContent].join(' · '),'Confirm & Save'))return;
+   if(!await v50Confirm('Confirm transaction correction',[c.n,old.d+' → '+revised.d,fmt(old.a)+' → '+fmt(a),v128TransactionMode(revised), 'Fuel supply adjustment: '+fmt(adjSum(old))+' → '+fmt(adjSum(revised)), 'Updated balance '+dialog.querySelector('[data-updated]').textContent].join(' · '),'Confirm & Save'))return;
    const result=await v128CommitEntry(c,old,revised,reason);
    acknowledged=true;
    if(result!=='verified'){
@@ -4627,6 +4663,14 @@ function v128TodayActions(cell,customer,entry){
   b.append(kind==='delete'?'Delete Transaction':kind==='edit'?'Edit Transaction':label);return b;
  };
  const edit=()=>v71EditEntry(customer,entry),remove=()=>void v98DeleteEntry(customer,entry);
+ if(adjSum(entry)>0){
+  const direct=make('Edit',()=>edit());
+  direct.classList.add('v233-adjusted-edit');
+  direct.setAttribute('aria-label','Edit adjusted transaction');
+  cell.append(direct);
+  return;
+ }
+
  const details=document.createElement('details');details.className='v128-today-menu';
  const toggle=document.createElement('summary');toggle.textContent='⋯';toggle.setAttribute('aria-label','Transaction actions');
  const menu=document.createElement('div');menu.className='v186-transaction-menu';
@@ -9067,48 +9111,53 @@ html body #app#app [data-tab="home"] .v223-adjust b {font-size:clamp(13px,1.4vw,
 html body #app#app [data-tab="home"] .v223-cash-foot small {font-size:12px!important;line-height:1.25!important;white-space:normal!important}
 }
 </style>
-<style id="v226-reading-grey">
-@media screen {
- html body #app#app#app#app #entryPage .ep #v32Register .v32-nozzle input[id^="v32Open"] {
-  background:#dce1e7!important;color:#39485a!important;border:1px solid #b8c2ce!important;
-  border-radius:9px!important;box-shadow:none!important;font-weight:600!important;
- }
- html body #app#app#app#app #entryPage .ep #v32Register .v32-nozzle :is(input,output,span,b,label),
- html body #app#app#app#app #entryPage .ep #v32Register .v207-nozzle-head>span {
-  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
-  font-weight:600!important;
- }
- html body #app#app#app#app #entryPage .ep #v32Register .v32-nozzle :is(input.v32-close,input[id^="v32Test"]) {
-  border-radius:9px!important;box-shadow:none!important;
- }
- html body #app#app#app#app #entryPage .ep #v32Register .v32-nozzle input[id^="v32Open"]:focus-visible {
-  outline:2px solid #3673b7!important;outline-offset:1px!important;
- }
- html[data-theme="dark"] body #app#app#app#app #entryPage .ep #v32Register .v32-nozzle input[id^="v32Open"] {
-  background:#354151!important;color:#d7e0ea!important;border-color:#58687b!important;
- }
-}
-@media screen and (min-width:1050px) {
- html body #app#app#app#app #entryPage .ep #v32Register .v207-nozzle-head>span:nth-child(2) {
-  background:#dce1e7!important;color:#39485a!important;border-radius:7px!important;
-  padding:3px 6px!important;
- }
-}
-@media screen and (max-width:1049px) {
- html body #app#app#app#app #entryPage .ep #v32Register .v32-nozzle .v32-three>label:first-child {
-  background:#dce1e7!important;color:#39485a!important;border-radius:9px!important;
- }
- html[data-theme="dark"] body #app#app#app#app #entryPage .ep #v32Register .v32-nozzle .v32-three>label:first-child {
-  background:#354151!important;color:#d7e0ea!important;
- }
-}
-</style>
+
 <style id="v227-opening-fill">
 html[data-theme="dark"] #v32Register {
  --v227-opening-fill:#354151;--v227-opening-border:#58687b;--v227-opening-text:#d7e0ea;
 }
 #v32Register input[id^="v32Open"] {
  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+}
+</style>
+<style id="v231-opening-label">
+@media screen {
+ html body #app#app#app#app #entryPage .ep #v32Register .v207-nozzle-head>span:nth-child(2) {
+  background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;
+  padding:0!important;color:var(--v6-muted,#526276)!important;
+ }
+}
+</style>
+<style id="v232-mobile-opening">
+@media screen and (max-width:899px) {
+ html body #app#app#app#app #entryPage .ep #v32Register .v32-nozzle input[id^="v32Open"],
+ html[data-theme="dark"] body #app#app#app#app #entryPage .ep #v32Register .v32-nozzle input[id^="v32Open"] {
+  background:var(--v232-input-bg,#fff)!important;
+  border:1px solid var(--v232-input-border,#c4cddd)!important;
+  color:var(--v232-input-text,#14233b)!important;
+  box-shadow:none!important;border-radius:9px!important;
+ }
+ html[data-theme="dark"] {--v232-input-bg:#202b3b;--v232-input-border:#617087;--v232-input-text:#e4eaf3}
+}
+#v128EditEntry [hidden] {display:none!important}
+</style>
+<style id="v233-opening-and-edit">
+@media screen {
+ html body #app#app#app#app #entryPage .ep #v32Register .v32-nozzle .v32-three>label:has(input[id^="v32Open"]) {
+  background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;
+ }
+ html body #app#app#app#app #entryPage .ep #v32Register .v32-nozzle input[id^="v32Open"] {
+  background:var(--v233-field-bg,#fff)!important;color:var(--v233-field-text,#14233b)!important;
+  border:1px solid var(--v233-field-border,#c4cddd)!important;box-shadow:none!important;
+ }
+ html[data-theme="dark"] {--v233-field-bg:#202b3b;--v233-field-text:#e4eaf3;--v233-field-border:#617087}
+ #app .v190-transaction button.v233-adjusted-edit {
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  gap:5px!important;min-height:32px!important;padding:5px 9px!important;
+  background:#e8f2ff!important;color:#17538e!important;border:1px solid #c4daf5!important;
+  border-radius:8px!important;cursor:pointer!important;
+ }
+ #v128EditEntry [hidden] {display:none!important}
 }
 </style>
 </body></html>
