@@ -4196,7 +4196,12 @@ async function v71EditEntry(c,old){if(adjSum(old)&&!v37Owner())return v50Notice(
  document.body.append(dialog);preview();popup170(dialog);
 }
 
-async function v98DeleteEntry(c,old){if(adjSum(old))return v50Notice('Adjusted sale is protected. Review adjustment history first.',true);try{v37Ready();if(!await v50Confirm('Delete transaction / حذف کریں',old.d+' · '+c.n+' · '+(old.v||'Customer Account')+' · '+fmt(old.a)+' · '+(old.k==='credit'?'Credit Sale':'Recovery · '+v128TransactionMode(old))+' · Original retained in audit history','Delete selected entry'))return;await v37Pin();v37Ready();bankBusy=v37Busy=true;v98SavePending();try{const mr=doc(db,'meta','main'),dr=doc(db,'days',old.d);await runTransaction(db,async tx=>{const [ms,ds]=await Promise.all([tx.get(mr),tx.get(dr)]),meta=ms.data();v37CheckMeta(meta);if(ds.exists()&&(ds.data().closed||ds.data().v37Deleted))throw Error('Reopen or restore a legacy closed/deleted date first');const lg=v98LedgerMutation(meta.lg||[],old);tx.update(mr,{lg});if(ds.exists())tx.update(dr,{v45Completed:null});v57Audit(tx,old.d,'V98 ledger delete',old,null)});let snapshot;
+function v235LinkedRecoveries(rows,entry){
+ return entry.ref?(rows||[]).filter(x=>x.k==='pay'&&x.v128RecoveryHead==='supply'&&x.settlesRef===entry.ref):[];
+}
+async function v98DeleteEntry(c,old){try{v37Ready();
+ if(v235LinkedRecoveries(m.lg,old).length)throw Error('Linked fuel supply recoveries exist. Review those entries before deleting this sale.');
+if(!await v50Confirm('Delete transaction / حذف کریں',old.d+' · '+c.n+' · '+(old.v||'Customer Account')+' · '+fmt(old.a)+' · '+(old.k==='credit'?'Credit Sale':'Recovery · '+v128TransactionMode(old))+' · '+(adjSum(old)?'Fuel supply adjustment '+fmt(adjSum(old))+' will also be removed. ':'')+'Original retained in audit history','Delete selected entry'))return;await v37Pin();v37Ready();bankBusy=v37Busy=true;v98SavePending();try{const mr=doc(db,'meta','main'),dr=doc(db,'days',old.d);await runTransaction(db,async tx=>{const [ms,ds]=await Promise.all([tx.get(mr),tx.get(dr)]),meta=ms.data();v37CheckMeta(meta);if(ds.exists()&&(ds.data().closed||ds.data().v37Deleted))throw Error('Reopen or restore a legacy closed/deleted date first');if(v235LinkedRecoveries(meta.lg,old).length)throw Error('Linked fuel supply recoveries exist. Review those entries before deleting this sale.');const lg=v98LedgerMutation(meta.lg||[],old);tx.update(mr,{lg});if(ds.exists())tx.update(dr,{v45Completed:null});v57Audit(tx,old.d,'V98 ledger delete',old,null)});let snapshot;
  for(let attempt=0;attempt<3;attempt++){
   try{snapshot=(await getDocFromServer(mr)).data();break;}catch{if(attempt<2)await new Promise(resolve=>setTimeout(resolve,250*(attempt+1)));}
  }
@@ -4663,13 +4668,6 @@ function v128TodayActions(cell,customer,entry){
   b.append(kind==='delete'?'Delete Transaction':kind==='edit'?'Edit Transaction':label);return b;
  };
  const edit=()=>v71EditEntry(customer,entry),remove=()=>void v98DeleteEntry(customer,entry);
- if(adjSum(entry)>0){
-  const direct=make('Edit',()=>edit());
-  direct.classList.add('v233-adjusted-edit');
-  direct.setAttribute('aria-label','Edit adjusted transaction');
-  cell.append(direct);
-  return;
- }
 
  const details=document.createElement('details');details.className='v128-today-menu';
  const toggle=document.createElement('summary');toggle.textContent='⋯';toggle.setAttribute('aria-label','Transaction actions');
@@ -9140,12 +9138,7 @@ html[data-theme="dark"] #v32Register {
  }
  html[data-theme="dark"] body #app#app#app#app #entryPage .ep #v32Register .v32-nozzle input[id^="v32Open"] {background-color:#354151!important;color:#e4eaf3!important}
  html[data-theme="dark"] {--v234-opening-bg:#354151;--v234-opening-text:#e4eaf3;--v233-field-bg:#202b3b;--v233-field-text:#e4eaf3;--v233-field-border:#617087}
- #app .v190-transaction button.v233-adjusted-edit {
-  display:inline-flex!important;align-items:center!important;justify-content:center!important;
-  gap:5px!important;min-height:32px!important;padding:5px 9px!important;
-  background:#e8f2ff!important;color:#17538e!important;border:1px solid #c4daf5!important;
-  border-radius:8px!important;cursor:pointer!important;
- }
+
  #v128EditEntry [hidden] {display:none!important}
 }
 </style>
