@@ -9154,4 +9154,68 @@ html[data-theme="dark"] #v32Register {
  }
 }
 </style>
+<style id="v239-desktop-fuel-panels">
+@media screen and (min-width:861px) {
+ html body #app#app#app#app [data-tab="home"]>.kp.v46-summary {
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-auto-flow:row!important;
+  gap:7px!important;
+ }
+ html body #app#app#app#app [data-tab="home"]>.kp.v46-summary>.v46-block {
+  grid-column:1!important;min-width:0!important;
+ }
+ html body #app#app#app#app [data-tab="home"]>.kp.v46-summary>.v46-block:nth-of-type(3) {
+  grid-column:1!important;
+ }
+ html body #app#app#app#app [data-tab="home"]>.kp.v46-summary .v46-heading {
+  min-height:32px!important;padding:6px 12px!important;line-height:1.25!important;
+ }
+ html body #app#app#app#app [data-tab="home"]>.kp.v46-summary .v46-fuel {
+  padding:7px 12px 3px!important;
+ }
+ html body #app#app#app#app [data-tab="home"]>.kp.v46-summary .v195-level {
+  padding:3px 12px 8px!important;
+ }
+}
+</style>
+
+<script id="v240-desktop-fuel-layout">
+(()=>{
+ const desktop=()=>matchMedia('(min-width:861px)').matches;
+ const saved=new WeakMap();
+ const apply=()=>{
+  const grids=document.querySelectorAll('#app [data-tab="home"] .v46-summary');
+  for(const grid of grids){
+   const enabled=desktop();
+   const set=(el,name,value)=>{
+    let props=saved.get(el);if(!props){props=new Map();saved.set(el,props)}
+    if(value===null){
+     if(!props.has(name))return;
+     const prior=props.get(name);props.delete(name);
+     if(prior[0])el.style.setProperty(name,prior[0],prior[1]);else el.style.removeProperty(name);
+     return;
+    }
+    if(!props.has(name))props.set(name,[el.style.getPropertyValue(name),el.style.getPropertyPriority(name)]);
+    if(el.style.getPropertyValue(name)!==value||el.style.getPropertyPriority(name)!=='important')el.style.setProperty(name,value,'important');
+   };
+   set(grid,'grid-template-columns',enabled?'minmax(0,1fr)':null);
+   set(grid,'grid-auto-flow',enabled?'row':null);
+   set(grid,'gap',enabled?'7px':null);
+   for(const block of grid.querySelectorAll(':scope > .v46-block')){
+    set(block,'grid-column',enabled?'1 / -1':null);
+    set(block,'min-width',enabled?'0':null);
+    const heading=block.querySelector('.v46-heading');
+    const fuel=block.querySelector('.v46-fuel');
+    const level=block.querySelector('.v195-level');
+    if(heading){set(heading,'min-height',enabled?'32px':null);set(heading,'padding',enabled?'6px 12px':null)}
+    if(fuel)set(fuel,'padding',enabled?'7px 12px 3px':null);
+    if(level)set(level,'padding',enabled?'3px 12px 8px':null);
+   }
+  }
+ };
+ const observer=new MutationObserver(apply);
+ const start=()=>{const root=document.querySelector('#app');if(root){observer.observe(root,{childList:true,subtree:true});apply();}};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+ addEventListener('resize',apply,{passive:true});
+})();
+</script>
 </body></html>
