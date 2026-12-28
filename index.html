@@ -9218,4 +9218,99 @@ html[data-theme="dark"] #v32Register {
  addEventListener('resize',apply,{passive:true});
 })();
 </script>
+
+<style id="v241-optional-safety-panel">
+@media screen and (min-width:861px) {
+ #app .v241-safety {grid-column:1/-1!important;min-width:0!important}
+ #app .v241-safety .v241-body {padding:10px 12px;color:var(--v6-text,#172840)}
+ #app .v241-safety details>summary {cursor:pointer;font-weight:800;padding:10px 12px;list-style:none}
+ #app .v241-safety details>summary::-webkit-details-marker {display:none}
+ #app .v241-safety details>summary:after {content:'＋';float:right;color:#526276}
+ #app .v241-safety details[open]>summary:after {content:'−'}
+ #app .v241-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+ #app .v241-card {min-width:0;padding:10px;border:1px solid #d6deeb;border-radius:8px;background:#fff}
+ #app .v241-card h4 {margin:0 0 7px;color:#243f82;font-size:14px}
+ #app .v241-card p,#app .v241-card li {margin:4px 0;font-size:12.5px;line-height:1.4}
+ #app .v241-card ul {padding-left:18px;margin:5px 0}
+ #app .v241-card .v241-ok {color:#0d7a43}
+ #app .v241-card .v241-review {color:#945508}
+ #app .v241-actions {display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+ #app .v241-actions button {min-height:32px!important;padding:5px 9px!important}
+ #app .v241-handover {font-variant-numeric:tabular-nums}
+ #app .v241-note {margin:8px 0 0;color:#5d6b88;font-size:12px}
+}
+</style>
+<script id="v241-optional-safety-panel">
+(()=>{
+ const base=v46Dashboard;
+ const desktop=()=>matchMedia('(min-width:861px)').matches;
+ const el=(tag,cls,text)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(text!==undefined)x.textContent=text;return x};
+ const line=(parent,text,ok)=>parent.append(el('li',ok?'v241-ok':'v241-review',(ok?'✓ ':'• ')+text));
+ function refresh(){
+  const grid=v27KP;if(!grid)return;
+  const panel=grid.querySelector('.v241-safety');
+  const wasOpen=!!panel?.querySelector('details')?.open;
+  panel?.remove();
+  base();
+  if(!desktop())return;
+  const host=v27KP;if(!host)return;
+  const box=el('section','v46-block v241-safety');
+  const head=el('h3','v46-heading','DAILY SAFETY & SHIFT HANDOVER · OPTIONAL');
+  head.style.background='#475569';
+  const details=el('details');details.open=wasOpen;
+  const summary=el('summary','','Read-only status and shortcuts — review only; nothing here blocks saving, editing, or closing.');
+  const body=el('div','v241-body');
+  const cards=el('div','v241-grid');
+  const sync=el('section','v241-card'),audit=el('section','v241-card'),check=el('section','v241-card'),review=el('section','v241-card'),handover=el('section','v241-card'),release=el('section','v241-card');
+  sync.append(el('h4','','BACKUP & SYNC'));
+  const online=navigator.onLine;
+  const pending=typeof v37Pending==='function'&&v37Pending();
+  sync.append(el('p',online&&!pending?'v241-ok':'v241-review','Connection: '+(online?'Online':'Offline')+' · '+(pending?'Entries waiting to sync':'No local entries waiting')));
+  sync.append(el('p','', 'Last confirmed sync: '+(lastOk||'Not confirmed this session')));
+  sync.append(el('p','', 'Last automatic backup: '+(m.lb||'No backup date recorded')));
+  const syncActions=el('div','v241-actions');
+  const backupBtn=el('button','alt','Open Backup & Sync');backupBtn.type='button';backupBtn.hidden=!v37Owner();backupBtn.onclick=()=>{go('more');v47Show('backup')};
+  const auditBtn=el('button','alt','Open Audit Log');auditBtn.type='button';auditBtn.hidden=!v37Owner();auditBtn.onclick=()=>go('audit');syncActions.append(backupBtn,auditBtn);sync.append(syncActions);
+  audit.append(el('h4','','TRANSACTION CHANGE HISTORY'));
+  audit.append(el('p','','Saved edits and actions remain available in the existing Audit Log for the selected business date.'));
+  check.append(el('h4','','DAILY CLOSING CHECKLIST · INFORMATION ONLY'));
+  const z=v45Summary(d),c=v100StockTotals(d),checks=el('ul');
+  const savedReadings=(d.noz||[]).filter(r=>v17ValidReading(r.e)).length;
+  line(checks,'Nozzle readings saved: '+savedReadings+' / '+(d.noz||[]).length,savedReadings===(d.noz||[]).length);
+  line(checks,'Cash history verified',v45HistoryReady&&v21DayReady===d.date);
+  line(checks,'Cloud sync clear',!pending&&online);
+  line(checks,'Automatic backup recorded for today',m.lb===today());
+  line(checks,'Work marked completed',v45Done(d,z));
+  check.append(checks);
+  review.append(el('h4','','REVIEW NOTES · NON-BLOCKING'));
+  const notes=[];
+  if(!online)notes.push('Device is offline; pending data can sync after connection returns.');
+  if(pending)notes.push('Some entries are waiting to sync.');
+  if(!v45HistoryReady||v21DayReady!==d.date)notes.push('Server-confirmed history is still loading.');
+  if(z.closing<0)notes.push('Cash on Hand is negative: '+fmt(z.closing));
+  if(z.credit>z.sale)notes.push('Credit sale is higher than total sale.');
+  if(c.hB<0||c.pB<0)notes.push('A fuel remaining balance is negative.');
+  if(!notes.length)notes.push('No current review notes.');
+  const ul=el('ul');notes.forEach(x=>line(ul,x,!/offline|waiting|loading|negative|higher/i.test(x)));review.append(ul);
+  handover.append(el('h4','','SHIFT HANDOVER SNAPSHOT'));
+  handover.append(el('p','v241-handover','Business date: '+d.date));
+  handover.append(el('p','v241-handover','Cash on Hand: Rs. '+fmt(z.closing)));
+  handover.append(el('p','v241-handover','Diesel remaining: '+fmt(c.hB)+' L · Petrol remaining: '+fmt(c.pB)+' L'));
+  handover.append(el('p','',pending?'Sync pending':'Sync status: '+(online?'Online':'Offline')));
+  const handActions=el('div','v241-actions');
+  const exportBtn=el('button','alt','Export Handover CSV');exportBtn.type='button';exportBtn.onclick=()=>{
+   const rows=[['Business Date',d.date],['Cash on Hand (Rs.)',z.closing],['Diesel Remaining (L)',c.hB],['Petrol Remaining (L)',c.pB],['Sync Pending',pending?'Yes':'No'],['Work Completed',v45Done(d,z)?'Yes':'No']];
+   const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n');
+   const a=document.createElement('a'),url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.href=url;a.download='pump-handover-'+d.date+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  };handActions.append(exportBtn);handover.append(handActions);
+  release.append(el('h4','','UPDATE SAFETY'));
+  release.append(el('p','','Each release is versioned and source-checked before publish. A pre-update copy is kept locally; previous published commits remain available for rollback.'));
+  release.append(el('p','v241-note','This is a reference only. It does not update or lock the app.'));
+  cards.append(sync,audit,check,review,handover,release);body.append(cards);
+  details.append(summary,body);box.append(head,details);host.append(box);
+ }
+ const wrapped=()=>refresh();
+ v46Dashboard=wrapped;
+})();
+</script>
 </body></html>
