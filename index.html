@@ -2120,6 +2120,8 @@ async function v34View(){
 }
 $('#v34Type').onchange=()=>{$('#v34Filter').value='*';$('#v34Vehicle').value='*';if($('#v34Type').value==='archive'){$('#v34Period').value='daily';$('#v34From').value=d.date;$('#v34To').value=d.date;}v34Filters();v34Invalidate()};$('#v34Filter').onchange=()=>{v34Filters();v34Invalidate()};$('#v34Period').onchange=v34SetPeriod;for(const id of ['v34From','v34To','v34Vehicle','v34Search'])$('#'+id).onchange=()=>{if(id==='v34From')$('#v130Revision').replaceChildren();v34Invalidate()};$('#v130Revision').onchange=v130SelectArchiveVersion;
 $('#v34View').onclick=v34View;$('#v34Download').onclick=v34DownloadPDF;$('#v34Print').onclick=()=>{if(auth.currentUser&&role()!=='staff'&&v34Snapshot)dpPrint(open('','_blank'),v34HTMLCache)};
+// V242 daily report save control is installed after the operations report setup.
+
 for(const [id,on] of [['v34Expand',true],['v34Collapse',false]])$('#'+id).onclick=()=>$('#v34Frame').contentDocument?.querySelectorAll('details').forEach(x=>x.open=on);
 async function v34DownloadPDF(){if(!auth.currentUser||role()==='staff'||!v34Snapshot)return;const frame=$('#v34Frame'),doc=frame?.contentDocument,html=doc?.body?.children?.length?'<!doctype html>'+doc.documentElement.outerHTML:v34HTMLCache;if(!html){v50Notice('View a report first, then download it.',true);return}if(!window.html2pdf){v50Notice('PDF download is unavailable. Reload the app and try again.',true);return}const type=$('#v34Type')?.value||'report',from=$('#v34From')?.value||d.date,to=$('#v34To')?.value||from,safe=x=>String(x||'').replace(/[^a-z0-9_-]+/gi,'-'),filename='DAATA-'+safe(type)+'-'+safe(from)+(to&&to!==from?'-to-'+safe(to):'')+'.pdf',stage=v132ShellFromHTML(html,1180,false);stage.style.position='fixed';stage.style.left='-100000px';stage.style.top='0';document.body.append(stage);v50Notice('Preparing report download…');try{await window.html2pdf().set({margin:5,filename,image:{type:'jpeg',quality:.96},html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff',logging:false,width:1180,windowWidth:1180},jsPDF:{unit:'mm',format:'a4',orientation:'landscape',compress:true},pagebreak:{mode:['css','legacy'],avoid:['tr']}}).from(stage).save();v50Notice('Report PDF downloaded.')}catch(e){v50Notice('Report PDF could not be downloaded: '+e.message,true)}finally{stage.remove()}}
 $('#v34CSV').onclick=()=>{if(!auth.currentUser||role()==='staff'||!v34Snapshot)return;const s=v34Snapshot,rows=[[v34Types[s.type],s.from,s.to],['Group',...s.columns],...s.groups.flatMap(g=>[...g.rows.map(r=>[g.title,...r]),...(g.subtotal.length?[[g.title,...g.subtotal]]:[])]),['',...s.total]],cell=x=>'"'+(typeof x==='number'?String(x):String(x??'').replace(/^[=+@-]/,"'$&")).replace(/"/g,'""')+'"',url=URL.createObjectURL(new Blob(['\uFEFF'+rows.map(r=>r.map(cell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download=s.type+'-'+s.from+'-'+s.to+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
@@ -5519,6 +5521,26 @@ const v132DownloadBase=v34DownloadPDF;
 v34DownloadPDF=async function(){if($('#v34Type')?.value==='operations'){if(!v34Snapshot)return v50Notice('View the combined daily report first.',true);const frame=$('#v34Frame'),html=frame?.contentDocument?.body?.children?.length?'<!doctype html>'+frame.contentDocument.documentElement.outerHTML:v34HTMLCache;if(!html||!window.html2pdf)return v50Notice('PDF download is unavailable. Reload and try again.',true);const date=v34Snapshot.from,stage=v132ShellFromHTML(html,1180,false);stage.style.position='fixed';stage.style.left='-100000px';stage.style.top='0';document.body.append(stage);v50Notice('Preparing Daily Operations & Accounts PDF…');try{await window.html2pdf().set({margin:7,filename:'DAATA-Daily-Operations-and-Accounts-'+date+'.pdf',image:{type:'jpeg',quality:.97},html2canvas:{scale:2,useCORS:true,backgroundColor:'#fff',logging:false,width:1180,windowWidth:1180},jsPDF:{unit:'mm',format:'a4',orientation:'landscape',compress:true},pagebreak:{mode:['css','legacy'],avoid:['tr']}}).from(stage).save();v50Notice('Daily Operations & Accounts PDF downloaded.')}catch(e){v50Notice('PDF could not be downloaded: '+e.message,true)}finally{stage.remove()}return}return v132DownloadBase()};
 
 $('#v34View').onclick=v34View;$('#v34Download').onclick=v34DownloadPDF;$('#v34Print').onclick=()=>{if(auth.currentUser&&role()!=='staff'&&v34Snapshot)dpPrint(open('','_blank'),v34HTMLCache)};
+// Optional explicit save for the daily operations report. This uses the existing
+// immutable archive + revision flow; it does not change Work Completed or entries.
+const v242SaveDaily=document.createElement('button');v242SaveDaily.type='button';v242SaveDaily.className='alt';v242SaveDaily.textContent='Save Daily Copy';v242SaveDaily.title='Save this business date’s verified daily report. Later saves become separate revisions.';v242SaveDaily.hidden=true;$('#v34View').insertAdjacentElement('afterend',v242SaveDaily);
+function v242SyncSaveButton(){v242SaveDaily.hidden=$('#v34Type')?.value!=='operations'||!auth.currentUser||role()==='staff'}
+$('#v34Type').addEventListener('change',v242SyncSaveButton);v242SyncSaveButton();
+v242SaveDaily.onclick=async()=>{
+ if(v242SaveDaily.disabled)return;
+ const date=$('#v34From').value;
+ if(!auth.currentUser||role()==='staff'||!v37Owner()){v50Notice('Owner access is required to save a daily report.',true);return}
+ if(!date||date>d.date){v50Notice('Choose a saved business date up to the current business date.',true);return}
+ if(!navigator.onLine||v37Pending()){v50Notice('Report not saved yet: reconnect and let pending entries sync, then try again. Your working entries remain available.',true);return}
+ v242SaveDaily.disabled=true;v242SaveDaily.textContent='Saving…';$('#v34Status').textContent='Verifying server records and saving daily report…';
+ try{
+  const saved=await v130EnsureArchive(date,{revisionIfChanged:true});
+  const label=saved.p==='V130 daily report revision'?'Revision '+saved.r+' saved':'Original daily report saved';
+  $('#v34Status').textContent=label+' for '+date+'. Revisions remain separate; choose Archived Daily Report to review saved copies.';
+  v50Notice(label+' for '+date+'.');
+ }catch(e){$('#v34Status').textContent='Daily report not saved: '+e.message;v50Notice('Daily report not saved: '+e.message,true)}
+ finally{v242SaveDaily.disabled=false;v242SaveDaily.textContent='Save Daily Copy'}
+};
 
 let cash161Next=null;
 // Keep the original controls inside entryPage so drafts, validation and writes
